@@ -5,9 +5,11 @@ import com.recipy.backend.domain.exception.IngredientNotFoundException;
 import com.recipy.backend.domain.model.Ingredient;
 import com.recipy.backend.domain.repository.IngredientRepository;
 import com.recipy.backend.domain.service.IngredientService;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Service
 public class IngredientServiceImpl implements IngredientService {
 
     private final IngredientRepository ingredientRepository;
