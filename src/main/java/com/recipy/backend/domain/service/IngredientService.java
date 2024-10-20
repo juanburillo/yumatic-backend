@@ -12,6 +12,6 @@ public interface IngredientService {
 
     List<Ingredient> findByCategory(IngredientCategory category);
 
-    Optional<Ingredient> findByName(String name);
+    Ingredient findByName(String name);
 
 }
