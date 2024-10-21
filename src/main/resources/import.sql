@@ -1,0 +1,12 @@
+INSERT INTO ingredients (name, category, icon_url) VALUES ("Cucumber", "VEGETABLES", "cucumber.svg");
+INSERT INTO ingredients (name, category, icon_url) VALUES ("Apple", "FRUITS", "apple.svg");
+INSERT INTO ingredients (name, category, icon_url) VALUES ("Rice", "GRAINS", "rice.svg");
+INSERT INTO ingredients (name, category, icon_url) VALUES ("Chickpeas", "LEGUMES", "chickpeas.svg");
+INSERT INTO ingredients (name, category, icon_url) VALUES ("Chicken", "MEATS", "chicken.svg");
+INSERT INTO ingredients (name, category, icon_url) VALUES ("Shrimps", "SEAFOOD", "shrimps.svg");
+INSERT INTO ingredients (name, category, icon_url) VALUES ("Milk", "DAIRY", "milk.svg");
+INSERT INTO ingredients (name, category, icon_url) VALUES ("Olive Oil", "FATS_AND_OILS", "olive_oil.svg");
+INSERT INTO ingredients (name, category, icon_url) VALUES ("Sugar", "SWEETENERS", "sugar.svg");
+INSERT INTO ingredients (name, category, icon_url) VALUES ("Tomato Sauce", "CONDIMENTS_AND_SAUCES", "tomato_sauce.svg");
+INSERT INTO ingredients (name, category, icon_url) VALUES ("Peanuts", "NUTS_AND_SEEDS", "peanuts.svg");
+INSERT INTO ingredients (name, category, icon_url) VALUES ("Tofu", "PLANT_BASED", "tofu.svg");
