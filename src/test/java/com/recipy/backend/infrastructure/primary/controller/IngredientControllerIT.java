@@ -1,6 +1,7 @@
 package com.recipy.backend.infrastructure.primary.controller;
 
 import com.recipy.backend.domain.enums.IngredientCategory;
+import com.recipy.backend.domain.exception.IngredientNotFoundException;
 import com.recipy.backend.domain.model.Ingredient;
 import com.recipy.backend.domain.service.IngredientService;
 import org.junit.jupiter.api.BeforeEach;
@@ -93,6 +94,18 @@ public class IngredientControllerIT {
                 .andExpect(jsonPath("$.name").value(name))
                 .andExpect(jsonPath("$.category").value("MEATS"))
                 .andExpect(jsonPath("$.iconUrl").value("chicken.svg"));
+    }
+
+    @Test
+    void testIngredientNotFoundReturns404() throws Exception {
+        // Arrange
+        String name = "Nonexistent ingredient";
+
+        when(ingredientService.findByName(name)).thenThrow(new IngredientNotFoundException("Ingredient not found for name: " + name));
+
+        // Act & Assert
+        mockMvc.perform(get("/ingredients/name").param("name", name))
+                .andExpect(status().isNotFound());
     }
 
 }
