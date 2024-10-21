@@ -47,8 +47,17 @@ public class IngredientServiceImplTest {
 
         // Assert
         verify(ingredientRepository, times(1)).findAll();
+
         assertNotNull(result);
         assertEquals(2, result.size());
+
+        assertEquals("Rice", result.get(0).getName());
+        assertEquals(IngredientCategory.GRAINS, result.get(0).getCategory());
+        assertEquals("rice.svg", result.get(0).getIconUrl());
+
+        assertEquals("Chicken", result.get(1).getName());
+        assertEquals(IngredientCategory.MEATS, result.get(1).getCategory());
+        assertEquals("chicken.svg", result.get(1).getIconUrl());
     }
 
     @Test
@@ -69,9 +78,13 @@ public class IngredientServiceImplTest {
 
         // Assert
         verify(ingredientRepository, times(1)).findByCategory(category);
+
         assertNotNull(result);
         assertEquals(1, result.size());
+
         assertEquals("Chicken", result.get(0).getName());
+        assertEquals(category, result.get(0).getCategory());
+        assertEquals("chicken.svg", result.get(0).getIconUrl());
     }
 
     @Test
@@ -92,8 +105,12 @@ public class IngredientServiceImplTest {
 
         // Assert
         verify(ingredientRepository, times(1)).findByName(name);
+
         assertNotNull(result);
+
         assertEquals(name, result.getName());
+        assertEquals(IngredientCategory.MEATS, result.getCategory());
+        assertEquals("chicken.svg", result.getIconUrl());
     }
 
     @Test

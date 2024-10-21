@@ -47,6 +47,7 @@ public class IngredientPersistenceAdapterTest {
         // Assert
         verify(jpaIngredientRepository, times(1)).findAll();
 
+        assertNotNull(result);
         assertEquals(2, result.size());
 
         assertEquals("Rice", result.get(0).getName());
@@ -107,7 +108,7 @@ public class IngredientPersistenceAdapterTest {
 
         assertTrue(result.isPresent());
 
-        assertEquals("Chicken", result.get().getName());
+        assertEquals(name, result.get().getName());
         assertEquals(IngredientCategory.MEATS, result.get().getCategory());
         assertEquals("chicken.svg", result.get().getIconUrl());
     }
