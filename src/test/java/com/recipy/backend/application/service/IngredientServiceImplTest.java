@@ -116,14 +116,14 @@ public class IngredientServiceImplTest {
     @Test
     void testIngredientNotFoundException() {
         // Arrange
-        String name = "Non existing ingredient";
+        String name = "Nonexistent ingredient";
 
         when(ingredientRepository.findByName(name)).thenReturn(Optional.empty());
 
         // Act & Assert
         IngredientNotFoundException exception = assertThrows(IngredientNotFoundException.class, () -> underTest.findByName(name));
         verify(ingredientRepository, times(1)).findByName(name);
-        assertEquals("Ingredient not found for name: Non existing ingredient", exception.getMessage());
+        assertEquals("Ingredient not found for name: " + name, exception.getMessage());
     }
 
 }
