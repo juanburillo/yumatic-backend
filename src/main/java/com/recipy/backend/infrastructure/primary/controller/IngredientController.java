@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/ingredients")
+@RequestMapping("/api/v1/ingredients")
 public class IngredientController {
 
     private final IngredientService ingredientService;
