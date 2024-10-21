@@ -8,8 +8,24 @@ import com.recipy.backend.domain.enums.DietType;
 
 import java.io.IOException;
 
+/**
+ * Custom deserializer for the DietType enum.
+ * This class handles the conversion of JSON string values into DietType enum constants,
+ * performing necessary transformations such as uppercasing and replacing spaces or hyphens with underscores.
+ */
 public class DietTypeDeserializer extends JsonDeserializer<DietType> {
 
+    /**
+     * Deserializes a JSON string into a DietType enum.
+     * The method first converts the input string to uppercase, then replaces spaces and hyphens with underscores
+     * to match the enum naming conventions.
+     *
+     * @param jsonParser The JsonParser instance used to read the JSON content.
+     * @param deserializationContext The context for the deserialization process.
+     * @return The corresponding DietType enum constant.
+     * @throws IOException If an input/output error occurs during parsing.
+     * @throws JacksonException If the input does not match any valid DietType.
+     */
     @Override
     public DietType deserialize(JsonParser jsonParser, DeserializationContext deserializationContext) throws IOException, JacksonException {
         String value = jsonParser.getText().toUpperCase().replace(" ", "_").replace("-", "_");

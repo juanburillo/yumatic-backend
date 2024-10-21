@@ -17,7 +17,7 @@ public class IngredientEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id; // Unique identifier for each ingredient entity
+    private Long id; // Unique identifier for each ingredient entity.
 
     @Column(nullable = false)
     private String name;

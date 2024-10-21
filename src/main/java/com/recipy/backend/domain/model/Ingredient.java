@@ -12,10 +12,10 @@ import lombok.NoArgsConstructor;
 @Builder
 public class Ingredient {
 
-    private String name; // Name of the ingredient (e.g., Tomato, Chicken, etc.)
+    private String name; // Name of the ingredient (e.g., Tomato, Chicken, etc.).
 
-    private IngredientCategory category; // Category of the ingredient (e.g., Vegetable, Dairy, etc.)
+    private IngredientCategory category; // Category of the ingredient (e.g., Vegetable, Dairy, etc.).
 
-    private String iconUrl; // URL to an icon representing the ingredient
+    private String iconUrl; // URL to an icon representing the ingredient.
 
 }
