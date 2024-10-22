@@ -1,6 +1,7 @@
 package com.recipy.backend.domain.enums;
 
 public enum DietType {
+    OMNIVORE,
     VEGAN,
     VEGETARIAN,
     GLUTEN_FREE,
