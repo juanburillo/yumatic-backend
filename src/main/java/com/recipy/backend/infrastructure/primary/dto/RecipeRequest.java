@@ -18,10 +18,13 @@ public class RecipeRequest {
 
     private List<String> ingredients;
 
-    private MealType mealType;
+    @Builder.Default
+    private MealType mealType = MealType.LUNCH;
 
-    private DietType dietType;
+    @Builder.Default
+    private DietType dietType = DietType.OMNIVORE;
 
-    private Integer calories;
+    @Builder.Default
+    private Integer calories = 500;
 
 }
