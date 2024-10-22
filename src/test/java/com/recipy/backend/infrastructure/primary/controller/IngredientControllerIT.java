@@ -54,7 +54,7 @@ public class IngredientControllerIT {
         when(ingredientService.findAll()).thenReturn(List.of(ingredient1, ingredient2));
 
         // Act & Assert
-        mockMvc.perform(get("/ingredients"))
+        mockMvc.perform(get("/api/v1/ingredients"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)))
                 .andExpect(jsonPath("$[0].name").value("Chicken"))
@@ -73,7 +73,7 @@ public class IngredientControllerIT {
         when(ingredientService.findByCategory(category)).thenReturn(List.of(ingredient1));
 
         // Act & Assert
-        mockMvc.perform(get("/ingredients/category").param("category", String.valueOf(category)))
+        mockMvc.perform(get("/api/v1/ingredients/category").param("category", String.valueOf(category)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].name").value("Chicken"))
@@ -89,7 +89,7 @@ public class IngredientControllerIT {
         when(ingredientService.findByName(name)).thenReturn(ingredient1);
 
         // Act & Assert
-        mockMvc.perform(get("/ingredients/name").param("name", name))
+        mockMvc.perform(get("/api/v1/ingredients/name").param("name", name))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value(name))
                 .andExpect(jsonPath("$.category").value("MEATS"))
