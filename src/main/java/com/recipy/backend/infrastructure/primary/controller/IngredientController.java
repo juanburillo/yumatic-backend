@@ -4,10 +4,7 @@ import com.recipy.backend.domain.enums.IngredientCategory;
 import com.recipy.backend.domain.model.Ingredient;
 import com.recipy.backend.domain.service.IngredientService;
 import com.recipy.backend.infrastructure.primary.dto.IngredientResponse;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -33,6 +30,7 @@ public class IngredientController {
      * @return A list of IngredientResponse objects representing all ingredients.
      */
     @GetMapping
+    @CrossOrigin(origins = "http://localhost:5175")
     public List<IngredientResponse> findAll() {
         return ingredientService.findAll()
                 .stream()
@@ -47,6 +45,7 @@ public class IngredientController {
      * @return A list of IngredientResponse objects for the specified category.
      */
     @GetMapping("/category")
+    @CrossOrigin(origins = "http://localhost:5175")
     public List<IngredientResponse> findByCategory(@RequestParam(name = "category") IngredientCategory category) {
         return ingredientService.findByCategory(category)
                 .stream()
@@ -61,6 +60,7 @@ public class IngredientController {
      * @return An IngredientResponse object representing the specified ingredient.
      */
     @GetMapping("/name")
+    @CrossOrigin(origins = "http://localhost:5175")
     public IngredientResponse findByName(@RequestParam(name = "name") String name) {
         return toDto(ingredientService.findByName(name));
     }
