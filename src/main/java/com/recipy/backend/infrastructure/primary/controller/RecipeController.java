@@ -1,5 +1,7 @@
 package com.recipy.backend.infrastructure.primary.controller;
 
+import com.recipy.backend.domain.enums.DietType;
+import com.recipy.backend.domain.enums.MealType;
 import com.recipy.backend.infrastructure.primary.dto.RecipeRequest;
 import com.recipy.backend.infrastructure.primary.dto.RecipeResponse;
 import com.recipy.backend.infrastructure.secondary.openai.client.OpenAiClient;
@@ -36,7 +38,25 @@ public class RecipeController {
         if (bindingResult.hasErrors()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, Objects.requireNonNull(bindingResult.getFieldError()).getDefaultMessage());
         }
+        validateMealType(recipeRequest.getMealType());
+        validateDietType(recipeRequest.getDietType());
         return openAiClient.generateRecipe(recipeRequest);
+    }
+
+    private void validateMealType(String mealType) {
+        try {
+            MealType.valueOf(mealType.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Meal type '" + mealType + "' is not valid.");
+        }
+    }
+
+    private void validateDietType(String dietType) {
+        try {
+            DietType.valueOf(dietType.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Diet type '" + dietType + "' is not valid.");
+        }
     }
 
 }
