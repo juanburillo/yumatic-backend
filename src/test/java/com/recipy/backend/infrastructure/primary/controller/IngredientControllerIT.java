@@ -10,7 +10,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -97,14 +99,24 @@ public class IngredientControllerIT {
     }
 
     @Test
+    void testInvalidIngredientCategoryReturns400() throws Exception {
+        // Arrange
+        String category = "Nonexistent category";
+
+        // Act & Assert
+        mockMvc.perform(get("/api/v1/ingredients/category").param("category", category))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void testIngredientNotFoundReturns404() throws Exception {
         // Arrange
         String name = "Nonexistent ingredient";
 
-        when(ingredientService.findByName(name)).thenThrow(new IngredientNotFoundException("Ingredient not found for name: " + name));
+        when(ingredientService.findByName(name)).thenThrow(new IngredientNotFoundException("Ingredient with name '" + name + "' not found."));
 
         // Act & Assert
-        mockMvc.perform(get("/ingredients/name").param("name", name))
+        mockMvc.perform(get("/api/v1/ingredients/name").param("name", name))
                 .andExpect(status().isNotFound());
     }
 
