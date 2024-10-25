@@ -1,7 +1,5 @@
 package com.recipy.backend.infrastructure.primary.dto;
 
-import com.recipy.backend.domain.enums.DietType;
-import com.recipy.backend.domain.enums.MealType;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -23,13 +21,13 @@ public class RecipeRequest {
     private List<String> ingredients;
 
     @NotNull(message = "Meal type cannot be null")
-    private MealType mealType = MealType.LUNCH;
+    private String mealType;
 
     @NotNull(message = "Diet type cannot be null")
-    private DietType dietType = DietType.OMNIVORE;
+    private String dietType;
 
     @Min(value = 1, message = "Calories must be greater than 0")
     @NotNull(message = "Calories cannot be null")
-    private Integer calories = 500;
+    private Integer calories;
 
 }
