@@ -45,8 +45,8 @@ public class RecipeControllerIT {
         // Arrange
         RecipeRequest recipeRequest = RecipeRequest.builder()
                 .ingredients(List.of("Tomato", "Cheese", "Pasta"))
-                .mealType(MealType.DINNER)
-                .dietType(DietType.VEGETARIAN)
+                .mealType(String.valueOf(MealType.DINNER))
+                .dietType(String.valueOf(DietType.VEGETARIAN))
                 .calories(600)
                 .build();
 
