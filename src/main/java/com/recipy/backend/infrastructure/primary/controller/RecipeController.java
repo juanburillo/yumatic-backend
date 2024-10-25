@@ -3,7 +3,13 @@ package com.recipy.backend.infrastructure.primary.controller;
 import com.recipy.backend.infrastructure.primary.dto.RecipeRequest;
 import com.recipy.backend.infrastructure.primary.dto.RecipeResponse;
 import com.recipy.backend.infrastructure.secondary.openai.client.OpenAiClient;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.Objects;
 
 /**
  * REST controller for generating recipes using the OpenAI API.
@@ -26,7 +32,10 @@ public class RecipeController {
      */
     @PostMapping
     @CrossOrigin(origins = "http://localhost:5175")
-    public RecipeResponse generateRecipe(@RequestBody RecipeRequest recipeRequest) {
+    public RecipeResponse generateRecipe(@Valid @RequestBody RecipeRequest recipeRequest, BindingResult bindingResult) {
+        if (bindingResult.hasErrors()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, Objects.requireNonNull(bindingResult.getFieldError()).getDefaultMessage());
+        }
         return openAiClient.generateRecipe(recipeRequest);
     }
 
