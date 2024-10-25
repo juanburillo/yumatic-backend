@@ -31,7 +31,7 @@ public class RecipeController {
      * @return A RecipeResponse object containing the generated recipe.
      */
     @PostMapping
-    @CrossOrigin(origins = "http://localhost:5175")
+    @CrossOrigin(origins = "http://localhost:5173")
     public RecipeResponse generateRecipe(@Valid @RequestBody RecipeRequest recipeRequest, BindingResult bindingResult) {
         if (bindingResult.hasErrors()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, Objects.requireNonNull(bindingResult.getFieldError()).getDefaultMessage());
