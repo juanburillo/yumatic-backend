@@ -32,7 +32,7 @@ public class IngredientController {
      * @return A list of IngredientResponse objects representing all ingredients.
      */
     @GetMapping
-    @CrossOrigin(origins = "http://localhost:5175")
+    @CrossOrigin(origins = "http://localhost:5173")
     public List<IngredientResponse> findAll() {
         return ingredientService.findAll()
                 .stream()
@@ -47,7 +47,7 @@ public class IngredientController {
      * @return A list of IngredientResponse objects for the specified category.
      */
     @GetMapping("/category")
-    @CrossOrigin(origins = "http://localhost:5175")
+    @CrossOrigin(origins = "http://localhost:5173")
     public List<IngredientResponse> findByCategory(@RequestParam(name = "category") String category) {
         IngredientCategory validCategory = validateCategory(category);
         return ingredientService.findByCategory(validCategory)
@@ -63,7 +63,7 @@ public class IngredientController {
      * @return An IngredientResponse object representing the specified ingredient.
      */
     @GetMapping("/name")
-    @CrossOrigin(origins = "http://localhost:5175")
+    @CrossOrigin(origins = "http://localhost:5173")
     public IngredientResponse findByName(@RequestParam(name = "name") String name) {
         return toDto(ingredientService.findByName(name));
     }
