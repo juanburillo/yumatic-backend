@@ -4,7 +4,9 @@ import com.recipy.backend.domain.enums.IngredientCategory;
 import com.recipy.backend.domain.model.Ingredient;
 import com.recipy.backend.domain.service.IngredientService;
 import com.recipy.backend.infrastructure.primary.dto.IngredientResponse;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -46,8 +48,9 @@ public class IngredientController {
      */
     @GetMapping("/category")
     @CrossOrigin(origins = "http://localhost:5175")
-    public List<IngredientResponse> findByCategory(@RequestParam(name = "category") IngredientCategory category) {
-        return ingredientService.findByCategory(category)
+    public List<IngredientResponse> findByCategory(@RequestParam(name = "category") String category) {
+        IngredientCategory validCategory = validateCategory(category);
+        return ingredientService.findByCategory(validCategory)
                 .stream()
                 .map(this::toDto)
                 .collect(Collectors.toList());
@@ -77,6 +80,14 @@ public class IngredientController {
                 .category(domain.getCategory())
                 .iconUrl(domain.getIconUrl())
                 .build();
+    }
+
+    private IngredientCategory validateCategory(String category) {
+        try {
+            return IngredientCategory.valueOf(category.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ingredient category '" + category + "' is not valid.");
+        }
     }
 
 }
