@@ -43,6 +43,12 @@ public class RecipeController {
         return openAiClient.generateRecipe(recipeRequest);
     }
 
+    /**
+     * Validates the provided meal type string by checking if it matches any MealType enum.
+     *
+     * @param mealType The meal type string to validate.
+     * @throws ResponseStatusException if the meal type string does not match any valid MealType.
+     */
     private void validateMealType(String mealType) {
         try {
             MealType.valueOf(mealType.toUpperCase());
@@ -51,6 +57,12 @@ public class RecipeController {
         }
     }
 
+    /**
+     * Validates the provided diet type string by checking if it matches any DietType enum.
+     *
+     * @param dietType The diet type string to validate.
+     * @throws ResponseStatusException if the diet type string does not match any valid DietType.
+     */
     private void validateDietType(String dietType) {
         try {
             DietType.valueOf(dietType.toUpperCase());

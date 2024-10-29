@@ -82,6 +82,13 @@ public class IngredientController {
                 .build();
     }
 
+    /**
+     * Validates the provided category string by converting it to an IngredientCategory enum.
+     *
+     * @param category The category string to validate.
+     * @return The corresponding IngredientCategory enum if valid.
+     * @throws ResponseStatusException if the category string does not match any valid IngredientCategory.
+     */
     private IngredientCategory validateCategory(String category) {
         try {
             return IngredientCategory.valueOf(category.toUpperCase());
