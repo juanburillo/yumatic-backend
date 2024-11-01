@@ -1,5 +1,6 @@
 package com.recipy.backend.infrastructure.primary.dto;
 
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -27,6 +28,7 @@ public class RecipeRequest {
     private String dietType;
 
     @Min(value = 1, message = "Calories must be greater than 0")
+    @Max(value = 3000, message = "Calories must not be greater than 3000")
     @NotNull(message = "Calories cannot be null")
     private Integer calories;
 
