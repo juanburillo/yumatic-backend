@@ -5,6 +5,11 @@ import com.recipy.backend.domain.enums.MealType;
 import com.recipy.backend.infrastructure.primary.dto.RecipeRequest;
 import com.recipy.backend.infrastructure.primary.dto.RecipeResponse;
 import com.recipy.backend.infrastructure.secondary.openai.client.OpenAiClient;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.BindingResult;
@@ -18,6 +23,7 @@ import java.util.Objects;
  */
 @RestController
 @RequestMapping("/api/v1/recipes")
+@Tag(name = "Recipes", description = "Endpoints for generating recipes using OpenAI API")
 public class RecipeController {
 
     private final OpenAiClient openAiClient;
@@ -32,6 +38,22 @@ public class RecipeController {
      * @param recipeRequest The request containing ingredients, dietary preferences, and calorie target.
      * @return A RecipeResponse object containing the generated recipe.
      */
+    @Operation(
+            summary = "Generate a recipe",
+            description = "Generates a recipe based on provided ingredients, meal type, diet type, and calorie target.",
+            responses = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Successfully generated recipe",
+                            content = @Content(schema = @Schema(implementation = RecipeResponse.class))
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "Invalid input data",
+                            content = @Content
+                    )
+            }
+    )
     @PostMapping
     @CrossOrigin(origins = "http://localhost:5173")
     public RecipeResponse generateRecipe(@Valid @RequestBody RecipeRequest recipeRequest, BindingResult bindingResult) {
