@@ -31,13 +31,11 @@ public class IngredientServiceImplTest {
         Ingredient ingredient1 = Ingredient.builder()
                 .name("Rice")
                 .category(IngredientCategory.GRAINS)
-                .iconUrl("rice.svg")
                 .build();
 
         Ingredient ingredient2 = Ingredient.builder()
                 .name("Chicken")
                 .category(IngredientCategory.MEATS)
-                .iconUrl("chicken.svg")
                 .build();
 
         when(ingredientRepository.findAll()).thenReturn(List.of(ingredient1, ingredient2));
@@ -53,11 +51,9 @@ public class IngredientServiceImplTest {
 
         assertEquals("Rice", result.get(0).getName());
         assertEquals(IngredientCategory.GRAINS, result.get(0).getCategory());
-        assertEquals("rice.svg", result.get(0).getIconUrl());
 
         assertEquals("Chicken", result.get(1).getName());
         assertEquals(IngredientCategory.MEATS, result.get(1).getCategory());
-        assertEquals("chicken.svg", result.get(1).getIconUrl());
     }
 
     @Test
@@ -68,7 +64,6 @@ public class IngredientServiceImplTest {
         Ingredient ingredient = Ingredient.builder()
                 .name("Chicken")
                 .category(category)
-                .iconUrl("chicken.svg")
                 .build();
 
         when(ingredientRepository.findByCategory(category)).thenReturn(List.of(ingredient));
@@ -84,7 +79,6 @@ public class IngredientServiceImplTest {
 
         assertEquals("Chicken", result.get(0).getName());
         assertEquals(category, result.get(0).getCategory());
-        assertEquals("chicken.svg", result.get(0).getIconUrl());
     }
 
     @Test
@@ -95,7 +89,6 @@ public class IngredientServiceImplTest {
         Ingredient ingredient = Ingredient.builder()
                 .name(name)
                 .category(IngredientCategory.MEATS)
-                .iconUrl("chicken.svg")
                 .build();
 
         when(ingredientRepository.findByName(name)).thenReturn(Optional.of(ingredient));
@@ -110,7 +103,6 @@ public class IngredientServiceImplTest {
 
         assertEquals(name, result.getName());
         assertEquals(IngredientCategory.MEATS, result.getCategory());
-        assertEquals("chicken.svg", result.getIconUrl());
     }
 
     @Test

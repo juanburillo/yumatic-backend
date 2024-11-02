@@ -16,6 +16,4 @@ public class IngredientResponse {
 
     private IngredientCategory category;
 
-    private String iconUrl;
-
 }

@@ -26,7 +26,4 @@ public class IngredientEntity {
     @Column(nullable = false)
     private IngredientCategory category;
 
-    @Column(name = "icon_url")
-    private String iconUrl;
-
 }

@@ -40,13 +40,11 @@ public class IngredientControllerIT {
         ingredient1 = Ingredient.builder()
                 .name("Chicken")
                 .category(IngredientCategory.MEATS)
-                .iconUrl("chicken.svg")
                 .build();
 
         ingredient2 = Ingredient.builder()
                 .name("Rice")
                 .category(IngredientCategory.GRAINS)
-                .iconUrl("rice.svg")
                 .build();
     }
 
@@ -61,10 +59,8 @@ public class IngredientControllerIT {
                 .andExpect(jsonPath("$", hasSize(2)))
                 .andExpect(jsonPath("$[0].name").value("Chicken"))
                 .andExpect(jsonPath("$[0].category").value("MEATS"))
-                .andExpect(jsonPath("$[0].iconUrl").value("chicken.svg"))
                 .andExpect(jsonPath("$[1].name").value("Rice"))
-                .andExpect(jsonPath("$[1].category").value("GRAINS"))
-                .andExpect(jsonPath("$[1].iconUrl").value("rice.svg"));
+                .andExpect(jsonPath("$[1].category").value("GRAINS"));
     }
 
     @Test
@@ -79,8 +75,7 @@ public class IngredientControllerIT {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].name").value("Chicken"))
-                .andExpect(jsonPath("$[0].category").value(String.valueOf(category)))
-                .andExpect(jsonPath("$[0].iconUrl").value("chicken.svg"));
+                .andExpect(jsonPath("$[0].category").value(String.valueOf(category)));
     }
 
     @Test
@@ -94,8 +89,7 @@ public class IngredientControllerIT {
         mockMvc.perform(get("/api/v1/ingredients/name").param("name", name))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value(name))
-                .andExpect(jsonPath("$.category").value("MEATS"))
-                .andExpect(jsonPath("$.iconUrl").value("chicken.svg"));
+                .andExpect(jsonPath("$.category").value("MEATS"));
     }
 
     @Test

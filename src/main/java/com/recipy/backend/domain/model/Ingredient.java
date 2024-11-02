@@ -16,6 +16,4 @@ public class Ingredient {
 
     private IngredientCategory category; // Category of the ingredient (e.g., Vegetable, Dairy, etc.).
 
-    private String iconUrl; // URL to an icon representing the ingredient.
-
 }

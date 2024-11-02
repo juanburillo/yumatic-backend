@@ -30,13 +30,11 @@ public class IngredientPersistenceAdapterTest {
         IngredientEntity ingredientEntity1 = IngredientEntity.builder()
                 .name("Rice")
                 .category(IngredientCategory.GRAINS)
-                .iconUrl("rice.svg")
                 .build();
 
         IngredientEntity ingredientEntity2 = IngredientEntity.builder()
                 .name("Chicken")
                 .category(IngredientCategory.MEATS)
-                .iconUrl("chicken.svg")
                 .build();
 
         when(jpaIngredientRepository.findAll()).thenReturn(List.of(ingredientEntity1, ingredientEntity2));
@@ -52,11 +50,9 @@ public class IngredientPersistenceAdapterTest {
 
         assertEquals("Rice", result.get(0).getName());
         assertEquals(IngredientCategory.GRAINS, result.get(0).getCategory());
-        assertEquals("rice.svg", result.get(0).getIconUrl());
 
         assertEquals("Chicken", result.get(1).getName());
         assertEquals(IngredientCategory.MEATS, result.get(1).getCategory());
-        assertEquals("chicken.svg", result.get(1).getIconUrl());
     }
 
     @Test
@@ -67,7 +63,6 @@ public class IngredientPersistenceAdapterTest {
         IngredientEntity ingredientEntity = IngredientEntity.builder()
                 .name("Chicken")
                 .category(category)
-                .iconUrl("chicken.svg")
                 .build();
 
         when(jpaIngredientRepository.findByCategory(category)).thenReturn(List.of(ingredientEntity));
@@ -83,7 +78,6 @@ public class IngredientPersistenceAdapterTest {
 
         assertEquals("Chicken", result.get(0).getName());
         assertEquals(category, result.get(0).getCategory());
-        assertEquals("chicken.svg", result.get(0).getIconUrl());
     }
 
 
@@ -95,7 +89,6 @@ public class IngredientPersistenceAdapterTest {
         IngredientEntity ingredientEntity = IngredientEntity.builder()
                 .name(name)
                 .category(IngredientCategory.MEATS)
-                .iconUrl("chicken.svg")
                 .build();
 
         when(jpaIngredientRepository.findByName(name)).thenReturn(Optional.of(ingredientEntity));
@@ -110,7 +103,6 @@ public class IngredientPersistenceAdapterTest {
 
         assertEquals(name, result.get().getName());
         assertEquals(IngredientCategory.MEATS, result.get().getCategory());
-        assertEquals("chicken.svg", result.get().getIconUrl());
     }
 
 }

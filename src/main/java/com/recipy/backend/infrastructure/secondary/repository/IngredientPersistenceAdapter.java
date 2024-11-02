@@ -73,7 +73,6 @@ public class IngredientPersistenceAdapter implements IngredientRepository {
         return Ingredient.builder()
                 .name(entity.getName())
                 .category(entity.getCategory())
-                .iconUrl(entity.getIconUrl())
                 .build();
     }
 

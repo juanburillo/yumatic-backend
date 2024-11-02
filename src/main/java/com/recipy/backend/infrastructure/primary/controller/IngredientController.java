@@ -128,7 +128,6 @@ public class IngredientController {
         return IngredientResponse.builder()
                 .name(domain.getName())
                 .category(domain.getCategory())
-                .iconUrl(domain.getIconUrl())
                 .build();
     }
 
