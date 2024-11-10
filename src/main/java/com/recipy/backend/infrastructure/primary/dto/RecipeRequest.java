@@ -41,9 +41,9 @@ public class RecipeRequest {
     @Schema(description = "Target calorie count for the recipe",
             example = "500",
             minimum = "1",
-            maximum = "3000")
+            maximum = "2500")
     @Min(value = 1, message = "Calories must be greater than 0")
-    @Max(value = 3000, message = "Calories must not be greater than 3000")
+    @Max(value = 2500, message = "Calories must not be greater than 2500")
     @NotNull(message = "Calories cannot be null")
     private Integer calories;
 
