@@ -1,7 +1,5 @@
 # Recipy Backend
 
----
-
 ## Introduction
 
 Recipy Backend is the core of **Recipy**, a web application that leverages AI to generate custom recipes based on user
@@ -14,8 +12,6 @@ Users can specify:
 - The desired calorie intake
 
 Using the **OpenAI API**, Recipy creates personalized recipes tailored to user needs.
-
----
 
 ## Technologies
 
@@ -37,8 +33,6 @@ Recipy Backend is built using modern and efficient technologies to ensure scalab
 
 ### AI Integration
 - **OpenAI API** (for generating AI-powered recipes based on user input)
-
----
 
 ## API Documentation
 
