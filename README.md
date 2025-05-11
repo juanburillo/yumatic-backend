@@ -1,8 +1,8 @@
-# Recipy Backend
+# Yumatic Backend
 
 ## Introduction
 
-Recipy Backend is the core of **Recipy**, a web application that leverages AI to generate custom recipes based on user
+Yumatic Backend is the core of **Yumatic**, a web application that leverages AI to generate custom recipes based on user
 preferences and available ingredients.
 
 Users can specify:
@@ -11,11 +11,11 @@ Users can specify:
 - Their dietary preferences
 - The desired calorie intake
 
-Using the **OpenAI API**, Recipy creates personalized recipes tailored to user needs.
+Using the **OpenAI API**, Yumatic creates personalized recipes tailored to user needs.
 
 ## Technologies
 
-Recipy Backend is built using modern and efficient technologies to ensure scalability and performance:
+Yumatic Backend is built using modern and efficient technologies to ensure scalability and performance:
 
 ### Backend Framework
 - **Spring Boot 3**

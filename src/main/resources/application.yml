@@ -1,8 +1,8 @@
 spring:
   application:
-    name: recipy-backend
+    name: yumatic-backend
   datasource:
-    url: jdbc:mysql://localhost:3306/recipy
+    url: jdbc:mysql://localhost:3306/yumatic_development
     username: root
     password: pass
   jpa:
