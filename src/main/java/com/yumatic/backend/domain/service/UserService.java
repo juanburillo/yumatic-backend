@@ -1,0 +1,9 @@
+package com.yumatic.backend.domain.service;
+
+import com.yumatic.backend.domain.model.User;
+
+public interface UserService {
+
+    User findByEmail(String email);
+
+}
