@@ -4,6 +4,7 @@ import com.yumatic.backend.domain.enums.IngredientCategory;
 import com.yumatic.backend.domain.model.Ingredient;
 import com.yumatic.backend.domain.repository.IngredientRepository;
 import com.yumatic.backend.infrastructure.secondary.entity.IngredientEntity;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -15,14 +16,11 @@ import java.util.stream.Collectors;
  * This class implements the IngredientRepository interface
  * and uses JPA to interact with the database.
  */
+@RequiredArgsConstructor
 @Repository
 public class IngredientPersistenceAdapter implements IngredientRepository {
 
-    private final JpaIngredientRepository jpaIngredientRepository;
-
-    public IngredientPersistenceAdapter(final JpaIngredientRepository jpaIngredientRepository) {
-        this.jpaIngredientRepository = jpaIngredientRepository;
-    }
+    private final JpaIngredientRepository repository;
 
     /**
      * Retrieves all ingredients from the database.
@@ -31,7 +29,7 @@ public class IngredientPersistenceAdapter implements IngredientRepository {
      */
     @Override
     public List<Ingredient> findAll() {
-        return jpaIngredientRepository.findAll()
+        return repository.findAll()
                 .stream()
                 .map(this::toDomain)
                 .collect(Collectors.toList());
@@ -45,7 +43,7 @@ public class IngredientPersistenceAdapter implements IngredientRepository {
      */
     @Override
     public List<Ingredient> findByCategory(IngredientCategory category) {
-        return jpaIngredientRepository.findByCategory(category)
+        return repository.findByCategory(category)
                 .stream()
                 .map(this::toDomain)
                 .collect(Collectors.toList());
@@ -60,7 +58,7 @@ public class IngredientPersistenceAdapter implements IngredientRepository {
     @Override
     public Optional<Ingredient> findByName(String name) {
         // Finds the ingredient by name and converts it to a domain model if present.
-        return jpaIngredientRepository.findByName(name).map(this::toDomain);
+        return repository.findByName(name).map(this::toDomain);
     }
 
     /**
