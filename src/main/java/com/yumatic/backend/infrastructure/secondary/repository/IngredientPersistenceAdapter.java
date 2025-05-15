@@ -25,7 +25,7 @@ public class IngredientPersistenceAdapter implements IngredientRepository {
     /**
      * Retrieves all ingredients from the database.
      *
-     * @return A list of Ingredient domain models.
+     * @return a list of Ingredient domain models.
      */
     @Override
     public List<Ingredient> findAll() {
@@ -38,8 +38,8 @@ public class IngredientPersistenceAdapter implements IngredientRepository {
     /**
      * Retrieves ingredients by their category.
      *
-     * @param category The category of ingredients to fetch.
-     * @return A list of Ingredient domain models belonging to the specified category.
+     * @param category the category of ingredients to fetch.
+     * @return a list of Ingredient domain models belonging to the specified category.
      */
     @Override
     public List<Ingredient> findByCategory(IngredientCategory category) {
@@ -52,8 +52,8 @@ public class IngredientPersistenceAdapter implements IngredientRepository {
     /**
      * Finds an ingredient by its name.
      *
-     * @param name The name of the ingredient to find.
-     * @return An Optional containing the found Ingredient domain model, or empty if not found.
+     * @param name the name of the ingredient to find.
+     * @return an Optional containing the found Ingredient domain model, or empty if not found.
      */
     @Override
     public Optional<Ingredient> findByName(String name) {
@@ -64,8 +64,8 @@ public class IngredientPersistenceAdapter implements IngredientRepository {
     /**
      * Converts an IngredientEntity to an Ingredient domain model.
      *
-     * @param entity The IngredientEntity to convert.
-     * @return The corresponding Ingredient domain model.
+     * @param entity the IngredientEntity to convert.
+     * @return the corresponding Ingredient domain model.
      */
     private Ingredient toDomain(IngredientEntity entity) {
         return Ingredient.builder()

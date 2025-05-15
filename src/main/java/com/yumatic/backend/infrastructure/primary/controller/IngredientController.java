@@ -34,7 +34,7 @@ public class IngredientController {
     /**
      * Retrieves a list of all ingredients.
      *
-     * @return A list of IngredientResponse objects representing all ingredients.
+     * @return a list of IngredientResponse objects representing all ingredients.
      */
     @Operation(
             summary = "Get all ingredients",
@@ -59,8 +59,8 @@ public class IngredientController {
     /**
      * Retrieves a list of ingredients filtered by category.
      *
-     * @param category The category of ingredients to filter by.
-     * @return A list of IngredientResponse objects for the specified category.
+     * @param category the category of ingredients to filter by.
+     * @return a list of IngredientResponse objects for the specified category.
      */
     @Operation(
             summary = "Get ingredients by category",
@@ -91,8 +91,8 @@ public class IngredientController {
     /**
      * Retrieves a specific ingredient by its name.
      *
-     * @param name The name of the ingredient to retrieve.
-     * @return An IngredientResponse object representing the specified ingredient.
+     * @param name the name of the ingredient to retrieve.
+     * @return an IngredientResponse object representing the specified ingredient.
      */
     @Operation(
             summary = "Get ingredient by name",
@@ -119,8 +119,8 @@ public class IngredientController {
     /**
      * Converts a domain Ingredient object to an IngredientResponse DTO.
      *
-     * @param domain The Ingredient domain object to convert.
-     * @return The corresponding IngredientResponse DTO.
+     * @param domain the Ingredient domain object to convert.
+     * @return the corresponding IngredientResponse DTO.
      */
     private IngredientResponse toDto(Ingredient domain) {
         return IngredientResponse.builder()
@@ -132,8 +132,8 @@ public class IngredientController {
     /**
      * Validates the provided category string by converting it to an IngredientCategory enum.
      *
-     * @param category The category string to validate.
-     * @return The corresponding IngredientCategory enum if valid.
+     * @param category the category string to validate.
+     * @return the corresponding IngredientCategory enum if valid.
      * @throws ResponseStatusException if the category string does not match any valid IngredientCategory.
      */
     private IngredientCategory validateCategory(String category) {

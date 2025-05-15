@@ -33,8 +33,8 @@ public class RecipeController {
     /**
      * Endpoint to generate a recipe based on user input.
      *
-     * @param recipeRequest The request containing ingredients, dietary preferences, and calorie target.
-     * @return A RecipeResponse object containing the generated recipe.
+     * @param recipeRequest the request containing ingredients, dietary preferences, and calorie target.
+     * @return a RecipeResponse object containing the generated recipe.
      */
     @Operation(
             summary = "Generate a recipe",
@@ -66,7 +66,7 @@ public class RecipeController {
     /**
      * Validates the provided meal type string by checking if it matches any MealType enum.
      *
-     * @param mealType The meal type string to validate.
+     * @param mealType the meal type string to validate.
      * @throws ResponseStatusException if the meal type string does not match any valid MealType.
      */
     private void validateMealType(String mealType) {
@@ -80,7 +80,7 @@ public class RecipeController {
     /**
      * Validates the provided diet type string by checking if it matches any DietType enum.
      *
-     * @param dietType The diet type string to validate.
+     * @param dietType the diet type string to validate.
      * @throws ResponseStatusException if the diet type string does not match any valid DietType.
      */
     private void validateDietType(String dietType) {

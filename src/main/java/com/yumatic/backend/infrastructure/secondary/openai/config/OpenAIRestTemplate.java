@@ -20,7 +20,7 @@ public class OpenAIRestTemplate {
      * Creates and configures a RestTemplate bean for making API requests to OpenAI.
      * This RestTemplate includes an interceptor that adds the Authorization header with the OpenAI API key.
      *
-     * @return A RestTemplate configured with an Authorization header for OpenAI API requests.
+     * @return a RestTemplate configured with an Authorization header for OpenAI API requests.
      */
     @Bean
     public RestTemplate openaiRestTemplate() {

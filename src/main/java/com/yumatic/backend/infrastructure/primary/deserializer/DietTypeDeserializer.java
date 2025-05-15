@@ -20,11 +20,11 @@ public class DietTypeDeserializer extends JsonDeserializer<DietType> {
      * The method first converts the input string to uppercase, then replaces spaces and hyphens with underscores
      * to match the enum naming conventions.
      *
-     * @param jsonParser The JsonParser instance used to read the JSON content.
-     * @param deserializationContext The context for the deserialization process.
-     * @return The corresponding DietType enum constant.
-     * @throws IOException If an input/output error occurs during parsing.
-     * @throws JacksonException If the input does not match any valid DietType.
+     * @param jsonParser the JsonParser instance used to read the JSON content.
+     * @param deserializationContext the context for the deserialization process.
+     * @return the corresponding DietType enum constant.
+     * @throws IOException if an input/output error occurs during parsing.
+     * @throws JacksonException if the input does not match any valid DietType.
      */
     @Override
     public DietType deserialize(JsonParser jsonParser, DeserializationContext deserializationContext) throws IOException, JacksonException {

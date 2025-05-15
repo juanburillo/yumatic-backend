@@ -11,7 +11,6 @@ import org.springframework.security.web.SecurityFilterChain;
 
 /**
  * Main Spring Security configuration file.
- *
  */
 @Configuration
 @EnableWebSecurity

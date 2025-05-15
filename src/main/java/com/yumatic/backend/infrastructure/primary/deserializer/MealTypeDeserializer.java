@@ -21,11 +21,11 @@ public class MealTypeDeserializer extends JsonDeserializer<MealType> {
      * The method first converts the input string to uppercase, replaces spaces and hyphens with underscores,
      * and returns the corresponding MealType enum constant.
      *
-     * @param jsonParser The JsonParser instance used to read the JSON content.
-     * @param deserializationContext The context for the deserialization process.
-     * @return The corresponding MealType enum constant.
-     * @throws IOException If an input/output error occurs during parsing.
-     * @throws JacksonException If the input does not match any valid MealType.
+     * @param jsonParser the JsonParser instance used to read the JSON content.
+     * @param deserializationContext the context for the deserialization process.
+     * @return the corresponding MealType enum constant.
+     * @throws IOException if an input/output error occurs during parsing.
+     * @throws JacksonException if the input does not match any valid MealType.
      */
     @Override
     public MealType deserialize(JsonParser jsonParser, DeserializationContext deserializationContext) throws IOException, JacksonException {
