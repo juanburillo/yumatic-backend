@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -25,13 +26,10 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/v1/ingredients")
 @Tag(name = "Ingredients", description = "Endpoints for managing ingredients")
+@RequiredArgsConstructor
 public class IngredientController {
 
     private final IngredientService ingredientService;
-
-    public IngredientController(final IngredientService ingredientService) {
-        this.ingredientService = ingredientService;
-    }
 
     /**
      * Retrieves a list of all ingredients.

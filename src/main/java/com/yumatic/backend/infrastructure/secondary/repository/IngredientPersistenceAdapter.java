@@ -16,8 +16,8 @@ import java.util.stream.Collectors;
  * This class implements the IngredientRepository interface
  * and uses JPA to interact with the database.
  */
-@RequiredArgsConstructor
 @Repository
+@RequiredArgsConstructor
 public class IngredientPersistenceAdapter implements IngredientRepository {
 
     private final JpaIngredientRepository repository;

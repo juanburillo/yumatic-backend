@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -24,13 +25,10 @@ import java.util.Objects;
 @RestController
 @RequestMapping("/api/v1/recipes")
 @Tag(name = "Recipes", description = "Endpoints for generating recipes using OpenAI API")
+@RequiredArgsConstructor
 public class RecipeController {
 
     private final OpenAiClient openAiClient;
-
-    public RecipeController(final OpenAiClient openAiClient) {
-        this.openAiClient = openAiClient;
-    }
 
     /**
      * Endpoint to generate a recipe based on user input.

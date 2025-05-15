@@ -6,6 +6,7 @@ import com.yumatic.backend.infrastructure.primary.dto.RecipeRequest;
 import com.yumatic.backend.infrastructure.primary.dto.RecipeResponse;
 import com.yumatic.backend.infrastructure.secondary.openai.dto.ChatRequest;
 import com.yumatic.backend.infrastructure.secondary.openai.dto.ChatResponse;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,13 +19,10 @@ import org.springframework.web.client.RestTemplate;
  * Client for interacting with the OpenAI API.
  */
 @Component
+@RequiredArgsConstructor
 public class OpenAiClient {
 
     private final RestTemplate restTemplate;
-
-    public OpenAiClient(final RestTemplate restTemplate) {
-        this.restTemplate = restTemplate;
-    }
 
     @Value("${openai.api.model}")
     private String model;

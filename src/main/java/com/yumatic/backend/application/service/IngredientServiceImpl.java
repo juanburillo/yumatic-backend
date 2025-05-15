@@ -5,6 +5,7 @@ import com.yumatic.backend.domain.exception.IngredientNotFoundException;
 import com.yumatic.backend.domain.model.Ingredient;
 import com.yumatic.backend.domain.repository.IngredientRepository;
 import com.yumatic.backend.domain.service.IngredientService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -13,14 +14,11 @@ import java.util.List;
  * Implementation of the IngredientService interface. This service handles the business logic
  * related to ingredient management and interacts with the IngredientRepository for data access.
  */
+@RequiredArgsConstructor
 @Service
 public class IngredientServiceImpl implements IngredientService {
 
     private final IngredientRepository ingredientRepository;
-
-    public IngredientServiceImpl(final IngredientRepository ingredientRepository) {
-        this.ingredientRepository = ingredientRepository;
-    }
 
     /**
      * Retrieves all ingredients from the database.
