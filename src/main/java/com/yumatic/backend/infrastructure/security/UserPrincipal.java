@@ -25,8 +25,10 @@ public class UserPrincipal implements UserDetails {
         return user.getPassword();
     }
 
+
     @Override
     public String getUsername() {
+        // In this case, the email is used as the username.
         return user.getEmail();
     }
 
