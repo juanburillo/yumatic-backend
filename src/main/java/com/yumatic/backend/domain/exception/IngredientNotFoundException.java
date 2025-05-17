@@ -9,8 +9,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 @ResponseStatus(HttpStatus.NOT_FOUND)
 public class IngredientNotFoundException extends RuntimeException {
 
-    public IngredientNotFoundException(String message) {
-        super(message);
+    public IngredientNotFoundException(String name) {
+        super("Ingredient not found: " + name);
     }
 
 }
