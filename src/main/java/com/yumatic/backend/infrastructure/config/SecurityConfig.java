@@ -42,6 +42,7 @@ public class SecurityConfig {
         return http
                 .csrf(AbstractHttpConfigurer::disable) // Disable CSRF protection since we use stateless JWT auth.
                 .cors(Customizer.withDefaults())
+                .httpBasic(Customizer.withDefaults()) // TODO delete. Only for Postman testing.
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(request -> request
                         .requestMatchers("/register", "/login").permitAll()
