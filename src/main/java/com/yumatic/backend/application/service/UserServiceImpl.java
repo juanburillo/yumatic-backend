@@ -1,6 +1,7 @@
 package com.yumatic.backend.application.service;
 
 import com.yumatic.backend.domain.exception.EmailAlreadyExistsException;
+import com.yumatic.backend.domain.exception.InvalidCredentialsException;
 import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.domain.repository.UserRepository;
 import com.yumatic.backend.domain.service.UserService;
@@ -51,7 +52,7 @@ public class UserServiceImpl implements UserService {
      *
      * @param user the user object containing email and password.
      * @return a signed JWT token for the authenticated user.
-     * @throws RuntimeException if authentication fails.
+     * @throws com.yumatic.backend.domain.exception.InvalidCredentialsException if authentication fails.
      */
     @Override
     public String login(User user) {
@@ -61,7 +62,7 @@ public class UserServiceImpl implements UserService {
             );
             return jwtService.generateToken(user.getEmail());
         } catch (AuthenticationException e) {
-            throw new RuntimeException("Invalid credentials!");
+            throw new InvalidCredentialsException();
         }
     }
 
