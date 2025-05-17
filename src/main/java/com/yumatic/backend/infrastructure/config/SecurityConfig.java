@@ -1,5 +1,6 @@
 package com.yumatic.backend.infrastructure.config;
 
+import com.yumatic.backend.infrastructure.config.filter.JwtFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

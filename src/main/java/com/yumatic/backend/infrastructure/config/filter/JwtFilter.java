@@ -1,4 +1,4 @@
-package com.yumatic.backend.infrastructure.config;
+package com.yumatic.backend.infrastructure.config.filter;
 
 import com.yumatic.backend.application.service.JwtService;
 import com.yumatic.backend.application.service.UserDetailsServiceImpl;
