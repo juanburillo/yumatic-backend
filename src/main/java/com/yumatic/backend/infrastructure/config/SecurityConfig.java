@@ -45,8 +45,8 @@ public class SecurityConfig {
                 .httpBasic(Customizer.withDefaults()) // TODO delete. Only for Postman testing.
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(request -> request
-                        .requestMatchers("/register", "/login").permitAll()
-                        .anyRequest().authenticated())
+                        /*.requestMatchers("/register", "/login").permitAll()*/
+                        .anyRequest().permitAll())
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
