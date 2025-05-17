@@ -2,17 +2,15 @@ package com.yumatic.backend.infrastructure.secondary.entity;
 
 import com.yumatic.backend.domain.enums.IngredientCategory;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
-@Data
+@Entity
+@Table(name = "ingredients")
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Entity
-@Table(name = "ingredients")
 public class IngredientEntity {
 
     @Id

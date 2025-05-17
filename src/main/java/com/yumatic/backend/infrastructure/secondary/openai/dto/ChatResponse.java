@@ -1,9 +1,6 @@
 package com.yumatic.backend.infrastructure.secondary.openai.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.util.List;
 
@@ -11,7 +8,8 @@ import java.util.List;
  * Data Transfer Object (DTO) for representing a response from the OpenAI API.
  * This class encapsulates the list of choices returned by the model.
  */
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder

@@ -1,9 +1,6 @@
 package com.yumatic.backend.infrastructure.secondary.openai.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.util.List;
 
@@ -12,7 +9,8 @@ import java.util.List;
  * This class encapsulates the model, messages, number of responses,
  * and the temperature for the chat request.
  */
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -28,9 +26,12 @@ public class ChatRequest {
 
     public ChatRequest(String model, String prompt) {
         this.model = model;
-        this.messages = List.of(Message.builder().role("user").content(prompt).build()); // Create a message with the role "user".
-        this.n = 1; // Default number of responses.
-        this.temperature = 0.5; // Default temperature value for output randomness.
+        // Create a message with the role "user".
+        this.messages = List.of(Message.builder().role("user").content(prompt).build());
+        // Default number of responses.
+        this.n = 1;
+        // Default temperature value for output randomness.
+        this.temperature = 0.5;
     }
 
 }
