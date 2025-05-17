@@ -28,7 +28,7 @@ public class UserPersistenceAdapter implements UserRepository {
      */
     @Override
     public Optional<User> findByEmail(String email) {
-        return repository.findByEmail(email);
+        return repository.findByEmail(email).map(this::toDomain);
     }
 
     /**
