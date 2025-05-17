@@ -51,7 +51,7 @@ public class IngredientServiceImpl implements IngredientService {
     @Override
     public Ingredient findByName(String name) {
         // If the ingredient is not found, throws an IngredientNotFoundException.
-        return ingredientRepository.findByName(name).orElseThrow(() -> new IngredientNotFoundException("Ingredient with name '" + name + "' not found."));
+        return ingredientRepository.findByName(name).orElseThrow(() -> new IngredientNotFoundException(name));
     }
 
 }

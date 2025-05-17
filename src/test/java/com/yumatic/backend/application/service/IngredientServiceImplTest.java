@@ -115,7 +115,7 @@ public class IngredientServiceImplTest {
         // Act & Assert
         IngredientNotFoundException exception = assertThrows(IngredientNotFoundException.class, () -> underTest.findByName(name));
         verify(ingredientRepository, times(1)).findByName(name);
-        assertEquals("Ingredient with name '" + name + "' not found.", exception.getMessage());
+        assertEquals("Ingredient not found: " + name, exception.getMessage());
     }
 
 }

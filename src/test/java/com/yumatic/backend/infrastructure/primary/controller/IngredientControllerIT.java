@@ -105,7 +105,7 @@ public class IngredientControllerIT {
         // Arrange
         String name = "Nonexistent ingredient";
 
-        when(ingredientService.findByName(name)).thenThrow(new IngredientNotFoundException("Ingredient with name '" + name + "' not found."));
+        when(ingredientService.findByName(name)).thenThrow(new IngredientNotFoundException(name));
 
         // Act & Assert
         mockMvc.perform(get("/api/v1/ingredients/name").param("name", name))
