@@ -1,6 +1,5 @@
-package com.yumatic.backend.infrastructure.security;
+package com.yumatic.backend.domain.model;
 
-import com.yumatic.backend.domain.model.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
