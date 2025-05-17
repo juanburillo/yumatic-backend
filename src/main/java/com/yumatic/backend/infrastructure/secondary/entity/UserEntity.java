@@ -1,7 +1,6 @@
 package com.yumatic.backend.infrastructure.secondary.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Email;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -19,7 +18,6 @@ public class UserEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id; // Unique identifier for each user.
 
-    @Email
     @Column(nullable = false)
     private String email;
 
