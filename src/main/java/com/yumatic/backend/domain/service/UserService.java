@@ -4,6 +4,8 @@ import com.yumatic.backend.domain.model.User;
 
 public interface UserService {
 
-    User findByEmail(String email);
+    User register(User user);
+
+    String login(User user);
 
 }
