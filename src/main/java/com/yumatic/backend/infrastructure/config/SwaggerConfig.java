@@ -12,7 +12,7 @@ public class SwaggerConfig {
     public OpenAPI customOpenAPI() {
         return new OpenAPI().info(new Info()
                 .title("Yumatic API")
-                .version("1.0.0-alpha.2") // Update with project version change.
+                .version("1.0.0-alpha.3") // Update with project version change.
                 .description("The Yumatic API powers Yumatic, a web application that uses AI to generate custom recipes based on user input.")
         );
     }
