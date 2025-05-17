@@ -64,7 +64,7 @@ public class SecurityConfig {
     }
 
     /**
-     * Allows the {@link AuthenticationManager} to be injected and used in the {@link UserService}.
+     * Allows the {@link AuthenticationManager} to be injected and used in other classes.
      *
      * @param configuration the {@link AuthenticationConfiguration} provided by Spring Security
      * @return the {@link AuthenticationManager} instance.
