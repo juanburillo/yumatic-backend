@@ -8,12 +8,11 @@ import com.yumatic.backend.infrastructure.primary.dto.RegisterUserResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 // TODO comment class.
 @RestController
-@RequestMapping("/api/v1/users")
+// TODO request mapping.
 @RequiredArgsConstructor
 public class UserController {
 
