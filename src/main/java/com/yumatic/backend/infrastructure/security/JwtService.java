@@ -39,7 +39,7 @@ public class JwtService {
      * @param email the user email to include in the token's subject.
      * @return a signed and compact JWT token string.
      */
-    private String generateToken(String email) {
+    public String generateToken(String email) {
         Map<String, Object> claims = new HashMap<>();
 
         return Jwts.builder()
@@ -54,16 +54,6 @@ public class JwtService {
     }
 
     /**
-     * Extracts the email (subject) from a token.
-     *
-     * @param token the JWT token.
-     * @return the email (subject) embedded in the token.
-     */
-    private String extractEmail(String token) {
-        return extractClaim(token, Claims::getSubject);
-    }
-
-    /**
      * Validates a token by checking that the subject matches the provided user details
      * and that the token is not expired.
      *
@@ -71,10 +61,24 @@ public class JwtService {
      * @param userDetails the expected user details.
      * @return true if the token is valid, false otherwise.
      */
-    private boolean validateToken(String token, UserDetails userDetails) {
+    public boolean validateToken(String token, UserDetails userDetails) {
         String email = extractEmail(token);
         // Remember email is used as a username.
         return (email.equals(userDetails.getUsername()) && !isTokenExpired(token));
+    }
+
+    /**
+     * Parses and retrieves all claims from a signed JWT token.
+     *
+     * @param token the JWT token.
+     * @return the decoded claims.
+     */
+    private Claims extractAllClaims(String token) {
+        return Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
     }
 
     /**
@@ -91,17 +95,13 @@ public class JwtService {
     }
 
     /**
-     * Parses and retrieves all claims from a signed JWT token.
+     * Extracts the email (subject) from a token.
      *
      * @param token the JWT token.
-     * @return the decoded claims.
+     * @return the email (subject) embedded in the token.
      */
-    private Claims extractAllClaims(String token) {
-        return Jwts.parser()
-                .verifyWith(key)
-                .build()
-                .parseSignedClaims(token)
-                .getPayload();
+    private String extractEmail(String token) {
+        return extractClaim(token, Claims::getSubject);
     }
 
     /**
