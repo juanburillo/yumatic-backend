@@ -100,7 +100,7 @@ public class JwtService {
      * @param token the JWT token.
      * @return the email (subject) embedded in the token.
      */
-    private String extractEmail(String token) {
+    public String extractEmail(String token) {
         return extractClaim(token, Claims::getSubject);
     }
 
