@@ -4,7 +4,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
 /**
- * Custom exception class to handle the case where an ingredient is not found in the database.
+ * Exception to be thrown when an ingredient is not found in the database.
  */
 @ResponseStatus(HttpStatus.NOT_FOUND)
 public class IngredientNotFoundException extends RuntimeException {

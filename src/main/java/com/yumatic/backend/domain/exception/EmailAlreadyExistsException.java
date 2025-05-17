@@ -4,7 +4,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
 /**
- * Custom exception class to handle the case where a user already exists with a given email.
+ * Exception to be thrown when an email is already registered in the database.
  */
 @ResponseStatus(HttpStatus.BAD_REQUEST)
 public class EmailAlreadyExistsException extends RuntimeException {
