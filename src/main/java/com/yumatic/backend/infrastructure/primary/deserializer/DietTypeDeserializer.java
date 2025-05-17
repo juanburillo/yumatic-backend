@@ -24,7 +24,7 @@ public class DietTypeDeserializer extends JsonDeserializer<DietType> {
      * @param deserializationContext the context for the deserialization process.
      * @return the corresponding {@link DietType} enum constant.
      * @throws IOException if an input/output error occurs during parsing.
-     * @throws JacksonException if the input does not match any valid {@@link DietType} value.
+     * @throws JacksonException if the input does not match any valid {@link DietType} value.
      */
     @Override
     public DietType deserialize(JsonParser jsonParser, DeserializationContext deserializationContext) throws IOException, JacksonException {
