@@ -32,8 +32,8 @@ public class SecurityConfig {
     /**
      * Defines the security filter chain for HTTP requests.
      *
-     * @param http the HttpSecurity object to customize.
-     * @return the configured SecurityFilterChain.
+     * @param http the {@link HttpSecurity} object to customize.
+     * @return the configured {@link SecurityFilterChain}.
      * @throws Exception if an error occurs during configuration.
      */
     @Bean
@@ -52,7 +52,7 @@ public class SecurityConfig {
     /**
      * Configures the authentication provider for Spring Security.
      *
-     * @return the configured AuthenticationProvider bean.
+     * @return the configured {@link AuthenticationProvider} bean.
      */
     @Bean
     public AuthenticationProvider authenticationProvider() {
@@ -63,11 +63,11 @@ public class SecurityConfig {
     }
 
     /**
-     * Allows the AuthenticationManager to be injected and used in the UserService.
+     * Allows the {@link AuthenticationManager} to be injected and used in the {@link UserService}.
      *
-     * @param configuration the AuthenticationConfiguration provided by Spring Security
-     * @return the AuthenticationManager instance.
-     * @throws Exception if an error occurs while retrieving the AuthenticationManager.
+     * @param configuration the {@link AuthenticationConfiguration} provided by Spring Security
+     * @return the {@link AuthenticationManager} instance.
+     * @throws Exception if an error occurs while retrieving the {@link AuthenticationManager}.
      */
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
@@ -75,9 +75,9 @@ public class SecurityConfig {
     }
 
     /**
-     * Creates a BCryptPasswordEncoder bean with a strength of 12.
+     * Creates a {@link BCryptPasswordEncoder} bean with a strength of {@code 12}.
      *
-     * @return a BCryptPasswordEncoder instance configured with strength 12.
+     * @return a {@link BCryptPasswordEncoder} instance configured with strength {@code 12}.
      */
     @Bean
     public BCryptPasswordEncoder passwordEncoder() {

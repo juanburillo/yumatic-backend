@@ -12,8 +12,9 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * Persistence adapter for managing Ingredient entities.
- * This class implements the IngredientRepository interface
+ * Persistence adapter for managing {@link IngredientEntity}.
+ * <p>
+ * This class implements the {@link IngredientRepository} interface
  * and uses JPA to interact with the database.
  */
 @Repository
@@ -25,7 +26,7 @@ public class IngredientPersistenceAdapter implements IngredientRepository {
     /**
      * Retrieves all ingredients from the database.
      *
-     * @return a list of Ingredient domain models.
+     * @return a list of {@link Ingredient} domain models.
      */
     @Override
     public List<Ingredient> findAll() {
@@ -39,7 +40,7 @@ public class IngredientPersistenceAdapter implements IngredientRepository {
      * Retrieves ingredients by their category.
      *
      * @param category the category of ingredients to fetch.
-     * @return a list of Ingredient domain models belonging to the specified category.
+     * @return a list of {@link Ingredient} domain models belonging to the specified category.
      */
     @Override
     public List<Ingredient> findByCategory(IngredientCategory category) {
@@ -53,7 +54,7 @@ public class IngredientPersistenceAdapter implements IngredientRepository {
      * Finds an ingredient by its name.
      *
      * @param name the name of the ingredient to find.
-     * @return an Optional containing the found Ingredient domain model, or empty if not found.
+     * @return an {@link Optional} containing the found {@link Ingredient} domain model, or empty if not found.
      */
     @Override
     public Optional<Ingredient> findByName(String name) {
@@ -62,10 +63,10 @@ public class IngredientPersistenceAdapter implements IngredientRepository {
     }
 
     /**
-     * Converts an IngredientEntity to an Ingredient domain model.
+     * Converts an {@link IngredientEntity} to an {@link Ingredient} domain model.
      *
-     * @param entity the IngredientEntity to convert.
-     * @return the corresponding Ingredient domain model.
+     * @param entity the {@link IngredientEntity} to convert.
+     * @return the corresponding {@link Ingredient} domain model.
      */
     private Ingredient toDomain(IngredientEntity entity) {
         return Ingredient.builder()

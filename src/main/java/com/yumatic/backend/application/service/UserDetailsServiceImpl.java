@@ -11,8 +11,8 @@ import org.springframework.stereotype.Service;
 
 /**
  * This class is responsible for loading user-specific data during authentication.
- * It searches for a user by email in the repository and adapts the user
- * domain model into a Spring Security UserDetails instance via UserPrincipal.
+ * It searches for a user by email in the repository and adapts the {@link User}
+ * domain model into a Spring Security {@link UserDetails} instance via {@link UserPrincipal}.
  */
 @Service
 @RequiredArgsConstructor
@@ -24,7 +24,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
      * Loads a user by their email address.
      *
      * @param email the email of the user to load.
-     * @return a fully populated UserDetails instance for Spring Security.
+     * @return a fully populated {@link UserDetails} instance for Spring Security.
      * @throws UsernameNotFoundException if no user is found with the given email.
      */
     @Override

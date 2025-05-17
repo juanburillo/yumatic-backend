@@ -13,8 +13,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 /**
- * Implementation of the UserService interface. This service handles the business logic
- * related to user management and interacts with the UserRepository for data access.
+ * Implementation of the {@link UserService} interface. This service handles the business logic
+ * related to user management and interacts with the {@link UserRepository} for data access.
  */
 @Service
 @RequiredArgsConstructor
@@ -32,8 +32,8 @@ public class UserServiceImpl implements UserService {
      * Registers a new user by first checking for email uniqueness, encoding the password,
      * and then saving the user to the database.
      *
-     * @param user the user object containing registration data.
-     * @return the saved user object.
+     * @param user the {@link User} object containing registration data.
+     * @return the saved {@link User} object.
      * @throws EmailAlreadyExistsException if the email is already registered.
      */
     @Override
@@ -50,9 +50,9 @@ public class UserServiceImpl implements UserService {
      * Authenticates the user using Spring Security and returns a JWT token
      * if authentication succeeds.
      *
-     * @param user the user object containing email and password.
+     * @param user the {@link User} object containing email and password.
      * @return a signed JWT token for the authenticated user.
-     * @throws com.yumatic.backend.domain.exception.InvalidCredentialsException if authentication fails.
+     * @throws InvalidCredentialsException if authentication fails.
      */
     @Override
     public String login(User user) {
@@ -60,7 +60,7 @@ public class UserServiceImpl implements UserService {
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(user.getEmail(), user.getPassword())
             );
-            return jwtService.generateToken(user.getEmail());
+            return jwtService.generateToken(user.getEmail()); // Generates token with email as subject.
         } catch (AuthenticationException e) {
             throw new InvalidCredentialsException();
         }

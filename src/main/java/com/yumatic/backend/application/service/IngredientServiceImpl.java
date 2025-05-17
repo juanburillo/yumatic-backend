@@ -11,8 +11,10 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 /**
- * Implementation of the IngredientService interface. This service handles the business logic
- * related to ingredient management and interacts with the IngredientRepository for data access.
+ * Implementation of the {@link IngredientService} interface.
+ * <p>
+ * This service handles the business logic related to ingredient management
+ * and interacts with {@link IngredientRepository} for data access.
  */
 @Service
 @RequiredArgsConstructor
@@ -23,7 +25,7 @@ public class IngredientServiceImpl implements IngredientService {
     /**
      * Retrieves all ingredients from the database.
      *
-     * @return a list of all Ingredient objects.
+     * @return a list of all {@link Ingredient} objects.
      */
     @Override
     public List<Ingredient> findAll() {
@@ -33,8 +35,8 @@ public class IngredientServiceImpl implements IngredientService {
     /**
      * Retrieves all ingredients belonging to a specific category.
      *
-     * @param category the IngredientCategory to filter ingredients by.
-     * @return a list of Ingredient objects in the specified category.
+     * @param category the {@link IngredientCategory} to filter ingredients by.
+     * @return a list of {@link Ingredient} objects in the specified category.
      */
     @Override
     public List<Ingredient> findByCategory(IngredientCategory category) {
@@ -42,10 +44,10 @@ public class IngredientServiceImpl implements IngredientService {
     }
 
     /**
-     * Finds an ingredient by its name. If the ingredient is not found, throws an IngredientNotFoundException.
+     * Finds an ingredient by its name.
      *
      * @param name the name of the ingredient to retrieve.
-     * @return the Ingredient object corresponding to the specified name.
+     * @return the {@link Ingredient} object corresponding to the specified name.
      * @throws IngredientNotFoundException if no ingredient is found for the given name.
      */
     @Override

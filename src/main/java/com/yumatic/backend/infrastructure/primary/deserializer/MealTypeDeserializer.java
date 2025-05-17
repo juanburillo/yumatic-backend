@@ -9,23 +9,23 @@ import com.yumatic.backend.domain.enums.MealType;
 import java.io.IOException;
 
 /**
- * Custom deserializer for the MealType enum.
- * This class handles the conversion of JSON string values into MealType enum constants,
+ * Custom deserializer for the {@link MealType} enum.
+ * This class handles the conversion of JSON string values into {@link MealType} enum constants,
  * transforming the input string by uppercasing and replacing spaces or hyphens with underscores
  * to match the enum naming convention.
  */
 public class MealTypeDeserializer extends JsonDeserializer<MealType> {
 
     /**
-     * Deserializes a JSON string into a MealType enum.
+     * Deserializes a JSON string into a {@link MealType} enum.
      * The method first converts the input string to uppercase, replaces spaces and hyphens with underscores,
-     * and returns the corresponding MealType enum constant.
+     * and returns the corresponding {@link MealType} enum constant.
      *
-     * @param jsonParser the JsonParser instance used to read the JSON content.
+     * @param jsonParser the {@link JsonParser} instance used to read the JSON content.
      * @param deserializationContext the context for the deserialization process.
-     * @return the corresponding MealType enum constant.
+     * @return the corresponding {@link MealType} enum constant.
      * @throws IOException if an input/output error occurs during parsing.
-     * @throws JacksonException if the input does not match any valid MealType.
+     * @throws JacksonException if the input does not match any valid {@link MealType} value.
      */
     @Override
     public MealType deserialize(JsonParser jsonParser, DeserializationContext deserializationContext) throws IOException, JacksonException {

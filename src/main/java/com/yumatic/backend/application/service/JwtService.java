@@ -24,7 +24,7 @@ public class JwtService {
     private final SecretKey key;
 
     /**
-     * Constructs a JwtService using the provided Base64-encoded secret key.
+     * Constructs a {@link JwtService} using the provided Base64-encoded secret key.
      *
      * @param secret the Base64-encoded secret key used to sign and verify JWT tokens.
      */
@@ -45,7 +45,7 @@ public class JwtService {
         return Jwts.builder()
                 .claims()
                 .add(claims)
-                .subject(email)
+                .subject(email) // Subject is email instead of user.
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + TimeUnit.HOURS.toMillis(24))) // 24 hours.
                 .and()
@@ -59,7 +59,7 @@ public class JwtService {
      *
      * @param token the JWT token.
      * @param userDetails the expected user details.
-     * @return true if the token is valid, false otherwise.
+     * @return {@code true} if the token is valid, {@code false} otherwise.
      */
     public boolean validateToken(String token, UserDetails userDetails) {
         String email = extractEmail(token);
@@ -82,7 +82,7 @@ public class JwtService {
     }
 
     /**
-     * Extracts a specific claim from a JWT token using a provided resolver function,
+     * Extracts a specific claim from a JWT token using a provided resolver function.
      *
      * @param token the JWT token.
      * @param claimResolver a function to extract a claim from the token's claims.
@@ -119,7 +119,7 @@ public class JwtService {
      * Checks whether a JWT token has expired.
      *
      * @param token the JWT token.
-     * @return true if the token has expired, false otherwise.
+     * @return {@code true} if the token has expired, {@code false} otherwise.
      */
     private boolean isTokenExpired(String token) {
         return extractExpiration(token).before(new Date());

@@ -9,7 +9,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
- * Adapter class that implements {@link UserDetails} to integrate Yumatic's {@link User} domain model
+ * Adapter class that implements {@link UserDetails} to integrate the {@link User} domain model
  * with Spring Security's authentication system.
  * <p>
  * This class wraps a {@link User} instance and exposes its properties in a way that

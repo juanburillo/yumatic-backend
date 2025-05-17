@@ -37,7 +37,7 @@ public class OpenAiClient {
      * Generates a recipe based on the provided recipe request.
      *
      * @param recipeRequest the request containing ingredients, dietary preferences, and calorie target.
-     * @return a RecipeResponse object containing the generated recipe, or null if an error occurs.
+     * @return a {@link RecipeResponse} object containing the generated recipe, or {@code null} if an error occurs.
      */
     @PostMapping
     public RecipeResponse generateRecipe(@RequestBody RecipeRequest recipeRequest) {
@@ -67,10 +67,10 @@ public class OpenAiClient {
     }
 
     /**
-     * Converts a RecipeRequest into a ChatRequest for the OpenAI API.
+     * Converts a {@link RecipeRequest} into a {@link ChatRequest} for the OpenAI API.
      *
      * @param recipeRequest the request containing the parameters for recipe generation.
-     * @return a ChatRequest object ready to be sent to OpenAI.
+     * @return a {@link ChatRequest} object ready to be sent to OpenAI.
      */
     private ChatRequest toChatRequest(RecipeRequest recipeRequest) {
         StringBuilder prompt = new StringBuilder("Generate a recipe in JSON format with the following structure: ");

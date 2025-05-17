@@ -14,7 +14,7 @@ public class CorsConfig {
     /**
      * Creates and configures a CORS filter to allow requests from the frontend.
      *
-     * @return a Cross filter bean with the specified configuration.
+     * @return a {@link CorsFilter} bean with the specified configuration.
      */
     @Bean
     public CorsFilter corsFilter() {
