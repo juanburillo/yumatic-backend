@@ -1,10 +1,7 @@
 package com.yumatic.backend.infrastructure.primary.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.*;
 import lombok.*;
 
 import java.util.List;
@@ -17,32 +14,30 @@ import java.util.List;
 @Builder
 public class RecipeRequest {
 
-    @Schema(description = "List of ingredient names",
-            example = "[\"Chicken\", \"Rice\"]")
-    @NotEmpty(message = "Ingredients cannot be empty")
-    @NotNull(message = "Ingredients cannot be null")
-    private List<String> ingredients;
+    @Schema(description = "List of ingredient names", example = "[\"Chicken\", \"Rice\"]")
+    @NotEmpty(message = "Ingredients must be specified")
+    private List<@NotBlank String> ingredients;
 
     @Schema(description = "Meal type for the recipe",
             example = "LUNCH",
             allowableValues = {"BREAKFAST", "LUNCH", "DINNER", "DESSERT", "SNACK", "BEVERAGE"})
-    @NotNull(message = "Meal type cannot be null")
+    @NotBlank(message = "Meal type must be specified")
     private String mealType;
 
     @Schema(description = "Diet type for the recipe",
             example = "VEGAN",
             allowableValues = {"OMNIVORE", "VEGAN", "VEGETARIAN", "GLUTEN_FREE", "DAIRY_FREE", "FODMAP",
                     "LOW_CARB", "HIGH_CARB", "LOW_FAT", "HIGH_FAT", "LOW_PROTEIN", "HIGH_PROTEIN"})
-    @NotNull(message = "Diet type cannot be null")
+    @NotBlank(message = "Diet type must be specified")
     private String dietType;
 
     @Schema(description = "Target calorie count for the recipe",
             example = "500",
             minimum = "1",
             maximum = "2500")
-    @Min(value = 1, message = "Calories must be greater than 0")
-    @Max(value = 2500, message = "Calories must not be greater than 2500")
-    @NotNull(message = "Calories cannot be null")
+    @NotNull(message = "Calories must be specified")
+    @Min(value = 1, message = "Calories must be at least 1")
+    @Max(value = 2500, message = "Calories must be at most 2500")
     private Integer calories;
 
 }
