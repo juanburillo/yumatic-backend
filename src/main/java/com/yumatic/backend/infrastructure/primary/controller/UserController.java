@@ -5,26 +5,28 @@ import com.yumatic.backend.domain.service.UserService;
 import com.yumatic.backend.infrastructure.primary.dto.LoginUserRequest;
 import com.yumatic.backend.infrastructure.primary.dto.RegisterUserRequest;
 import com.yumatic.backend.infrastructure.primary.dto.RegisterUserResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 // TODO comment class.
 @RestController
-// TODO request mapping.
+@RequestMapping("/api/v1/users")
 @RequiredArgsConstructor
 public class UserController {
 
     private final UserService userService;
 
     @PostMapping("/register")
-    public RegisterUserResponse register(@RequestBody RegisterUserRequest registerUserRequest) {
+    public RegisterUserResponse register(@Valid @RequestBody RegisterUserRequest registerUserRequest) {
         return toDto(userService.register(fromRegisterDtoToDomain(registerUserRequest)));
     }
 
     @PostMapping("/login")
-    public String login(@RequestBody LoginUserRequest loginUserRequest) {
+    public String login(@Valid @RequestBody LoginUserRequest loginUserRequest) {
         return userService.login(fromLoginDtoToDomain(loginUserRequest));
     }
 
