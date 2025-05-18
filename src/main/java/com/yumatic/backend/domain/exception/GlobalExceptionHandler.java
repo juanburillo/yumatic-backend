@@ -2,6 +2,7 @@ package com.yumatic.backend.domain.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
@@ -27,6 +28,17 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.UNAUTHORIZED, e.getMessage());
     }
 
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException e) {
+        Map<String, String> errors = new HashMap<>();
+
+        e.getBindingResult().getFieldErrors().forEach(error ->
+                errors.put(error.getField(), error.getDefaultMessage())
+        );
+
+        return buildResponse(HttpStatus.BAD_REQUEST, errors);
+    }
+
     /**
      * Constructs a standardized error response body and wraps it in a {@link ResponseEntity}.
      * The response includes a timestamp, HTTP status code, status reason, and a custom message.
@@ -35,7 +47,7 @@ public class GlobalExceptionHandler {
      * @param message the custom message to include in the response body.
      * @return a {@link ResponseEntity} containing the error details and the provided HTTP status.
      */
-    private ResponseEntity<Object> buildResponse(HttpStatus status, String message) {
+    private ResponseEntity<Object> buildResponse(HttpStatus status, Object message) {
         Map<String, Object> body = new HashMap<>();
 
         body.put("timestamp", LocalDateTime.now());
