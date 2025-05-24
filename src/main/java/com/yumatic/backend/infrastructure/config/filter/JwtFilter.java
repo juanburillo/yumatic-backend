@@ -1,7 +1,7 @@
 package com.yumatic.backend.infrastructure.config.filter;
 
-import com.yumatic.backend.application.service.JwtService;
-import com.yumatic.backend.application.service.UserDetailsServiceImpl;
+import com.yumatic.backend.infrastructure.security.JwtService;
+import com.yumatic.backend.infrastructure.security.UserDetailsServiceImpl;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

@@ -1,4 +1,4 @@
-package com.yumatic.backend.application.service;
+package com.yumatic.backend.infrastructure.security;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
