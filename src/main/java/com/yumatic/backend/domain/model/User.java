@@ -1,20 +1,22 @@
 package com.yumatic.backend.domain.model;
 
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-@Getter
-@Setter
+@Data
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class User {
 
-    private Long id; // Unique user's ID.
+    private Long id;
 
-    private String email; // Unique user's email.
+    private String email;
 
-    private String name; // User's first name.
+    private String name;
 
-    private String password; // User's password.
+    private String password;
 
 }

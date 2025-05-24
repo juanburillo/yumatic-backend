@@ -2,31 +2,33 @@ package com.yumatic.backend.domain.model;
 
 import com.yumatic.backend.domain.enums.DietType;
 import com.yumatic.backend.domain.enums.MealType;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
-@Getter
-@Setter
+@Data
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class Recipe {
 
-    private String title; // Title of the recipe.
+    private String title;
 
-    private String description; // Descriptive overview of the recipe.
+    private String description;
 
-    private MealType mealType; // Enum representing the meal type (e.g., Breakfast, Lunch, etc.).
+    private MealType mealType; // Breakfast, Lunch, etc.
 
-    private DietType dietType; // Enum representing the dietary preferences (e.g., Vegan, High-Protein, etc.).
+    private DietType dietType; // Omnivore, Vegan, High-Protein, etc.
 
-    private Integer calories; // Approximate total calories in the meal.
+    private Integer calories;
 
-    private List<Ingredient> ingredients; // List of ingredients used in the recipe.
+    private List<Ingredient> ingredients;
 
-    private String preparationGuide; // Step-by-step guide to prepare the meal.
+    private String preparationGuide;
 
-    private String finalTips; // Optional final tips for customization or serving.
+    private String finalTips; // Final tips for customization or serving.
 
 }
