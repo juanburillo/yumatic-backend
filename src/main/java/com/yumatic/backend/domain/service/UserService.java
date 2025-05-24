@@ -6,6 +6,6 @@ public interface UserService {
 
     User register(User user);
 
-    String login(User user);
+    String login(User user); // TODO check if return type is correct.
 
 }
