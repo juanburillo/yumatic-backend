@@ -1,5 +1,8 @@
-package com.yumatic.backend.domain.exception;
+package com.yumatic.backend.infrastructure.primary.exception;
 
+import com.yumatic.backend.domain.exception.EmailAlreadyExistsException;
+import com.yumatic.backend.domain.exception.IngredientNotFoundException;
+import com.yumatic.backend.domain.exception.InvalidCredentialsException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
