@@ -12,79 +12,44 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * REST controller for managing users.
- * This class provides endpoints for registering new users
- * and for logging in.
- */
 @RestController
-@RequestMapping("/api/v1/users")
+@RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
 public class UserController {
 
     private final UserService userService;
 
-    /**
-     * Registers a new user in the database.
-     *
-     * @param registerUserRequest the request containing email, name, and user password.
-     * @return a {@link RegisterUserResponse} object with the saved details.
-     */
     @PostMapping("/register")
-    public RegisterUserResponse register(@Valid @RequestBody RegisterUserRequest registerUserRequest) {
-        return toDto(userService.register(fromRegisterDtoToDomain(registerUserRequest)));
+    public RegisterUserResponse register(@Valid @RequestBody RegisterUserRequest request) {
+        return toDto(userService.register(toDomain(request)));
     }
 
-    /**
-     * Validates user credentials and logs the user in.
-     *
-     * @param loginUserRequest the request containing email and password.
-     * @return a JWT string.
-     */
     @PostMapping("/login")
-    public String login(@Valid @RequestBody LoginUserRequest loginUserRequest) {
-        return userService.login(fromLoginDtoToDomain(loginUserRequest));
+    public String login(@Valid @RequestBody LoginUserRequest request) {
+        return userService.login(toDomain(request));
     }
 
-    /**
-     * Transforms a {@link RegisterUserRequest} into a {@link User} domain model.
-     *
-     * @param registerUserRequest a {@link RegisterUserRequest}.
-     * @return the corresponding {@link User} model.
-     */
-    private User fromRegisterDtoToDomain(RegisterUserRequest registerUserRequest) {
+    private User toDomain(RegisterUserRequest dto) {
         return User.builder()
-                .email(registerUserRequest.getEmail())
-                .name(registerUserRequest.getName())
-                .password(registerUserRequest.getPassword())
+                .email(dto.getEmail())
+                .name(dto.getName())
+                .password(dto.getPassword())
                 .build();
     }
 
-    /**
-     * Transforms a {@link LoginUserRequest} into a {@link User} domain model.
-     *
-     * @param loginUserRequest a {@link LoginUserRequest}.
-     * @return the corresponding {@link User} model.
-     */
-    private User fromLoginDtoToDomain(LoginUserRequest loginUserRequest) {
+    private User toDomain(LoginUserRequest dto) {
         return User.builder()
-                .email(loginUserRequest.getEmail())
-                .password(loginUserRequest.getPassword())
+                .email(dto.getEmail())
+                .password(dto.getPassword())
                 .build();
     }
 
-    /**
-     * Transforms a {@link User} domain model into a {@link RegisterUserResponse}.
-     *
-     * @param user a {@link User} domain model.
-     * @return the corresponding {@link RegisterUserResponse}.
-     */
-    private RegisterUserResponse toDto(User user) {
+    private RegisterUserResponse toDto(User domain) {
         return RegisterUserResponse.builder()
-                .id(user.getId())
-                .email(user.getEmail())
-                .name(user.getName())
-                .password(user.getPassword())
+                .id(domain.getId())
+                .email(domain.getEmail())
+                .name(domain.getName())
+                .password(domain.getPassword())
                 .build();
     }
 

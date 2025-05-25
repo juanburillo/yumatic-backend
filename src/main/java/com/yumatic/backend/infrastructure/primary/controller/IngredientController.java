@@ -13,13 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
-/**
- * REST controller for managing ingredients.
- * This class provides endpoints to retrieve ingredient information,
- * including all ingredients, ingredients by category, and a specific ingredient by name.
- */
 @RestController
 @RequestMapping("/api/v1/ingredients")
 @RequiredArgsConstructor
@@ -27,51 +21,28 @@ public class IngredientController {
 
     private final IngredientService ingredientService;
 
-    /**
-     * Retrieves a list of all ingredients.
-     *
-     * @return a list of {@link IngredientResponse} objects representing all ingredients.
-     */
     @GetMapping
     public List<IngredientResponse> findAll() {
         return ingredientService.findAll()
                 .stream()
                 .map(this::toDto)
-                .collect(Collectors.toList());
+                .toList();
     }
 
-    /**
-     * Retrieves a list of ingredients filtered by category.
-     *
-     * @param category the {@link IngredientCategory} to filter by.
-     * @return a list of {@link IngredientResponse} objects for the specified category.
-     */
     @GetMapping("/category")
-    public List<IngredientResponse> findByCategory(@RequestParam(name = "category") String category) {
+    public List<IngredientResponse> findByCategory(@RequestParam String category) {
         IngredientCategory validCategory = validateCategory(category);
         return ingredientService.findByCategory(validCategory)
                 .stream()
                 .map(this::toDto)
-                .collect(Collectors.toList());
+                .toList();
     }
 
-    /**
-     * Retrieves a specific ingredient by its name.
-     *
-     * @param name the name of the ingredient to retrieve.
-     * @return an {@link IngredientResponse} object representing the specified ingredient.
-     */
     @GetMapping("/name")
-    public IngredientResponse findByName(@RequestParam(name = "name") String name) {
+    public IngredientResponse findByName(@RequestParam String name) {
         return toDto(ingredientService.findByName(name));
     }
 
-    /**
-     * Converts a domain {@link Ingredient} object to an {@link IngredientResponse} DTO.
-     *
-     * @param domain the {@link Ingredient} domain object to convert.
-     * @return the corresponding {@link IngredientResponse} DTO.
-     */
     private IngredientResponse toDto(Ingredient domain) {
         return IngredientResponse.builder()
                 .name(domain.getName())
@@ -80,17 +51,13 @@ public class IngredientController {
     }
 
     /**
-     * Validates the provided category string by converting it to an {@link IngredientCategory} enum.
-     *
-     * @param category the category string to validate.
-     * @return the corresponding {@link IngredientCategory} enum if valid.
-     * @throws ResponseStatusException if the {@code category} string does not match any valid {@link IngredientCategory} value.
+     * Validates the provided {@code category} string by converting it to an {@link IngredientCategory} enum.
      */
     private IngredientCategory validateCategory(String category) {
         try {
             return IngredientCategory.valueOf(category.toUpperCase());
         } catch (IllegalArgumentException e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ingredient category '" + category + "' is not valid.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid ingredient category: " + category);
         }
     }
 
