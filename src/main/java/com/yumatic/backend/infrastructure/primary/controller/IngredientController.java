@@ -4,12 +4,6 @@ import com.yumatic.backend.domain.enums.IngredientCategory;
 import com.yumatic.backend.domain.model.Ingredient;
 import com.yumatic.backend.domain.service.IngredientService;
 import com.yumatic.backend.infrastructure.primary.dto.IngredientResponse;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.ArraySchema;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,7 +22,6 @@ import java.util.stream.Collectors;
  */
 @RestController
 @RequestMapping("/api/v1/ingredients")
-@Tag(name = "Ingredients", description = "Endpoints for managing ingredients")
 @RequiredArgsConstructor
 public class IngredientController {
 
@@ -39,17 +32,6 @@ public class IngredientController {
      *
      * @return a list of {@link IngredientResponse} objects representing all ingredients.
      */
-    @Operation(
-            summary = "Get all ingredients",
-            description = "Retrieves a list of all available ingredients.",
-            responses = {
-                    @ApiResponse(
-                            responseCode = "200",
-                            description = "Successfully retrieved all ingredients",
-                            content = @Content(array = @ArraySchema(schema = @Schema(implementation = IngredientResponse.class)))
-                    )
-            }
-    )
     @GetMapping
     public List<IngredientResponse> findAll() {
         return ingredientService.findAll()
@@ -64,22 +46,6 @@ public class IngredientController {
      * @param category the {@link IngredientCategory} to filter by.
      * @return a list of {@link IngredientResponse} objects for the specified category.
      */
-    @Operation(
-            summary = "Get ingredients by category",
-            description = "Retrieves a list of ingredients based on a specified category.",
-            responses = {
-                    @ApiResponse(
-                            responseCode = "200",
-                            description = "Successfully retrieved ingredients by category",
-                            content = @Content(array = @ArraySchema(schema = @Schema(implementation = IngredientResponse.class)))
-                    ),
-                    @ApiResponse(
-                            responseCode = "400",
-                            description = "Invalid ingredient category",
-                            content = @Content
-                    )
-            }
-    )
     @GetMapping("/category")
     public List<IngredientResponse> findByCategory(@RequestParam(name = "category") String category) {
         IngredientCategory validCategory = validateCategory(category);
@@ -95,22 +61,6 @@ public class IngredientController {
      * @param name the name of the ingredient to retrieve.
      * @return an {@link IngredientResponse} object representing the specified ingredient.
      */
-    @Operation(
-            summary = "Get ingredient by name",
-            description = "Retrieves a specific ingredient based on its name.",
-            responses = {
-                    @ApiResponse(
-                            responseCode = "200",
-                            description = "Successfully retrieved ingredient by name",
-                            content = @Content(schema = @Schema(implementation = IngredientResponse.class))
-                    ),
-                    @ApiResponse(
-                            responseCode = "404",
-                            description = "Ingredient not found",
-                            content = @Content
-                    )
-            }
-    )
     @GetMapping("/name")
     public IngredientResponse findByName(@RequestParam(name = "name") String name) {
         return toDto(ingredientService.findByName(name));
