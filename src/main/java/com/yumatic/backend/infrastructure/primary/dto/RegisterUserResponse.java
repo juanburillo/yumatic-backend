@@ -1,12 +1,14 @@
 package com.yumatic.backend.infrastructure.primary.dto;
 
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-@Getter
-@Setter
+@Data
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class RegisterUserResponse {
 
     private Long id;

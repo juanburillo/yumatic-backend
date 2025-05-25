@@ -5,15 +5,17 @@ import com.yumatic.backend.domain.enums.DietType;
 import com.yumatic.backend.domain.enums.MealType;
 import com.yumatic.backend.infrastructure.primary.deserializer.DietTypeDeserializer;
 import com.yumatic.backend.infrastructure.primary.deserializer.MealTypeDeserializer;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
-@Getter
-@Setter
+@Data
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class RecipeResponse {
 
     private String title;

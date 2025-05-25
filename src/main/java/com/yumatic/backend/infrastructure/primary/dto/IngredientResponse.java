@@ -1,13 +1,15 @@
 package com.yumatic.backend.infrastructure.primary.dto;
 
 import com.yumatic.backend.domain.enums.IngredientCategory;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-@Getter
-@Setter
+@Data
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class IngredientResponse {
 
     private String name;
