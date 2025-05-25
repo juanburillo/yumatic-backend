@@ -11,13 +11,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.client.RestTemplate;
 
-/**
- * Client for interacting with the OpenAI API.
- */
 @Component
 @RequiredArgsConstructor
 public class OpenAiClient {
@@ -30,78 +25,56 @@ public class OpenAiClient {
     @Value("${openai.api.url}")
     private String apiUrl;
 
-    // Logger for logging messages and errors.
     private static final Logger log = LoggerFactory.getLogger(OpenAiClient.class);
 
-    /**
-     * Generates a recipe based on the provided recipe request.
-     *
-     * @param recipeRequest the request containing ingredients, dietary preferences, and calorie target.
-     * @return a {@link RecipeResponse} object containing the generated recipe, or {@code null} if an error occurs.
-     */
-    @PostMapping
-    public RecipeResponse generateRecipe(@RequestBody RecipeRequest recipeRequest) {
-        // Converts the RecipeRequest into a ChatRequest for OpenAI.
+    public RecipeResponse generateRecipe(RecipeRequest recipeRequest) {
+        // Convert the RecipeRequest into a ChatRequest for OpenAI.
         ChatRequest chatRequest = toChatRequest(recipeRequest);
 
-        // Sends the request to the OpenAI API and retrieves the response.
+        // Send the request to the OpenAI API.
         ChatResponse chatResponse = restTemplate.postForObject(apiUrl, chatRequest, ChatResponse.class);
 
         // Check if response is valid.
         if (chatResponse == null || chatResponse.getChoices() == null || chatResponse.getChoices().isEmpty()) {
-            return null; // Return null if the response is invalid.
+            return null;
         }
 
-        // Extracts the JSON response content from the first choice.
+        // Extract the JSON response content from the first choice.
         String jsonResponse = chatResponse.getChoices().get(0).getMessage().getContent().replaceAll("```json|```", "").trim();
 
         // Attempt to parse JSON response.
         try {
-            ObjectMapper objectMapper = new ObjectMapper();
-            // Parses the JSON response into a RecipeResponse object.
-            return objectMapper.readValue(jsonResponse, RecipeResponse.class);
+            return new ObjectMapper().readValue(jsonResponse, RecipeResponse.class);
         } catch (JsonProcessingException e) {
             log.error("Error parsing recipe response JSON: {}", e.getMessage());
-            return null; // Return null if JSON parsing fails.
+            return null;
         }
     }
 
-    /**
-     * Converts a {@link RecipeRequest} into a {@link ChatRequest} for the OpenAI API.
-     *
-     * @param recipeRequest the request containing the parameters for recipe generation.
-     * @return a {@link ChatRequest} object ready to be sent to OpenAI.
-     */
     private ChatRequest toChatRequest(RecipeRequest recipeRequest) {
         StringBuilder prompt = new StringBuilder("Generate a recipe in JSON format with the following structure: ");
 
-        // Defines the expected JSON structure for the recipe.
+        // Define the expected JSON structure for the recipe.
         prompt.append("{ 'title': string, 'description': string, 'mealType': string, 'dietType': string, ");
         prompt.append("'calories': integer, 'ingredients': [string], 'preparationGuide': string, 'finalTips': string }.");
 
-        // Targets a specific calorie count.
+        // Calories.
         prompt.append(" Target approximately ").append(recipeRequest.getCalories()).append(" kcal");
 
-        // Appends dietary preferences if provided.
-        if (recipeRequest.getDietType() != null) {
-            prompt.append(" for a ").append(recipeRequest.getDietType()).append(" diet");
-        }
+        // Diet type.
+        prompt.append(" for a ").append(recipeRequest.getDietType()).append(" diet");
 
-        // Appends meal type if provided.
-        if (recipeRequest.getMealType() != null) {
-            prompt.append(" as a ").append(recipeRequest.getMealType()).append(" meal");
-        }
+        // Meal type.
+        prompt.append(" as a ").append(recipeRequest.getMealType()).append(" meal");
 
+        // Ingredients
         prompt.append(". Only use these ingredients (no need to use all): ");
-
-        // Joins the ingredients into a single string.
         String ingredients = String.join(", ", recipeRequest.getIngredients());
         prompt.append(ingredients);
 
-        // Ensures the response is valid JSON.
+        // Ensure the response is valid JSON.
         prompt.append(". Ensure the response is valid JSON with 'dietType' and 'mealType' fields matching the request. Separate the preparation guide steps in different lines.");
 
-        // Constructs and returns the ChatRequest with the model and prompt.
         return new ChatRequest(this.model, prompt.toString());
     }
 

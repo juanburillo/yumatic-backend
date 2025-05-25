@@ -1,22 +1,19 @@
 package com.yumatic.backend.infrastructure.secondary.openai.dto;
 
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
-/**
- * Data Transfer Object (DTO) for representing a request to the OpenAI API.
- * This class encapsulates the model, messages, number of responses,
- * and the temperature for the chat request.
- */
-@Getter
-@Setter
+@Data
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class ChatRequest {
 
-    private String model; // The model to use for the request (e.g., "gpt-4o-mini").
+    private String model; // e.g., "gpt-4o-mini".
 
     private List<Message> messages; // A list of messages for the chat context.
 
@@ -26,11 +23,13 @@ public class ChatRequest {
 
     public ChatRequest(String model, String prompt) {
         this.model = model;
-        // Create a message with the role "user".
-        this.messages = List.of(Message.builder().role("user").content(prompt).build());
-        // Default number of responses.
+        this.messages = List.of(
+                Message.builder()
+                        .role("user")
+                        .content(prompt)
+                        .build()
+        );
         this.n = 1;
-        // Default temperature value for output randomness.
         this.temperature = 0.5;
     }
 
