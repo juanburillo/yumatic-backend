@@ -43,12 +43,7 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Constructs a standardized error response body and wraps it in a {@link ResponseEntity}.
-     * The response includes a timestamp, HTTP status code, status reason, and a custom message.
-     *
-     * @param status the HTTP status to be set in the response.
-     * @param message the custom message to include in the response body.
-     * @return a {@link ResponseEntity} containing the error details and the provided HTTP status.
+     * Constructs a standardized error response body.
      */
     private ResponseEntity<Object> buildResponse(HttpStatus status, Object message) {
         Map<String, Object> body = new HashMap<>();
