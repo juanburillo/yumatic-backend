@@ -18,13 +18,13 @@ public class UserEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false, unique = true, length = 254)
     private String email;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 32)
     private String name; // Represents the user's first name, not a unique username.
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 128)
     private String password;
 
 }
