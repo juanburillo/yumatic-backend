@@ -12,16 +12,16 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class UserPersistenceAdapter implements UserRepository {
 
-    private final JpaUserRepository repository;
+    private final JpaUserRepository jpaRepository;
 
     @Override
     public Optional<User> findByEmail(String email) {
-        return repository.findByEmail(email).map(this::toDomain);
+        return jpaRepository.findByEmail(email).map(this::toDomain);
     }
 
     @Override
     public User save(User user) {
-        return toDomain(repository.save(toEntity(user)));
+        return toDomain(jpaRepository.save(toEntity(user)));
     }
 
     private UserEntity toEntity(User domain) {

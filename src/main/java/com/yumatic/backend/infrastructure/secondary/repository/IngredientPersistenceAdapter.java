@@ -14,11 +14,11 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class IngredientPersistenceAdapter implements IngredientRepository {
 
-    private final JpaIngredientRepository repository;
+    private final JpaIngredientRepository jpaRepository;
 
     @Override
     public List<Ingredient> findAll() {
-        return repository.findAll()
+        return jpaRepository.findAll()
                 .stream()
                 .map(this::toDomain)
                 .toList();
@@ -26,7 +26,7 @@ public class IngredientPersistenceAdapter implements IngredientRepository {
 
     @Override
     public List<Ingredient> findByCategory(IngredientCategory category) {
-        return repository.findByCategory(category)
+        return jpaRepository.findByCategory(category)
                 .stream()
                 .map(this::toDomain)
                 .toList();
@@ -34,7 +34,7 @@ public class IngredientPersistenceAdapter implements IngredientRepository {
 
     @Override
     public Optional<Ingredient> findByName(String name) {
-        return repository.findByName(name).map(this::toDomain);
+        return jpaRepository.findByName(name).map(this::toDomain);
     }
 
     private Ingredient toDomain(IngredientEntity entity) {
