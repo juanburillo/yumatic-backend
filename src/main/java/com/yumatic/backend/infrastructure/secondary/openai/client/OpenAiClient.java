@@ -67,7 +67,7 @@ public class OpenAiClient {
         // Meal type.
         prompt.append(" as a ").append(recipeRequest.getMealType()).append(" meal");
 
-        // Ingredients
+        // Ingredients.
         prompt.append(". Only use these ingredients (no need to use all): ");
         String ingredients = String.join(", ", recipeRequest.getIngredients());
         prompt.append(ingredients);
