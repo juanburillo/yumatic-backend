@@ -1,7 +1,7 @@
-package com.yumatic.backend.infrastructure.config.filter;
+package com.yumatic.backend.infrastructure.security.filter;
 
-import com.yumatic.backend.infrastructure.security.JwtService;
-import com.yumatic.backend.infrastructure.security.UserDetailsServiceImpl;
+import com.yumatic.backend.infrastructure.security.service.JwtService;
+import com.yumatic.backend.infrastructure.security.service.UserDetailsServiceImpl;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -31,15 +31,6 @@ public class JwtFilter extends OncePerRequestFilter {
 
     private final ApplicationContext context;
 
-    /**
-     * Intercepts each HTTP request to validate JWT and set authentication context.
-     *
-     * @param request the HTTP request.
-     * @param response the HTTP response
-     * @param filterChain the filter chain.
-     * @throws ServletException if an error occurs during filtering.
-     * @throws IOException if an I/O error occurs.
-     */
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         // Extract the Authorization header.

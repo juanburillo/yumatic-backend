@@ -1,4 +1,4 @@
-package com.yumatic.backend.infrastructure.security;
+package com.yumatic.backend.infrastructure.security.service;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -15,9 +15,6 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 
-/**
- * Service class responsible for handling JWT token generation and validation.
- */
 @Service
 public class JwtService {
 

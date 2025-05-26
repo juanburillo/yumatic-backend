@@ -1,6 +1,6 @@
-package com.yumatic.backend.infrastructure.config;
+package com.yumatic.backend.infrastructure.security.config;
 
-import com.yumatic.backend.infrastructure.config.filter.JwtFilter;
+import com.yumatic.backend.infrastructure.security.filter.JwtFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -18,9 +18,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-/**
- * Main Spring Security configuration file.
- */
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
@@ -30,13 +27,6 @@ public class SecurityConfig {
 
     private final JwtFilter jwtFilter;
 
-    /**
-     * Defines the security filter chain for HTTP requests.
-     *
-     * @param http the {@link HttpSecurity} object to customize.
-     * @return the configured {@link SecurityFilterChain}.
-     * @throws Exception if an error occurs during configuration.
-     */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http

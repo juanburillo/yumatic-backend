@@ -1,7 +1,8 @@
-package com.yumatic.backend.infrastructure.security;
+package com.yumatic.backend.infrastructure.security.service;
 
 import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.domain.repository.UserRepository;
+import com.yumatic.backend.infrastructure.security.model.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;

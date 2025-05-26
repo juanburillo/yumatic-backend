@@ -1,4 +1,4 @@
-package com.yumatic.backend.infrastructure.security;
+package com.yumatic.backend.infrastructure.security.model;
 
 import com.yumatic.backend.domain.model.User;
 import lombok.RequiredArgsConstructor;
@@ -10,9 +10,6 @@ import java.util.Collection;
 import java.util.Collections;
 
 /**
- * Adapter class that implements {@link UserDetails} to integrate the {@link User} domain model
- * with Spring Security's authentication system.
- * <p>
  * This class wraps a {@link User} instance and exposes its properties in a way that
  * Spring Security understands for authentication and authorization.
  */
@@ -35,7 +32,7 @@ public class UserPrincipal implements UserDetails {
 
     @Override
     public String getUsername() {
-        // In this case, the email is used as the username.
+        // Email is used as the username.
         return user.getEmail();
     }
 

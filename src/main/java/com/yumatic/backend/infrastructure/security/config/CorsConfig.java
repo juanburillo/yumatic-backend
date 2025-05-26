@@ -1,4 +1,4 @@
-package com.yumatic.backend.infrastructure.config.filter;
+package com.yumatic.backend.infrastructure.security.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -11,11 +11,6 @@ import java.util.List;
 @Configuration
 public class CorsConfig {
 
-    /**
-     * Creates and configures a CORS filter to allow requests from the frontend.
-     *
-     * @return a {@link CorsFilter} bean with the specified configuration.
-     */
     @Bean
     public CorsFilter corsFilter() {
         CorsConfiguration config = new CorsConfiguration();
