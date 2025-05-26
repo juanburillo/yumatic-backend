@@ -64,7 +64,7 @@ public class RecipeControllerIT {
         when(openAiClient.generateRecipe(recipeRequest)).thenReturn(recipeResponse);
 
         // Act & Assert
-        mockMvc.perform(post("/api/v1/recipes")
+        mockMvc.perform(post("/api/recipes")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(recipeRequest)))
                 .andExpect(status().isOk())
@@ -84,7 +84,7 @@ public class RecipeControllerIT {
                 .build();
 
         // Act & Assert
-        mockMvc.perform(post("/api/v1/recipes")
+        mockMvc.perform(post("/api/recipes")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidRequest)))
                 .andExpect(status().isBadRequest());
