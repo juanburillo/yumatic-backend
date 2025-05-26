@@ -12,8 +12,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/api/v1/ingredients")
 @RequiredArgsConstructor
@@ -22,25 +20,29 @@ public class IngredientController {
     private final IngredientService ingredientService;
 
     @GetMapping
-    public List<IngredientResponse> findAll() {
+    public Object find(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String category
+    ) {
+        // If name parameter is provided.
+        if (name != null) {
+            return toDto(ingredientService.findByName(name));
+        }
+
+        // If category parameter is provided.
+        if (category != null) {
+            IngredientCategory validCategory = validateCategory(category);
+            return ingredientService.findByCategory(validCategory)
+                    .stream()
+                    .map(this::toDto)
+                    .toList();
+        }
+
+        // If no parameter is provided.
         return ingredientService.findAll()
                 .stream()
                 .map(this::toDto)
                 .toList();
-    }
-
-    @GetMapping("/category")
-    public List<IngredientResponse> findByCategory(@RequestParam String category) {
-        IngredientCategory validCategory = validateCategory(category);
-        return ingredientService.findByCategory(validCategory)
-                .stream()
-                .map(this::toDto)
-                .toList();
-    }
-
-    @GetMapping("/name")
-    public IngredientResponse findByName(@RequestParam String name) {
-        return toDto(ingredientService.findByName(name));
     }
 
     private IngredientResponse toDto(Ingredient domain) {
