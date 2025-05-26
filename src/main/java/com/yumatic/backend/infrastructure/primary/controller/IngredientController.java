@@ -20,7 +20,7 @@ public class IngredientController {
     private final IngredientService ingredientService;
 
     @GetMapping
-    public Object find(
+    public Object findIngredients(
             @RequestParam(required = false) String name,
             @RequestParam(required = false) String category
     ) {
