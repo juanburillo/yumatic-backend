@@ -13,7 +13,7 @@ public class OpenAiRestTemplate {
     private String openAiApiKey;
 
     @Bean
-    public RestTemplate openaiRestTemplate() {
+    public RestTemplate openAiRestTemplate() {
         RestTemplate restTemplate = new RestTemplate();
 
         // Configure timeout.

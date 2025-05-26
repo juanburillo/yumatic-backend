@@ -1,64 +1,82 @@
 package com.yumatic.backend.infrastructure.security.filter;
 
 import com.yumatic.backend.infrastructure.security.service.JwtService;
-import com.yumatic.backend.infrastructure.security.service.UserDetailsServiceImpl;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.ApplicationContext;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
-/**
- * A custom filter that intercepts each request once to:
- * <li> Extract the JWT from the Authorization header.
- * <li> Validate the token and extract the user's email.
- * <li> Load the user details and set the authentication context if valid.
- */
 @Component
 @RequiredArgsConstructor
 public class JwtFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
+    private final UserDetailsService userDetailsService;
 
-    private final ApplicationContext context;
-
+    /**
+     * Called automatically by Spring Security for every request.
+     */
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-        // Extract the Authorization header.
-        String authHeader = request.getHeader("Authorization");
-        String token = null;
-        String email = null;
+        String token = extractTokenFromRequest(request);
 
-        // Check if the header is valid and starts with "Bearer ", which means it comes with a token.
-        if (authHeader != null && authHeader.startsWith("Bearer ")) {
-            token = authHeader.substring(7); // Remove "Bearer " prefix.
-            email = jwtService.extractEmail(token); // Extract email from token.
+        if (token != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+            authenticateUser(token, request);
         }
 
-        // If email is found and user is not already authenticated.
-        if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            // Load user details using the email.
-            UserDetails userDetails = context.getBean(UserDetailsServiceImpl.class).loadUserByUsername(email);
+        filterChain.doFilter(request, response);
+    }
 
-            // Validate the token.
+    private String extractTokenFromRequest(HttpServletRequest request) {
+        String authHeader = request.getHeader("Authorization");
+
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            // Remove "Bearer " prefix to get just the token.
+            return authHeader.substring("Bearer ".length());
+        }
+
+        return null;
+    }
+
+    /**
+     * Validates the JWT and authenticates the user if token is valid.
+     */
+    private void authenticateUser(String token, HttpServletRequest request) {
+        String email = jwtService.extractEmail(token);
+
+        if (email != null) {
+            UserDetails userDetails = userDetailsService.loadUserByUsername(email);
+
             if (jwtService.validateToken(token, userDetails)) {
-                // Create an authentication token and set it in the context.
-                UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-                authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                SecurityContextHolder.getContext().setAuthentication(authToken);
+                setAuthenticationContext(userDetails, request);
             }
         }
-        // Continue the filter chain.
-        filterChain.doFilter(request, response);
+    }
+
+    /**
+     * Creates and sets the authentication object in Spring Security's context.
+     * This tells Spring Security that the user is authenticated for this request.
+     */
+    private void setAuthenticationContext(UserDetails userDetails, HttpServletRequest request) {
+        UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                userDetails, null, userDetails.getAuthorities()
+        );
+
+        // Add request details (IP address, session info, etc.).
+        authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+
+        // Set the authentication in Spring Security's context.
+        SecurityContextHolder.getContext().setAuthentication(authToken);
     }
 
 }

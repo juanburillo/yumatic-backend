@@ -23,54 +23,37 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    private final UserDetailsService userDetailsService;
-
     private final JwtFilter jwtFilter;
+    private final BCryptPasswordEncoder passwordEncoder;
+    private final UserDetailsService userDetailsService;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
-                .csrf(AbstractHttpConfigurer::disable) // Disable CSRF protection since we use stateless JWT auth.
+                .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
-                .httpBasic(Customizer.withDefaults()) // TODO delete. Only for Postman testing.
+                .httpBasic(Customizer.withDefaults()) // For Postman testing.
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(request -> request
-                        /*.requestMatchers("/register", "/login").permitAll()*/
-                        .anyRequest().permitAll())
+                        .requestMatchers("/api/v1/auth/register", "/api/v1/auth/login").permitAll()
+                        .anyRequest().authenticated())
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
 
-    /**
-     * Configures the authentication provider for Spring Security.
-     *
-     * @return the configured {@link AuthenticationProvider} bean.
-     */
     @Bean
     public AuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
-        provider.setPasswordEncoder(new BCryptPasswordEncoder(12));
+        provider.setPasswordEncoder(passwordEncoder);
         provider.setUserDetailsService(userDetailsService);
         return provider;
     }
 
-    /**
-     * Allows the {@link AuthenticationManager} to be injected and used in other classes.
-     *
-     * @param configuration the {@link AuthenticationConfiguration} provided by Spring Security
-     * @return the {@link AuthenticationManager} instance.
-     * @throws Exception if an error occurs while retrieving the {@link AuthenticationManager}.
-     */
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
         return configuration.getAuthenticationManager();
     }
 
-    /**
-     * Creates a {@link BCryptPasswordEncoder} bean with a strength of {@code 12}.
-     *
-     * @return a {@link BCryptPasswordEncoder} instance configured with strength {@code 12}.
-     */
     @Bean
     public BCryptPasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder(12);
