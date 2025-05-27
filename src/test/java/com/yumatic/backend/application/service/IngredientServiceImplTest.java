@@ -4,8 +4,12 @@ import com.yumatic.backend.domain.enums.IngredientCategory;
 import com.yumatic.backend.domain.exception.IngredientNotFoundException;
 import com.yumatic.backend.domain.model.Ingredient;
 import com.yumatic.backend.domain.repository.IngredientRepository;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -13,10 +17,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
+@DisplayName("IngredientService")
 public class IngredientServiceImplTest {
 
     @Mock
@@ -25,97 +30,156 @@ public class IngredientServiceImplTest {
     @InjectMocks
     private IngredientServiceImpl underTest;
 
-    @Test
-    void testFindAll() {
-        // Arrange
-        Ingredient ingredient1 = Ingredient.builder()
-                .name("Rice")
-                .category(IngredientCategory.GRAINS)
-                .build();
+    @Nested
+    @DisplayName("findAll()")
+    class FindAllTests {
+        @Test
+        @DisplayName("Should return all ingredients when repository contains data")
+        void shouldReturnAllIngredientsWhenRepositoryContainsData() {
+            // Arrange
+            List<Ingredient> expectedIngredients = List.of(
+                    new Ingredient("Rice", IngredientCategory.GRAINS),
+                    new Ingredient("Chicken", IngredientCategory.MEATS)
+            );
 
-        Ingredient ingredient2 = Ingredient.builder()
-                .name("Chicken")
-                .category(IngredientCategory.MEATS)
-                .build();
+            when(ingredientRepository.findAll()).thenReturn(expectedIngredients);
 
-        when(ingredientRepository.findAll()).thenReturn(List.of(ingredient1, ingredient2));
+            // Act
+            List<Ingredient> result = underTest.findAll();
 
-        // Act
-        List<Ingredient> result = underTest.findAll();
+            // Assert
+            verify(ingredientRepository, times(1)).findAll();
 
-        // Assert
-        verify(ingredientRepository, times(1)).findAll();
+            assertThat(result)
+                    .hasSize(2)
+                    .extracting(Ingredient::getName, Ingredient::getCategory)
+                    .containsExactly(
+                            tuple("Rice", IngredientCategory.GRAINS),
+                            tuple("Chicken", IngredientCategory.MEATS)
+                    );
+        }
 
-        assertNotNull(result);
-        assertEquals(2, result.size());
+        @Test
+        @DisplayName("Should return empty list when repository is empty")
+        void shouldReturnEmptyListWhenRepositoryIsEmpty() {
+            // Arrange
+            when(ingredientRepository.findAll()).thenReturn(List.of());
 
-        assertEquals("Rice", result.get(0).getName());
-        assertEquals(IngredientCategory.GRAINS, result.get(0).getCategory());
+            // Act
+            List<Ingredient> result = underTest.findAll();
 
-        assertEquals("Chicken", result.get(1).getName());
-        assertEquals(IngredientCategory.MEATS, result.get(1).getCategory());
+            // Assert
+            verify(ingredientRepository, times(1)).findAll();
+
+            assertThat(result).isEmpty();
+        }
     }
 
-    @Test
-    void testFindByCategory() {
-        // Arrange
-        IngredientCategory category = IngredientCategory.MEATS;
+    @Nested
+    @DisplayName("findByCategory()")
+    class FindByCategoryTests {
+        @Test
+        @DisplayName("Should return ingredients of specific category when category exists")
+        void testFindByCategory() {
+            // Arrange
+            IngredientCategory category = IngredientCategory.MEATS;
+            List<Ingredient> expectedIngredients = List.of(
+                new Ingredient("Chicken", category),
+                new Ingredient("Steak", category)
+            );
 
-        Ingredient ingredient = Ingredient.builder()
-                .name("Chicken")
-                .category(category)
-                .build();
+            when(ingredientRepository.findByCategory(category)).thenReturn(expectedIngredients);
 
-        when(ingredientRepository.findByCategory(category)).thenReturn(List.of(ingredient));
+            // Act
+            List<Ingredient> result = underTest.findByCategory(category);
 
-        // Act
-        List<Ingredient> result = underTest.findByCategory(category);
+            // Assert
+            verify(ingredientRepository, times(1)).findByCategory(category);
 
-        // Assert
-        verify(ingredientRepository, times(1)).findByCategory(category);
+            assertThat(result)
+                    .hasSize(2)
+                    .allSatisfy(ingredient -> assertThat(ingredient.getCategory()).isEqualTo(category));
+        }
 
-        assertNotNull(result);
-        assertEquals(1, result.size());
+        @Test
+        @DisplayName("Should return empty list when no ingredients match category")
+        void shouldReturnEmptyListWhenNoIngredientsMatchCategory() {
+            // Arrange
+            IngredientCategory category = IngredientCategory.VEGETABLES;
 
-        assertEquals("Chicken", result.get(0).getName());
-        assertEquals(category, result.get(0).getCategory());
+            when(ingredientRepository.findByCategory(category)).thenReturn(List.of());
+
+            // Act
+            List<Ingredient> result = underTest.findByCategory(category);
+
+            // Assert
+            verify(ingredientRepository, times(1)).findByCategory(category);
+
+            assertThat(result).isEmpty();
+        }
+
+        @ParameterizedTest
+        @EnumSource(IngredientCategory.class)
+        @DisplayName("Should handle all ingredient categories correctly")
+        void shouldHandleAllIngredientCategoriesCorrectly(IngredientCategory category) {
+            // Arrange
+            Ingredient expectedIngredient = new Ingredient("Test", category);
+
+            when(ingredientRepository.findByCategory(category)).thenReturn(List.of(expectedIngredient));
+
+            // Act
+            List<Ingredient> result = underTest.findByCategory(category);
+
+            // Assert
+            verify(ingredientRepository, times(1)).findByCategory(category);
+
+            assertThat(result)
+                    .hasSize(1)
+                    .allSatisfy(ingredient -> assertThat(ingredient.getCategory()).isEqualTo(category));
+        }
     }
 
-    @Test
-    void testFindByName() {
-        // Arrange
-        String name = "Chicken";
+    @Nested
+    @DisplayName("findByName()")
+    class FindByNameTests {
+        @Test
+        @DisplayName("Should return ingredient when ingredient with given name exists")
+        void shouldReturnIngredientWhenIngredientWithGivenNameExists() {
+            // Arrange
+            String name = "Chicken";
+            Ingredient expectedIngredient = new Ingredient(name, IngredientCategory.MEATS);
 
-        Ingredient ingredient = Ingredient.builder()
-                .name(name)
-                .category(IngredientCategory.MEATS)
-                .build();
+            when(ingredientRepository.findByName(name)).thenReturn(Optional.of(expectedIngredient));
 
-        when(ingredientRepository.findByName(name)).thenReturn(Optional.of(ingredient));
+            // Act
+            Ingredient result = underTest.findByName(name);
 
-        // Act
-        Ingredient result = underTest.findByName(name);
+            // Assert
+            verify(ingredientRepository, times(1)).findByName(name);
 
-        // Assert
-        verify(ingredientRepository, times(1)).findByName(name);
+            assertThat(result)
+                    .isNotNull()
+                    .satisfies(ingredient -> {
+                       assertThat(ingredient.getName()).isEqualTo(name);
+                       assertThat(ingredient.getCategory()).isEqualTo(IngredientCategory.MEATS);
+                    });
+        }
 
-        assertNotNull(result);
+        @Test
+        @DisplayName("Should throw IngredientNotFoundException when ingredient does not exist")
+        void shouldThrowIngredientNotFoundExceptionWhenIngredientDoesNotExist() {
+            // Arrange
+            String nonExistentName = "NonExistent";
 
-        assertEquals(name, result.getName());
-        assertEquals(IngredientCategory.MEATS, result.getCategory());
-    }
+            when(ingredientRepository.findByName(nonExistentName)).thenReturn(Optional.empty());
 
-    @Test
-    void testIngredientNotFoundException() {
-        // Arrange
-        String name = "Nonexistent ingredient";
+            // Act & Assert
+            assertThatThrownBy(() -> underTest.findByName(nonExistentName))
+                    .isInstanceOf(IngredientNotFoundException.class)
+                    .hasMessage("Ingredient not found: " + nonExistentName);
 
-        when(ingredientRepository.findByName(name)).thenReturn(Optional.empty());
-
-        // Act & Assert
-        IngredientNotFoundException exception = assertThrows(IngredientNotFoundException.class, () -> underTest.findByName(name));
-        verify(ingredientRepository, times(1)).findByName(name);
-        assertEquals("Ingredient not found: " + name, exception.getMessage());
+            verify(ingredientRepository, times(1)).findByName(nonExistentName);
+        }
     }
 
 }
