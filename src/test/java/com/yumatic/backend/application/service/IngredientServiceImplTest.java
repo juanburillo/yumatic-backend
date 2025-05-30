@@ -18,7 +18,8 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("IngredientService")
@@ -48,7 +49,7 @@ public class IngredientServiceImplTest {
             List<Ingredient> result = underTest.findAll();
 
             // Assert
-            verify(ingredientRepository, times(1)).findAll();
+            verify(ingredientRepository).findAll();
 
             assertThat(result)
                     .hasSize(2)
@@ -69,7 +70,7 @@ public class IngredientServiceImplTest {
             List<Ingredient> result = underTest.findAll();
 
             // Assert
-            verify(ingredientRepository, times(1)).findAll();
+            verify(ingredientRepository).findAll();
 
             assertThat(result).isEmpty();
         }
@@ -94,7 +95,7 @@ public class IngredientServiceImplTest {
             List<Ingredient> result = underTest.findByCategory(category);
 
             // Assert
-            verify(ingredientRepository, times(1)).findByCategory(category);
+            verify(ingredientRepository).findByCategory(category);
 
             assertThat(result)
                     .hasSize(2)
@@ -113,12 +114,12 @@ public class IngredientServiceImplTest {
             List<Ingredient> result = underTest.findByCategory(category);
 
             // Assert
-            verify(ingredientRepository, times(1)).findByCategory(category);
+            verify(ingredientRepository).findByCategory(category);
 
             assertThat(result).isEmpty();
         }
 
-        @ParameterizedTest
+        @ParameterizedTest(name = "Category: {0}")
         @EnumSource(IngredientCategory.class)
         @DisplayName("Should handle all ingredient categories correctly")
         void shouldHandleAllIngredientCategoriesCorrectly(IngredientCategory category) {
@@ -131,7 +132,7 @@ public class IngredientServiceImplTest {
             List<Ingredient> result = underTest.findByCategory(category);
 
             // Assert
-            verify(ingredientRepository, times(1)).findByCategory(category);
+            verify(ingredientRepository).findByCategory(category);
 
             assertThat(result)
                     .hasSize(1)
@@ -155,7 +156,7 @@ public class IngredientServiceImplTest {
             Ingredient result = underTest.findByName(name);
 
             // Assert
-            verify(ingredientRepository, times(1)).findByName(name);
+            verify(ingredientRepository).findByName(name);
 
             assertThat(result)
                     .isNotNull()
@@ -178,7 +179,7 @@ public class IngredientServiceImplTest {
                     .isInstanceOf(IngredientNotFoundException.class)
                     .hasMessage("Ingredient not found: " + nonExistentName);
 
-            verify(ingredientRepository, times(1)).findByName(nonExistentName);
+            verify(ingredientRepository).findByName(nonExistentName);
         }
     }
 

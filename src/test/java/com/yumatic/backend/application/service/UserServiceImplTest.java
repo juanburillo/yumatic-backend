@@ -71,9 +71,9 @@ public class UserServiceImplTest {
             User result = underTest.register(inputUser);
 
             // Assert
-            verify(userRepository, times(1)).findByEmail(email);
-            verify(passwordEncoderService, times(1)).encode(rawPassword);
-            verify(userRepository, times(1)).save(inputUser);
+            verify(userRepository).findByEmail(email);
+            verify(passwordEncoderService).encode(rawPassword);
+            verify(userRepository).save(inputUser);
 
             assertThat(result)
                     .isSameAs(inputUser)
@@ -108,7 +108,7 @@ public class UserServiceImplTest {
                     .isInstanceOf(EmailAlreadyExistsException.class)
                     .hasMessage("Email is already in use: " + email);
 
-            verify(userRepository, times(1)).findByEmail(email);
+            verify(userRepository).findByEmail(email);
             verify(passwordEncoderService, never()).encode(anyString());
             verify(userRepository, never()).save(any(User.class));
         }
@@ -136,8 +136,8 @@ public class UserServiceImplTest {
             String result = underTest.login(user);
 
             // Assert
-            verify(authenticationService, times(1)).authenticate(email, password);
-            verify(tokenGeneratorService, times(1)).generateToken(email);
+            verify(authenticationService).authenticate(email, password);
+            verify(tokenGeneratorService).generateToken(email);
 
             assertThat(result)
                     .isNotNull()
@@ -162,7 +162,7 @@ public class UserServiceImplTest {
                     .isInstanceOf(InvalidCredentialsException.class)
                     .hasMessage("Invalid credentials");
 
-            verify(authenticationService, times(1)).authenticate(email, password);
+            verify(authenticationService).authenticate(email, password);
             verify(tokenGeneratorService, never()).generateToken(anyString());
         }
     }
