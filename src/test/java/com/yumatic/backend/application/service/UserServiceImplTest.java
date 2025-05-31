@@ -23,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-@DisplayName("UserService")
+@DisplayName("UserServiceImpl")
 public class UserServiceImplTest {
 
     @Mock
