@@ -1,0 +1,286 @@
+package com.yumatic.backend.infrastructure.primary.dto;
+
+import com.yumatic.backend.domain.enums.DietType;
+import com.yumatic.backend.domain.enums.MealType;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Set;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@DisplayName("RecipeRequest")
+public class RecipeRequestValidationTest {
+
+    private static Validator validator;
+
+    @BeforeAll
+    static void setUp() {
+        ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
+        validator = factory.getValidator();
+    }
+
+    private RecipeRequest buildValidRequest() {
+        return RecipeRequest.builder()
+                .ingredients(List.of(
+                        "Chicken", "Rice"
+                ))
+                .mealType(String.valueOf(MealType.LUNCH))
+                .dietType(String.valueOf(DietType.OMNIVORE))
+                .calories(1000)
+                .build();
+    }
+
+    @Test
+    @DisplayName("Valid request should have no violations")
+    void validRequestShouldHaveNoViolations() {
+        // Arrange
+        RecipeRequest request = buildValidRequest();
+
+        // Act
+        Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);
+
+        // Assert
+        assertThat(violations).isEmpty();
+    }
+
+    @Nested
+    @DisplayName("ingredients")
+    class IngredientsTests {
+        @Test
+        @DisplayName("Null ingredients should fail validation")
+        void nullIngredientsShouldFailValidation() {
+            // Arrange
+            String validationMessage = "Ingredients must be specified";
+
+            RecipeRequest request = buildValidRequest();
+            request.setIngredients(null);
+
+            // Act
+            Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);
+
+            // Assert
+            assertThat(violations)
+                    .isNotEmpty()
+                    .anyMatch(v -> v.getMessage().equals(validationMessage));
+        }
+
+        @Test
+        @DisplayName("Empty ingredients should fail validation")
+        void emptyIngredientsShouldFailValidation() {
+            // Arrange
+            String validationMessage = "Ingredients must be specified";
+
+            RecipeRequest request = buildValidRequest();
+            request.setIngredients(List.of());
+
+            // Act
+            Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);
+
+            // Assert
+            assertThat(violations)
+                    .isNotEmpty()
+                    .anyMatch(v -> v.getMessage().equals(validationMessage));
+        }
+
+        @Test
+        @DisplayName("Blank ingredient should fail validation")
+        void blankIngredientShouldFailValidation() {
+            // Arrange
+            String validationMessage = "Every ingredient must be specified";
+
+            RecipeRequest request = buildValidRequest();
+            request.setIngredients(List.of("Chicken", " "));
+
+            // Act
+            Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);
+
+            // Assert
+            assertThat(violations)
+                    .isNotEmpty()
+                    .anyMatch(v -> v.getMessage().equals(validationMessage));
+        }
+    }
+
+    @Nested
+    @DisplayName("mealType")
+    class MealTypeTests {
+        @Test
+        @DisplayName("Null meal type should fail validation")
+        void nullMealTypeShouldFailValidation() {
+            // Arrange
+            String validationMessage = "Meal type must be specified";
+
+            RecipeRequest request = buildValidRequest();
+            request.setMealType(null);
+
+            // Act
+            Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);
+
+            // Assert
+            assertThat(violations)
+                    .isNotEmpty()
+                    .anyMatch(v -> v.getMessage().equals(validationMessage));
+        }
+
+        @Test
+        @DisplayName("Blank meal type should fail validation")
+        void blankMealTypeShouldFailValidation() {
+            // Arrange
+            String validationMessage = "Meal type must be specified";
+
+            RecipeRequest request = buildValidRequest();
+            request.setMealType(" ");
+
+            // Act
+            Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);
+
+            // Assert
+            assertThat(violations)
+                    .isNotEmpty()
+                    .anyMatch(v -> v.getMessage().equals(validationMessage));
+        }
+
+        @Test
+        @DisplayName("Long meal type should fail validation")
+        void longMealTypeShouldFailValidation() {
+            // Arrange
+            String validationMessage = "Meal type must not exceed 32 characters";
+
+            RecipeRequest request = buildValidRequest();
+            request.setMealType("a".repeat(33));
+
+            // Act
+            Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);
+
+            // Assert
+            assertThat(violations)
+                    .isNotEmpty()
+                    .anyMatch(v -> v.getMessage().equals(validationMessage));
+        }
+    }
+
+    @Nested
+    @DisplayName("dietType")
+    class DietTypeTests {
+        @Test
+        @DisplayName("Null diet type should fail validation")
+        void nullDietTypeShouldFailValidation() {
+            // Arrange
+            String validationMessage = "Diet type must be specified";
+
+            RecipeRequest request = buildValidRequest();
+            request.setDietType(null);
+
+            // Act
+            Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);
+
+            // Assert
+            assertThat(violations)
+                    .isNotEmpty()
+                    .anyMatch(v -> v.getMessage().equals(validationMessage));
+        }
+
+        @Test
+        @DisplayName("Blank diet type should fail validation")
+        void blankDietTypeShouldFailValidation() {
+            // Arrange
+            String validationMessage = "Diet type must be specified";
+
+            RecipeRequest request = buildValidRequest();
+            request.setDietType(" ");
+
+            // Act
+            Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);
+
+            // Assert
+            assertThat(violations)
+                    .isNotEmpty()
+                    .anyMatch(v -> v.getMessage().equals(validationMessage));
+        }
+
+        @Test
+        @DisplayName("Long diet type should fail validation")
+        void longDietTypeShouldFailValidation() {
+            // Arrange
+            String validationMessage = "Diet type must not exceed 32 characters";
+
+            RecipeRequest request = buildValidRequest();
+            request.setDietType("a".repeat(33));
+
+            // Act
+            Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);
+
+            // Assert
+            assertThat(violations)
+                    .isNotEmpty()
+                    .anyMatch(v -> v.getMessage().equals(validationMessage));
+        }
+    }
+
+    @Nested
+    @DisplayName("calories")
+    class CaloriesTests {
+        @Test
+        @DisplayName("Null calories should fail validation")
+        void nullCaloriesShouldFailValidation() {
+            // Arrange
+            String validationMessage = "Calories must be specified";
+
+            RecipeRequest request = buildValidRequest();
+            request.setCalories(null);
+
+            // Act
+            Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);
+
+            // Assert
+            assertThat(violations)
+                    .isNotEmpty()
+                    .anyMatch(v -> v.getMessage().equals(validationMessage));
+        }
+
+        @Test
+        @DisplayName("Low calories should fail validation")
+        void lowCaloriesShouldFailValidation() {
+            // Arrange
+            String validationMessage = "Calories must be at least 1";
+
+            RecipeRequest request = buildValidRequest();
+            request.setCalories(0);
+
+            // Act
+            Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);
+
+            // Assert
+            assertThat(violations)
+                    .isNotEmpty()
+                    .anyMatch(v -> v.getMessage().equals(validationMessage));
+        }
+
+        @Test
+        @DisplayName("High calories should fail validation")
+        void highCaloriesShouldFailValidation() {
+            // Arrange
+            String validationMessage = "Calories must be at most 2500";
+
+            RecipeRequest request = buildValidRequest();
+            request.setCalories(3000);
+
+            // Act
+            Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);
+
+            // Assert
+            assertThat(violations)
+                    .isNotEmpty()
+                    .anyMatch(v -> v.getMessage().equals(validationMessage));
+        }
+    }
+
+}
