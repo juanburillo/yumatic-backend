@@ -19,6 +19,9 @@ public class ChatResponse {
      * Inner class representing a single choice in the response from the OpenAI API.
      */
     @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     public static class Choice {
 
         private int index; // The index of the choice in the response.
