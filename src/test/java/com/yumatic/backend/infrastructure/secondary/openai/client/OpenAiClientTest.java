@@ -1,0 +1,123 @@
+package com.yumatic.backend.infrastructure.secondary.openai.client;
+
+import com.yumatic.backend.infrastructure.primary.dto.RecipeRequest;
+import com.yumatic.backend.infrastructure.primary.dto.RecipeResponse;
+import com.yumatic.backend.infrastructure.secondary.openai.dto.ChatResponse;
+import com.yumatic.backend.infrastructure.secondary.openai.dto.Message;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.client.RestTemplate;
+
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+@DisplayName("OpenAiClient")
+public class OpenAiClientTest {
+
+    @Mock
+    private RestTemplate restTemplate;
+
+    @InjectMocks
+    private OpenAiClient underTest;
+
+    @BeforeEach
+    void setUp() {
+        ReflectionTestUtils.setField(underTest, "model", "gpt-4o-mini");
+        ReflectionTestUtils.setField(underTest, "apiUrl", "http://fake-api-url.com");
+    }
+
+    @Test
+    @DisplayName("Should return parsed RecipeResponse when API returns valid JSON")
+    void shouldReturnParsedRecipeResponseWhenApiReturnsValidJson() {
+        // Arrange
+        RecipeRequest request = RecipeRequest.builder()
+                .ingredients(List.of("Chicken", "Rice"))
+                .mealType("LUNCH")
+                .dietType("OMNIVORE")
+                .calories(500)
+                .build();
+
+        ChatResponse response = getChatResponse();
+
+        when(restTemplate.postForObject(anyString(), any(), eq(ChatResponse.class)))
+                .thenReturn(response);
+
+        // Act
+        RecipeResponse result = underTest.generateRecipe(request);
+
+        // Assert
+        verify(restTemplate).postForObject(anyString(), any(), eq(ChatResponse.class));
+
+        assertThat(result)
+                .isNotNull()
+                .extracting(RecipeResponse::getTitle, RecipeResponse::getCalories)
+                .containsExactly("Grilled Chicken & Rice", 500);
+    }
+
+    @Test
+    @DisplayName("Should return null when API returns empty response")
+    void shouldReturnNullWhenApiReturnsEmptyResponse() {
+        // Arrange
+        when(restTemplate.postForObject(anyString(), any(), eq(ChatResponse.class)))
+                .thenReturn(null);
+
+        // Act
+        RecipeResponse result = underTest.generateRecipe(new RecipeRequest());
+
+        // Assert
+        verify(restTemplate).postForObject(anyString(), any(), eq(ChatResponse.class));
+
+        assertThat(result).isNull();
+    }
+
+    @Test
+    @DisplayName("Should return null when JSON parsing fails")
+    void shouldReturnNullWhenJsonParsingFails() {
+        // Arrange
+        ChatResponse response = new ChatResponse(List.of(
+           new ChatResponse.Choice(0, new Message("assistant", "```json\n{ invalid json }\n```"))
+        ));
+
+        when(restTemplate.postForObject(anyString(), any(), eq(ChatResponse.class)))
+                .thenReturn(response);
+
+        // Act
+        RecipeResponse result = underTest.generateRecipe(new RecipeRequest());
+
+        // Assert
+        verify(restTemplate).postForObject(anyString(), any(), eq(ChatResponse.class));
+
+        assertThat(result).isNull();
+    }
+
+    private static ChatResponse getChatResponse() {
+        String json = """
+            {
+                "title": "Grilled Chicken & Rice",
+                "description": "A healthy, high-protein meal.",
+                "mealType": "LUNCH",
+                "dietType": "OMNIVORE",
+                "calories": 500,
+                "ingredients": ["Chicken", "Rice"],
+                "preparationGuide": "Step 1\\nStep 2",
+                "finalTips": "Serve hot."
+            }
+        """;
+
+        return new ChatResponse(List.of(
+           new ChatResponse.Choice(0, new Message("assistant", "```json\n" + json + "\n```"))
+        ));
+    }
+
+}
