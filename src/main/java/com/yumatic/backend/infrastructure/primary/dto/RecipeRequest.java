@@ -15,7 +15,7 @@ import java.util.List;
 public class RecipeRequest {
 
     @NotEmpty(message = "Ingredients must be specified") // TODO improve ingredient validation.
-    private List<@NotBlank String> ingredients;
+    private List<@NotBlank(message = "Every ingredient must be specified") String> ingredients;
 
     @NotBlank(message = "Meal type must be specified") // TODO try using the actual enum instead of String.
     @Size(max = 32, message = "Meal type must not exceed 32 characters")
