@@ -37,18 +37,37 @@ public class OpenAiClientTest {
         ReflectionTestUtils.setField(underTest, "apiUrl", "http://fake-api-url.com");
     }
 
-    @Test
-    @DisplayName("Should return parsed RecipeResponse when API returns valid JSON")
-    void shouldReturnParsedRecipeResponseWhenApiReturnsValidJson() {
-        // Arrange
-        RecipeRequest request = RecipeRequest.builder()
+    private RecipeRequest buildValidRecipeRequest() {
+        return RecipeRequest.builder()
                 .ingredients(List.of("Chicken", "Rice"))
                 .mealType("LUNCH")
                 .dietType("OMNIVORE")
                 .calories(500)
                 .build();
+    }
 
-        ChatResponse response = getChatResponse();
+    @Test
+    @DisplayName("Should return parsed RecipeResponse when API returns valid JSON")
+    void shouldReturnParsedRecipeResponseWhenApiReturnsValidJson() {
+        // Arrange
+        RecipeRequest request = buildValidRecipeRequest();
+
+        String json = """
+            {
+                "title": "Grilled Chicken & Rice",
+                "description": "A healthy, high-protein meal.",
+                "mealType": "LUNCH",
+                "dietType": "OMNIVORE",
+                "calories": 500,
+                "ingredients": ["Chicken", "Rice"],
+                "preparationGuide": "Step 1\\nStep 2",
+                "finalTips": "Serve hot."
+            }
+        """;
+
+        ChatResponse response = new ChatResponse(List.of(
+                new ChatResponse.Choice(0, new Message("assistant", "```json\n" + json + "\n```"))
+        ));
 
         when(restTemplate.postForObject(anyString(), any(), eq(ChatResponse.class)))
                 .thenReturn(response);
@@ -73,7 +92,7 @@ public class OpenAiClientTest {
                 .thenReturn(null);
 
         // Act
-        RecipeResponse result = underTest.generateRecipe(new RecipeRequest());
+        RecipeResponse result = underTest.generateRecipe(buildValidRecipeRequest());
 
         // Assert
         verify(restTemplate).postForObject(anyString(), any(), eq(ChatResponse.class));
@@ -93,31 +112,12 @@ public class OpenAiClientTest {
                 .thenReturn(response);
 
         // Act
-        RecipeResponse result = underTest.generateRecipe(new RecipeRequest());
+        RecipeResponse result = underTest.generateRecipe(buildValidRecipeRequest());
 
         // Assert
         verify(restTemplate).postForObject(anyString(), any(), eq(ChatResponse.class));
 
         assertThat(result).isNull();
-    }
-
-    private static ChatResponse getChatResponse() {
-        String json = """
-            {
-                "title": "Grilled Chicken & Rice",
-                "description": "A healthy, high-protein meal.",
-                "mealType": "LUNCH",
-                "dietType": "OMNIVORE",
-                "calories": 500,
-                "ingredients": ["Chicken", "Rice"],
-                "preparationGuide": "Step 1\\nStep 2",
-                "finalTips": "Serve hot."
-            }
-        """;
-
-        return new ChatResponse(List.of(
-           new ChatResponse.Choice(0, new Message("assistant", "```json\n" + json + "\n```"))
-        ));
     }
 
 }
