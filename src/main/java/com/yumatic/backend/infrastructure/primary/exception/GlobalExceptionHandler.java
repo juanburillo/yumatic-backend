@@ -2,7 +2,6 @@ package com.yumatic.backend.infrastructure.primary.exception;
 
 import com.yumatic.backend.domain.exception.EmailAlreadyExistsException;
 import com.yumatic.backend.domain.exception.IngredientNotFoundException;
-import com.yumatic.backend.domain.exception.InvalidCredentialsException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -24,11 +23,6 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IngredientNotFoundException.class)
     public ResponseEntity<Object> handleIngredientNotFound(IngredientNotFoundException e) {
         return buildResponse(HttpStatus.NOT_FOUND, e.getMessage());
-    }
-
-    @ExceptionHandler(InvalidCredentialsException.class)
-    public ResponseEntity<Object> handleInvalidCredentials(InvalidCredentialsException e) {
-        return buildResponse(HttpStatus.UNAUTHORIZED, e.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

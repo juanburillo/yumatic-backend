@@ -1,7 +1,6 @@
 package com.yumatic.backend.application.service;
 
 import com.yumatic.backend.domain.exception.EmailAlreadyExistsException;
-import com.yumatic.backend.domain.exception.InvalidCredentialsException;
 import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.domain.repository.UserRepository;
 import com.yumatic.backend.domain.service.AuthenticationService;
@@ -14,6 +13,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.authentication.BadCredentialsException;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -145,8 +145,8 @@ public class UserServiceImplTest {
         }
 
         @Test
-        @DisplayName("Should throw InvalidCredentialsException when authentication fails")
-        void shouldThrowInvalidCredentialsExceptionWhenAuthenticationFails() {
+        @DisplayName("Should throw BadCredentialsException when authentication fails")
+        void shouldThrowBadCredentialsExceptionWhenAuthenticationFails() {
             // Arrange
             String email = "test@example.com";
             String password = "wrongPassword";
@@ -155,11 +155,11 @@ public class UserServiceImplTest {
                     .password(password)
                     .build();
 
-            doThrow(new InvalidCredentialsException()).when(authenticationService).authenticate(email, password);
+            doThrow(new BadCredentialsException("Invalid credentials")).when(authenticationService).authenticate(email, password);
 
             // Act & Assert
             assertThatThrownBy(() -> underTest.login(user))
-                    .isInstanceOf(InvalidCredentialsException.class)
+                    .isInstanceOf(BadCredentialsException.class)
                     .hasMessage("Invalid credentials");
 
             verify(authenticationService).authenticate(email, password);

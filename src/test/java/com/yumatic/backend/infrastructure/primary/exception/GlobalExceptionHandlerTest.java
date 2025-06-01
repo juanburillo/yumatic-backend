@@ -2,7 +2,6 @@ package com.yumatic.backend.infrastructure.primary.exception;
 
 import com.yumatic.backend.domain.exception.EmailAlreadyExistsException;
 import com.yumatic.backend.domain.exception.IngredientNotFoundException;
-import com.yumatic.backend.domain.exception.InvalidCredentialsException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -75,27 +74,6 @@ public class GlobalExceptionHandlerTest {
         assertThat(body.get("status")).isEqualTo(404);
         assertThat(body.get("error")).isEqualTo("Not Found");
         assertThat(body.get("message")).isEqualTo("Ingredient not found: " + ingredientName);
-        assertThat(body.get("timestamp")).isNotNull();
-        assertThat(body.get("timestamp") instanceof LocalDateTime).isTrue();
-    }
-
-    @Test
-    @DisplayName("Should return correct response when handling InvalidCredentialsException")
-    void shouldReturnCorrectResponseWhenHandlingInvalidCredentialsException() {
-        // Arrange
-        InvalidCredentialsException exception = new InvalidCredentialsException();
-
-        // Act
-        ResponseEntity<Object> response = underTest.handleInvalidCredentials(exception);
-
-        // Assert
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
-        assertThat(response.getBody()).isNotNull();
-
-        Map<String, Object> body = (Map<String, Object>) response.getBody();
-        assertThat(body.get("status")).isEqualTo(401);
-        assertThat(body.get("error")).isEqualTo("Unauthorized");
-        assertThat(body.get("message")).isEqualTo("Invalid credentials");
         assertThat(body.get("timestamp")).isNotNull();
         assertThat(body.get("timestamp") instanceof LocalDateTime).isTrue();
     }
@@ -176,11 +154,6 @@ public class GlobalExceptionHandlerTest {
                 new IngredientNotFoundException("Rotten Carrot")
         );
         validateResponseStructure(ingredientNotFoundResponse);
-
-        ResponseEntity<Object> invalidCredentialsResponse = underTest.handleInvalidCredentials(
-                new InvalidCredentialsException()
-        );
-        validateResponseStructure(invalidCredentialsResponse);
 
         ResponseEntity<Object> methodArgumentNotValidResponse = underTest.handleMethodArgumentNotValid(
                 methodArgumentNotValidException
