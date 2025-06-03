@@ -12,6 +12,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
+@DisplayName("TokenGeneratorServiceImpl")
 public class TokenGeneratorServiceImplTest {
 
     @Mock
