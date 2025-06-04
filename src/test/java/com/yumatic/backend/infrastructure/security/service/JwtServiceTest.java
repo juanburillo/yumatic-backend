@@ -1,6 +1,5 @@
 package com.yumatic.backend.infrastructure.security.service;
 
-import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,7 +14,6 @@ import java.util.Date;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -94,9 +92,7 @@ public class JwtServiceTest {
         UserDetails userDetails = mock(UserDetails.class);
 
         // Act & Assert
-        assertThrows(ExpiredJwtException.class, () -> {
-           underTest.validateToken(expiredToken, userDetails);
-        });
+        assertThat(underTest.validateToken(expiredToken, userDetails)).isFalse();
     }
 
 }
