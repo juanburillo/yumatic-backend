@@ -6,9 +6,6 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class YumaticBackendApplication {
 
-	// TODO create integration tests.
-	// TODO check primary keys.
-
 	public static void main(String[] args) {
 		SpringApplication.run(YumaticBackendApplication.class, args);
 	}
