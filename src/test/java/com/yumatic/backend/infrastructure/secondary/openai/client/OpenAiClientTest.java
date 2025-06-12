@@ -60,7 +60,7 @@ public class OpenAiClientTest {
                 "dietType": "OMNIVORE",
                 "calories": 500,
                 "ingredients": ["Steak", "Rice"],
-                "preparationGuide": "Step 1\nStep 2",
+                "preparationGuide": "Step 1\\nStep 2",
                 "finalTips": "Serve hot."
             }
         """;
