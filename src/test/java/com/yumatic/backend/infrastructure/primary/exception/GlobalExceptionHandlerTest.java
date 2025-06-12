@@ -38,7 +38,7 @@ public class GlobalExceptionHandlerTest {
     @DisplayName("Should return correct response when handling EmailAlreadyExistsException")
     void shouldReturnCorrectResponseWhenHandlingEmailAlreadyExistsException() {
         // Arrange
-        String email = "test@example.com";
+        String email = "user@example.com";
         EmailAlreadyExistsException exception = new EmailAlreadyExistsException(email);
 
         // Act
@@ -146,7 +146,7 @@ public class GlobalExceptionHandlerTest {
 
         // Act & Assert
         ResponseEntity<Object> emailAlreadyExistsResponse = underTest.handleEmailAlreadyExists(
-                new EmailAlreadyExistsException("test@example.com")
+                new EmailAlreadyExistsException("user@example.com")
         );
         validateResponseStructure(emailAlreadyExistsResponse);
 

@@ -36,7 +36,7 @@ public class UserPersistenceAdapterTest {
         void shouldReturnUserWithTheGivenEmail() {
             // Arrange
             UUID id = UUID.randomUUID();
-            String email = "test@example.com";
+            String email = "user@example.com";
             String name = "Test User";
             String password = "TestPassword123";
             UserEntity entity = new UserEntity(
@@ -86,7 +86,7 @@ public class UserPersistenceAdapterTest {
         void shouldSaveUserAndReturnMappedDomainModel() {
             // Arrange
             UUID id = UUID.randomUUID();
-            String email = "test@example.com";
+            String email = "user@example.com";
             String name = "Test User";
             String password = "TestPassword123";
 

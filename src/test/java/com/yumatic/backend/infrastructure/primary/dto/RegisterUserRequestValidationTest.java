@@ -26,7 +26,7 @@ public class RegisterUserRequestValidationTest {
 
     private RegisterUserRequest buildValidRequest() {
         return new RegisterUserRequest(
-                "test@example.com",
+                "user@example.com",
                 "Test User",
                 "TestPassword123"
         );

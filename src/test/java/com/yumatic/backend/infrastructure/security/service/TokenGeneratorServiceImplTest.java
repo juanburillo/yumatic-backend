@@ -25,7 +25,7 @@ public class TokenGeneratorServiceImplTest {
     @DisplayName("Should generate token")
     void shouldGenerateToken() {
         // Arrange
-        String email = "test@example.com";
+        String email = "user@example.com";
         String expectedToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...";
 
         when(jwtService.generateToken(email)).thenReturn(expectedToken);

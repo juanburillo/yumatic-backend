@@ -34,7 +34,7 @@ public class UserDetailsServiceImplTest {
     @DisplayName("Should load UserDetails when user exists")
     void shouldLoadUserDetailsWhenUserExists() {
         // Arrange
-        String email = "test@example.com";
+        String email = "user@example.com";
         String password = "TestPassword123";
         User user = new User(
                 UUID.randomUUID(),

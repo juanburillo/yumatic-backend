@@ -30,7 +30,7 @@ public class AuthenticationServiceImplTest {
     @DisplayName("Should authenticate successfully when credentials are valid")
     void shouldAuthenticateSuccessfullyWhenCredentialsAreValid() {
         // Arrange
-        String email = "test@example.com";
+        String email = "user@example.com";
         String password = "TestPassword123";
 
         when(authenticationManager.authenticate(any())).thenReturn(null);
@@ -47,7 +47,7 @@ public class AuthenticationServiceImplTest {
     @DisplayName("Should throw BadCredentialsException when authentication fails")
     void shouldThrowBadCredentialsExceptionWhenAuthenticationFails() {
         // Arrange
-        String email = "test@example.com";
+        String email = "user@example.com";
         String password = "invalidPassword123";
 
         when(authenticationManager.authenticate(any())).thenThrow(BadCredentialsException.class);

@@ -35,7 +35,7 @@ public class JwtServiceTest {
     @DisplayName("Should generate token and extract email")
     void shouldGenerateTokenAndExtractEmail() {
         // Arrange
-        String email = "test@example.com";
+        String email = "user@example.com";
 
         // Act
         String token = underTest.generateToken(email);
@@ -50,7 +50,7 @@ public class JwtServiceTest {
     @DisplayName("Should validate token with correct user")
     void shouldValidateTokenCorrectly() {
         // Arrange
-        String email = "test@example.com";
+        String email = "user@example.com";
         String token = underTest.generateToken(email);
 
         UserDetails userDetails = mock(UserDetails.class);
@@ -80,7 +80,7 @@ public class JwtServiceTest {
         Date issuedAt = new Date(System.currentTimeMillis() - TimeUnit.HOURS.toMillis(2)); // 2h ago.
         Date expiredAt = new Date(System.currentTimeMillis() - TimeUnit.HOURS.toMillis(1)); // 1h ago.
 
-        String email = "test@example.com";
+        String email = "user@example.com";
 
         String expiredToken = Jwts.builder()
                 .subject(email)

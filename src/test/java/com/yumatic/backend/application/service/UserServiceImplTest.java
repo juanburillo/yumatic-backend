@@ -49,7 +49,7 @@ public class UserServiceImplTest {
         void shouldRegisterUserSuccessfullyWhenEmailIsNotTaken() {
             // Arrange
             UUID id = UUID.randomUUID();
-            String email = "test@example.com";
+            String email = "user@example.com";
             String name = "Test User";
             String rawPassword = "TestPassword123";
             String encodedPassword = "$2a$12$Ohz5SrUV4hOO6Il23xsDKONE19EO90YV220r60vGaMJW5XwRiT49y";
@@ -124,7 +124,7 @@ public class UserServiceImplTest {
         @DisplayName("Should return JWT token when credentials are valid")
         void shouldReturnJwtTokenWhenCredentialsAreValid() {
             // Arrange
-            String email = "test@example.com";
+            String email = "user@example.com";
             String password = "TestPassword123";
             String expectedToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...";
             User user = new User(
@@ -153,7 +153,7 @@ public class UserServiceImplTest {
         @DisplayName("Should throw BadCredentialsException when authentication fails")
         void shouldThrowBadCredentialsExceptionWhenAuthenticationFails() {
             // Arrange
-            String email = "test@example.com";
+            String email = "user@example.com";
             String password = "wrongPassword";
             User user = new User(
                     null,

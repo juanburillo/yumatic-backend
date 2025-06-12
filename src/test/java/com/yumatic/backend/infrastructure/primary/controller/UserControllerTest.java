@@ -40,7 +40,7 @@ public class UserControllerTest {
         void shouldRegisterUserCorrectlyWhenEmailIsNotInUse() {
             // Arrange
             UUID id = UUID.randomUUID();
-            String email = "test@example.com";
+            String email = "user@example.com";
             String name = "Test User";
             String password = "TestPassword123";
             String encodedPassword = "$2a$12$Ohz5SrUV4hOO6Il23xsDKONE19EO90YV220r60vGaMJW5XwRiT49y";
@@ -107,7 +107,7 @@ public class UserControllerTest {
         @DisplayName("Should login successfully")
         void shouldLoginSuccessfully() {
             // Arrange
-            LoginUserRequest request = new LoginUserRequest("test@example.com", "TestPassword123");
+            LoginUserRequest request = new LoginUserRequest("user@example.com", "TestPassword123");
             String token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...";
 
             when(userService.login(any(User.class))).thenReturn(token);

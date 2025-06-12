@@ -26,7 +26,7 @@ public class LoginUserRequestValidationTest {
 
     private LoginUserRequest buildValidRequest() {
         return new LoginUserRequest(
-                "test@example.com",
+                "user@example.com",
                 "TestPassword123"
         );
     }

@@ -53,7 +53,7 @@ public class JwtFilterTest {
     void shouldAuthenticateUserWhenTokenIsValid() throws ServletException, IOException {
         // Arrange
         String token = "valid.jwt.token";
-        String email = "test@example.com";
+        String email = "user@example.com";
 
         request.addHeader("Authorization", "Bearer " + token);
 
@@ -93,7 +93,7 @@ public class JwtFilterTest {
     void shouldNotAuthenticateWithInvalidToken() throws ServletException, IOException {
         // Arrange
         String invalidToken = "invalid.jwt.token";
-        String email = "test@example.com";
+        String email = "user@example.com";
 
         request.addHeader("Authorization", "Bearer " + invalidToken);
 
