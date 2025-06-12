@@ -37,8 +37,8 @@ public class IngredientPersistenceAdapterTest {
         void shouldReturnAllIngredients() {
             // Arrange
             List<IngredientEntity> entities = List.of(
-                    new IngredientEntity(1L, "Steak", IngredientCategory.MEATS),
-                    new IngredientEntity(2L, "Rice", IngredientCategory.GRAINS)
+                    new IngredientEntity("Steak", IngredientCategory.MEATS),
+                    new IngredientEntity("Rice", IngredientCategory.GRAINS)
             );
 
             when(jpaRepository.findAll()).thenReturn(entities);
@@ -86,8 +86,8 @@ public class IngredientPersistenceAdapterTest {
             // Arrange
             IngredientCategory category = IngredientCategory.MEATS;
             List<IngredientEntity> entities = List.of(
-                    new IngredientEntity(1L, "Steak", category),
-                    new IngredientEntity(2L, "Steak", category)
+                    new IngredientEntity("Steak", category),
+                    new IngredientEntity("Steak", category)
             );
 
             when(jpaRepository.findByCategory(category)).thenReturn(entities);
@@ -131,7 +131,7 @@ public class IngredientPersistenceAdapterTest {
         void shouldReturnIngredientByName() {
             // Arrange
             String name = "Steak";
-            IngredientEntity entity = new IngredientEntity(1L, name, IngredientCategory.MEATS);
+            IngredientEntity entity = new IngredientEntity(name, IngredientCategory.MEATS);
 
             when(jpaRepository.findByName(name)).thenReturn(Optional.of(entity));
 

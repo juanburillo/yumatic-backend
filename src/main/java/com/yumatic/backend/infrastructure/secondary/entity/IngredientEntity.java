@@ -14,10 +14,7 @@ import lombok.NoArgsConstructor;
 public class IngredientEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    @Column(nullable = false, unique = true, length = 32)
+    @Column(length = 32)
     private String name;
 
     @Enumerated(EnumType.STRING)
