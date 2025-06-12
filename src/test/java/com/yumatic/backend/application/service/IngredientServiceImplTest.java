@@ -40,7 +40,7 @@ public class IngredientServiceImplTest {
             // Arrange
             List<Ingredient> expectedIngredients = List.of(
                     new Ingredient("Rice", IngredientCategory.GRAINS),
-                    new Ingredient("Chicken", IngredientCategory.MEATS)
+                    new Ingredient("Steak", IngredientCategory.MEATS)
             );
 
             when(ingredientRepository.findAll()).thenReturn(expectedIngredients);
@@ -56,7 +56,7 @@ public class IngredientServiceImplTest {
                     .extracting(Ingredient::getName, Ingredient::getCategory)
                     .containsExactly(
                             tuple("Rice", IngredientCategory.GRAINS),
-                            tuple("Chicken", IngredientCategory.MEATS)
+                            tuple("Steak", IngredientCategory.MEATS)
                     );
         }
 
@@ -85,8 +85,8 @@ public class IngredientServiceImplTest {
             // Arrange
             IngredientCategory category = IngredientCategory.MEATS;
             List<Ingredient> expectedIngredients = List.of(
-                new Ingredient("Chicken", category),
-                new Ingredient("Steak", category)
+                new Ingredient("Steak", category),
+                new Ingredient("Bacon", category)
             );
 
             when(ingredientRepository.findByCategory(category)).thenReturn(expectedIngredients);
@@ -147,7 +147,7 @@ public class IngredientServiceImplTest {
         @DisplayName("Should return ingredient when ingredient with given name exists")
         void shouldReturnIngredientWhenIngredientWithGivenNameExists() {
             // Arrange
-            String name = "Chicken";
+            String name = "Steak";
             Ingredient expectedIngredient = new Ingredient(name, IngredientCategory.MEATS);
 
             when(ingredientRepository.findByName(name)).thenReturn(Optional.of(expectedIngredient));

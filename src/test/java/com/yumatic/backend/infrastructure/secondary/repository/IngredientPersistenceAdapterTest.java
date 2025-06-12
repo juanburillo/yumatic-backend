@@ -37,7 +37,7 @@ public class IngredientPersistenceAdapterTest {
         void shouldReturnAllIngredients() {
             // Arrange
             List<IngredientEntity> entities = List.of(
-                    new IngredientEntity(1L, "Chicken", IngredientCategory.MEATS),
+                    new IngredientEntity(1L, "Steak", IngredientCategory.MEATS),
                     new IngredientEntity(2L, "Rice", IngredientCategory.GRAINS)
             );
 
@@ -56,7 +56,7 @@ public class IngredientPersistenceAdapterTest {
                             Ingredient::getCategory
                     )
                     .containsExactly(
-                            tuple("Chicken", IngredientCategory.MEATS),
+                            tuple("Steak", IngredientCategory.MEATS),
                             tuple("Rice", IngredientCategory.GRAINS)
                     );
         }
@@ -86,8 +86,8 @@ public class IngredientPersistenceAdapterTest {
             // Arrange
             IngredientCategory category = IngredientCategory.MEATS;
             List<IngredientEntity> entities = List.of(
-                    new IngredientEntity(1L, "Chicken", category),
-                    new IngredientEntity(2L, "Beef", category)
+                    new IngredientEntity(1L, "Steak", category),
+                    new IngredientEntity(2L, "Steak", category)
             );
 
             when(jpaRepository.findByCategory(category)).thenReturn(entities);
@@ -130,7 +130,7 @@ public class IngredientPersistenceAdapterTest {
         @DisplayName("Should return ingredient by name")
         void shouldReturnIngredientByName() {
             // Arrange
-            String name = "Chicken";
+            String name = "Steak";
             IngredientEntity entity = new IngredientEntity(1L, name, IngredientCategory.MEATS);
 
             when(jpaRepository.findByName(name)).thenReturn(Optional.of(entity));

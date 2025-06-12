@@ -34,7 +34,7 @@ public class IngredientControllerTest {
     @DisplayName("Should return ingredient by name")
     void shouldReturnIngredientByName() {
         // Arrange
-        String name = "Chicken";
+        String name = "Steak";
         Ingredient ingredient = new Ingredient(name, IngredientCategory.MEATS);
 
         when(ingredientService.findByName(name)).thenReturn(ingredient);
@@ -71,8 +71,8 @@ public class IngredientControllerTest {
         // Arrange
         IngredientCategory category = IngredientCategory.MEATS;
         List<Ingredient> ingredients = List.of(
-                new Ingredient("Chicken", category),
-                new Ingredient("Beef", category)
+                new Ingredient("Steak", category),
+                new Ingredient("Bacon", category)
         );
 
         when(ingredientService.findByCategory(category)).thenReturn(ingredients);

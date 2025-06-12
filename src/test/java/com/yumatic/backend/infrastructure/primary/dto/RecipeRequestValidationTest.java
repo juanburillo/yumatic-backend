@@ -29,7 +29,7 @@ public class RecipeRequestValidationTest {
 
     private RecipeRequest buildValidRequest() {
         return new RecipeRequest(
-                List.of("Tuna", "Rice"),
+                List.of("Steak", "Rice"),
                 String.valueOf(MealType.LUNCH),
                 String.valueOf(DietType.OMNIVORE),
                 1000
@@ -95,7 +95,7 @@ public class RecipeRequestValidationTest {
             String validationMessage = "Every ingredient must be specified";
 
             RecipeRequest request = buildValidRequest();
-            request.setIngredients(List.of("Chicken", " "));
+            request.setIngredients(List.of("Steak", " "));
 
             // Act
             Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);

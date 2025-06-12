@@ -39,7 +39,7 @@ public class OpenAiClientTest {
 
     private RecipeRequest buildValidRecipeRequest() {
         return new RecipeRequest(
-                List.of("Tuna", "Rice"),
+                List.of("Steak", "Rice"),
                 "LUNCH",
                 "OMNIVORE",
                 500
@@ -54,12 +54,12 @@ public class OpenAiClientTest {
 
         String json = """
             {
-                "title": "Grilled Chicken & Rice",
+                "title": "Grilled Steak & Rice",
                 "description": "A healthy, high-protein meal.",
                 "mealType": "LUNCH",
                 "dietType": "OMNIVORE",
                 "calories": 500,
-                "ingredients": ["Chicken", "Rice"],
+                "ingredients": ["Steak", "Rice"],
                 "preparationGuide": "Step 1\nStep 2",
                 "finalTips": "Serve hot."
             }
@@ -81,7 +81,7 @@ public class OpenAiClientTest {
         assertThat(result)
                 .isNotNull()
                 .extracting(RecipeResponse::getTitle, RecipeResponse::getCalories)
-                .containsExactly("Grilled Chicken & Rice", 500);
+                .containsExactly("Grilled Steak & Rice", 500);
     }
 
     @Test

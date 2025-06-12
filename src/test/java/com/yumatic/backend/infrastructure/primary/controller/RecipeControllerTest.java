@@ -35,19 +35,19 @@ public class RecipeControllerTest {
     void shouldGenerateRecipeCorrectly() {
         // Arrange
         RecipeRequest request = new RecipeRequest(
-                List.of("Chicken", "Rice"),
+                List.of("Steak", "Rice"),
                 "LUNCH",
                 "OMNIVORE",
                 600
         );
 
         RecipeResponse response = new RecipeResponse(
-                "Grilled Chicken & Rice",
+                "Grilled Steak & Rice",
                 "A healthy, high-protein meal.",
                 MealType.LUNCH,
                 DietType.OMNIVORE,
                 600,
-                List.of("Chicken", "Rice"),
+                List.of("Steak", "Rice"),
                 "Step 1\nStep 2",
                 "Serve hot."
         );
@@ -63,7 +63,7 @@ public class RecipeControllerTest {
         assertThat(result)
                 .isNotNull()
                 .extracting(RecipeResponse::getTitle, RecipeResponse::getCalories)
-                .containsExactly("Grilled Chicken & Rice", 600);
+                .containsExactly("Grilled Steak & Rice", 600);
     }
 
     @Test
@@ -73,7 +73,7 @@ public class RecipeControllerTest {
         String invalidMealType = "INVALID_MEAL_TYPE";
 
         RecipeRequest request = new RecipeRequest(
-                List.of("Chicken", "Rice"),
+                List.of("Steak", "Rice"),
                 invalidMealType,
                 "OMNIVORE",
                 600
@@ -92,7 +92,7 @@ public class RecipeControllerTest {
         String invalidDietType = "INVALID_DIET_TYPE";
 
         RecipeRequest request = new RecipeRequest(
-                List.of("Chicken", "Rice"),
+                List.of("Steak", "Rice"),
                 "LUNCH",
                 invalidDietType,
                 600
