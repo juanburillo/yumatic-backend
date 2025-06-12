@@ -3,14 +3,12 @@ package com.yumatic.backend.infrastructure.secondary.entity;
 import com.yumatic.backend.domain.enums.IngredientCategory;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "ingredients")
 @Data
-@Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class IngredientEntity {

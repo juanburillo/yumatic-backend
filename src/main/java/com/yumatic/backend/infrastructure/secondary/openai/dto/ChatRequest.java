@@ -1,14 +1,12 @@
 package com.yumatic.backend.infrastructure.secondary.openai.dto;
 
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
 
 @Data
-@Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class ChatRequest {
@@ -24,10 +22,7 @@ public class ChatRequest {
     public ChatRequest(String model, String prompt) {
         this.model = model;
         this.messages = List.of(
-                Message.builder()
-                        .role("user")
-                        .content(prompt)
-                        .build()
+                new Message("user", prompt)
         );
         this.n = 1;
         this.temperature = 0.5;

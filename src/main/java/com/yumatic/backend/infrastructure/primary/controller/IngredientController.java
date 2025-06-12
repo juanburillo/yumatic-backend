@@ -46,10 +46,10 @@ public class IngredientController {
     }
 
     private IngredientResponse toDto(Ingredient domain) {
-        return IngredientResponse.builder()
-                .name(domain.getName())
-                .category(domain.getCategory())
-                .build();
+        return new IngredientResponse(
+                domain.getName(),
+                domain.getCategory()
+        );
     }
 
     /**

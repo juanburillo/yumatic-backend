@@ -1,7 +1,6 @@
 package com.yumatic.backend.infrastructure.secondary.openai.dto;
 
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -9,7 +8,6 @@ import lombok.NoArgsConstructor;
  * Represents a message in the OpenAI API request/response.
  */
 @Data
-@Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class Message {

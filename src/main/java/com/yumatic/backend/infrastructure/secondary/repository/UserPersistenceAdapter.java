@@ -25,21 +25,21 @@ public class UserPersistenceAdapter implements UserRepository {
     }
 
     private UserEntity toEntity(User domain) {
-        return UserEntity.builder()
-                .id(domain.getId())
-                .email(domain.getEmail())
-                .name(domain.getName())
-                .password(domain.getPassword())
-                .build();
+        return new UserEntity(
+                domain.getId(),
+                domain.getEmail(),
+                domain.getName(),
+                domain.getPassword()
+        );
     }
 
     private User toDomain(UserEntity entity) {
-        return User.builder()
-                .id(entity.getId())
-                .email(entity.getEmail())
-                .name(entity.getName())
-                .password(entity.getPassword())
-                .build();
+        return new User(
+                entity.getId(),
+                entity.getEmail(),
+                entity.getName(),
+                entity.getPassword()
+        );
     }
 
 }

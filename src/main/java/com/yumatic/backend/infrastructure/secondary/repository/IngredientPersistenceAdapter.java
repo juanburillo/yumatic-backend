@@ -38,10 +38,10 @@ public class IngredientPersistenceAdapter implements IngredientRepository {
     }
 
     private Ingredient toDomain(IngredientEntity entity) {
-        return Ingredient.builder()
-                .name(entity.getName())
-                .category(entity.getCategory())
-                .build();
+        return new Ingredient(
+                entity.getName(),
+                entity.getCategory()
+        );
     }
 
 }

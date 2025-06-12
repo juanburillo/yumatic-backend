@@ -29,27 +29,30 @@ public class UserController {
     }
 
     private User toDomain(RegisterUserRequest dto) {
-        return User.builder()
-                .email(dto.getEmail())
-                .name(dto.getName())
-                .password(dto.getPassword())
-                .build();
+        return new User(
+                null,
+                dto.getEmail(),
+                dto.getName(),
+                dto.getPassword()
+        );
     }
 
     private User toDomain(LoginUserRequest dto) {
-        return User.builder()
-                .email(dto.getEmail())
-                .password(dto.getPassword())
-                .build();
+        return new User(
+                null,
+                dto.getEmail(),
+                null,
+                dto.getPassword()
+        );
     }
 
     private RegisterUserResponse toDto(User domain) {
-        return RegisterUserResponse.builder()
-                .id(domain.getId())
-                .email(domain.getEmail())
-                .name(domain.getName())
-                .password(domain.getPassword())
-                .build();
+        return new RegisterUserResponse(
+                domain.getId(),
+                domain.getEmail(),
+                domain.getName(),
+                domain.getPassword()
+        );
     }
 
 }

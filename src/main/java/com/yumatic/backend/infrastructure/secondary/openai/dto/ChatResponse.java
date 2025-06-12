@@ -1,14 +1,12 @@
 package com.yumatic.backend.infrastructure.secondary.openai.dto;
 
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
 
 @Data
-@Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class ChatResponse {
@@ -19,7 +17,6 @@ public class ChatResponse {
      * Inner class representing a single choice in the response from the OpenAI API.
      */
     @Data
-    @Builder
     @NoArgsConstructor
     @AllArgsConstructor
     public static class Choice {
