@@ -42,21 +42,21 @@ public class UserControllerTest {
             UUID id = UUID.randomUUID();
             String email = "test@example.com";
             String name = "Test User";
-            String password = "testPassword123";
+            String password = "TestPassword123";
             String encodedPassword = "$2a$12$Ohz5SrUV4hOO6Il23xsDKONE19EO90YV220r60vGaMJW5XwRiT49y";
 
-            RegisterUserRequest request = RegisterUserRequest.builder()
-                    .email(email)
-                    .name(name)
-                    .password(password)
-                    .build();
+            RegisterUserRequest request = new RegisterUserRequest(
+                    email,
+                    name,
+                    password
+            );
 
-            User user = User.builder()
-                    .id(id)
-                    .email(email)
-                    .name(name)
-                    .password(encodedPassword)
-                    .build();
+            User user = new User(
+                    id,
+                    email,
+                    name,
+                    encodedPassword
+            );
 
             when(userService.register(any(User.class))).thenReturn(user);
 
@@ -83,11 +83,11 @@ public class UserControllerTest {
             // Arrange
             String email = "already-exists@example.com";
 
-            RegisterUserRequest request = RegisterUserRequest.builder()
-                    .email(email)
-                    .name("Test User")
-                    .password("testPassword123")
-                    .build();
+            RegisterUserRequest request = new RegisterUserRequest(
+                    email,
+                    "Test User",
+                    "TestPassword123"
+            );
 
             when(userService.register(any(User.class))).thenThrow(new EmailAlreadyExistsException(email));
 
@@ -107,7 +107,7 @@ public class UserControllerTest {
         @DisplayName("Should login successfully")
         void shouldLoginSuccessfully() {
             // Arrange
-            LoginUserRequest request = new LoginUserRequest("test@example.com", "testPassword123");
+            LoginUserRequest request = new LoginUserRequest("test@example.com", "TestPassword123");
             String token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...";
 
             when(userService.login(any(User.class))).thenReturn(token);

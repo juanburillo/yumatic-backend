@@ -38,12 +38,12 @@ public class OpenAiClientTest {
     }
 
     private RecipeRequest buildValidRecipeRequest() {
-        return RecipeRequest.builder()
-                .ingredients(List.of("Chicken", "Rice"))
-                .mealType("LUNCH")
-                .dietType("OMNIVORE")
-                .calories(500)
-                .build();
+        return new RecipeRequest(
+                List.of("Tuna", "Rice"),
+                "LUNCH",
+                "OMNIVORE",
+                500
+        );
     }
 
     @Test

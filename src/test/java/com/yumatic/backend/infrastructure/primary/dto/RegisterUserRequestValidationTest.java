@@ -25,11 +25,11 @@ public class RegisterUserRequestValidationTest {
     }
 
     private RegisterUserRequest buildValidRequest() {
-        return RegisterUserRequest.builder()
-                .email("test@example.com")
-                .name("Test User")
-                .password("testPassword123")
-                .build();
+        return new RegisterUserRequest(
+                "test@example.com",
+                "Test User",
+                "TestPassword123"
+        );
     }
 
     @Test

@@ -31,7 +31,7 @@ public class AuthenticationServiceImplTest {
     void shouldAuthenticateSuccessfullyWhenCredentialsAreValid() {
         // Arrange
         String email = "test@example.com";
-        String password = "testPassword123";
+        String password = "TestPassword123";
 
         when(authenticationManager.authenticate(any())).thenReturn(null);
 

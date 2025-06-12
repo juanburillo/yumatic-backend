@@ -34,23 +34,23 @@ public class RecipeControllerTest {
     @DisplayName("Should generate recipe correctly")
     void shouldGenerateRecipeCorrectly() {
         // Arrange
-        RecipeRequest request = RecipeRequest.builder()
-                .ingredients(List.of("Chicken", "Rice"))
-                .mealType("LUNCH")
-                .dietType("OMNIVORE")
-                .calories(600)
-                .build();
+        RecipeRequest request = new RecipeRequest(
+                List.of("Chicken", "Rice"),
+                "LUNCH",
+                "OMNIVORE",
+                600
+        );
 
-        RecipeResponse response = RecipeResponse.builder()
-                .title("Grilled Chicken & Rice")
-                .description("A healthy, high-protein meal.")
-                .mealType(MealType.LUNCH)
-                .dietType(DietType.OMNIVORE)
-                .calories(600)
-                .ingredients(List.of("Chicken", "Rice"))
-                .preparationGuide("Step 1\nStep 2")
-                .finalTips("Serve hot.")
-                .build();
+        RecipeResponse response = new RecipeResponse(
+                "Grilled Chicken & Rice",
+                "A healthy, high-protein meal.",
+                MealType.LUNCH,
+                DietType.OMNIVORE,
+                600,
+                List.of("Chicken", "Rice"),
+                "Step 1\nStep 2",
+                "Serve hot."
+        );
 
         when(openAiClient.generateRecipe(request)).thenReturn(response);
 
@@ -72,12 +72,12 @@ public class RecipeControllerTest {
         // Arrange
         String invalidMealType = "INVALID_MEAL_TYPE";
 
-        RecipeRequest request = RecipeRequest.builder()
-                .ingredients(List.of("Chicken", "Rice"))
-                .mealType(invalidMealType)
-                .dietType("OMNIVORE")
-                .calories(600)
-                .build();
+        RecipeRequest request = new RecipeRequest(
+                List.of("Chicken", "Rice"),
+                invalidMealType,
+                "OMNIVORE",
+                600
+        );
 
         // Act & Assert
         assertThatThrownBy(() -> underTest.generateRecipe(request))
@@ -91,12 +91,12 @@ public class RecipeControllerTest {
         // Arrange
         String invalidDietType = "INVALID_DIET_TYPE";
 
-        RecipeRequest request = RecipeRequest.builder()
-                .ingredients(List.of("Chicken", "Rice"))
-                .mealType("LUNCH")
-                .dietType(invalidDietType)
-                .calories(600)
-                .build();
+        RecipeRequest request = new RecipeRequest(
+                List.of("Chicken", "Rice"),
+                "LUNCH",
+                invalidDietType,
+                600
+        );
 
         // Act & Assert
         assertThatThrownBy(() -> underTest.generateRecipe(request))

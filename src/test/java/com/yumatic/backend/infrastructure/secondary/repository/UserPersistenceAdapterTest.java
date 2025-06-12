@@ -38,13 +38,13 @@ public class UserPersistenceAdapterTest {
             UUID id = UUID.randomUUID();
             String email = "test@example.com";
             String name = "Test User";
-            String password = "testPassword123";
-            UserEntity entity = UserEntity.builder()
-                    .id(id)
-                    .email(email)
-                    .name(name)
-                    .password(password)
-                    .build();
+            String password = "TestPassword123";
+            UserEntity entity = new UserEntity(
+                    id,
+                    email,
+                    name,
+                    password
+            );
 
             when(jpaRepository.findByEmail(email)).thenReturn(Optional.of(entity));
 
@@ -88,21 +88,21 @@ public class UserPersistenceAdapterTest {
             UUID id = UUID.randomUUID();
             String email = "test@example.com";
             String name = "Test User";
-            String password = "testPassword123";
+            String password = "TestPassword123";
 
-            User user = User.builder()
-                    .id(id)
-                    .email(email)
-                    .name(name)
-                    .password(password)
-                    .build();
+            User user = new User(
+                    id,
+                    email,
+                    name,
+                    password
+            );
 
-            UserEntity entity = UserEntity.builder()
-                    .id(id)
-                    .email(email)
-                    .name(name)
-                    .password(password)
-                    .build();
+            UserEntity entity = new UserEntity(
+                    id,
+                    email,
+                    name,
+                    password
+            );
 
             when(jpaRepository.save(any(UserEntity.class))).thenReturn(entity);
 

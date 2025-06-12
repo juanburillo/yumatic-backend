@@ -8,12 +8,17 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+import java.util.UUID;
 
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class Recipe {
+
+    private UUID id;
+
+    private User owner;
 
     private String title;
 

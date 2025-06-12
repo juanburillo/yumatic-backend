@@ -35,13 +35,13 @@ public class UserDetailsServiceImplTest {
     void shouldLoadUserDetailsWhenUserExists() {
         // Arrange
         String email = "test@example.com";
-        String password = "testPassword123";
-        User user = User.builder()
-                .id(UUID.randomUUID())
-                .email(email)
-                .name("Test User")
-                .password(password)
-                .build();
+        String password = "TestPassword123";
+        User user = new User(
+                UUID.randomUUID(),
+                email,
+                "Test User",
+                password
+        );
 
         when(userRepository.findByEmail(email)).thenReturn(Optional.of(user));
 

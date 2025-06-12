@@ -13,7 +13,7 @@ import java.util.UUID;
 @AllArgsConstructor
 public class User {
 
-    private UUID id; // TODO check if the domain model should have ID.
+    private UUID id;
 
     private String email;
 

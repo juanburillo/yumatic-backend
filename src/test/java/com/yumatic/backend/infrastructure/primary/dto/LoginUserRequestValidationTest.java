@@ -25,10 +25,10 @@ public class LoginUserRequestValidationTest {
     }
 
     private LoginUserRequest buildValidRequest() {
-        return LoginUserRequest.builder()
-                .email("test@example.com")
-                .password("testPassword123")
-                .build();
+        return new LoginUserRequest(
+                "test@example.com",
+                "TestPassword123"
+        );
     }
 
     @Test

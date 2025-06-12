@@ -28,14 +28,12 @@ public class RecipeRequestValidationTest {
     }
 
     private RecipeRequest buildValidRequest() {
-        return RecipeRequest.builder()
-                .ingredients(List.of(
-                        "Chicken", "Rice"
-                ))
-                .mealType(String.valueOf(MealType.LUNCH))
-                .dietType(String.valueOf(DietType.OMNIVORE))
-                .calories(1000)
-                .build();
+        return new RecipeRequest(
+                List.of("Tuna", "Rice"),
+                String.valueOf(MealType.LUNCH),
+                String.valueOf(DietType.OMNIVORE),
+                1000
+        );
     }
 
     @Test

@@ -26,7 +26,7 @@ public class PasswordEncoderServiceImplTest {
     @DisplayName("Should encode password")
     void shouldEncodePassword() {
         // Arrange
-        String rawPassword = "testPassword123";
+        String rawPassword = "TestPassword123";
         String encodedPassword = "$2a$12$Ohz5SrUV4hOO6Il23xsDKONE19EO90YV220r60vGaMJW5XwRiT49y";
 
         when(passwordEncoder.encode(rawPassword)).thenReturn(encodedPassword);

@@ -51,13 +51,14 @@ public class UserServiceImplTest {
             UUID id = UUID.randomUUID();
             String email = "test@example.com";
             String name = "Test User";
-            String rawPassword = "testPassword123";
+            String rawPassword = "TestPassword123";
             String encodedPassword = "$2a$12$Ohz5SrUV4hOO6Il23xsDKONE19EO90YV220r60vGaMJW5XwRiT49y";
-            User inputUser = User.builder()
-                    .email(email)
-                    .name(name)
-                    .password(rawPassword)
-                    .build();
+            User inputUser = new User(
+                    null,
+                    email,
+                    name,
+                    rawPassword
+            );
 
             when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
             when(passwordEncoderService.encode(rawPassword)).thenReturn(encodedPassword);
@@ -90,16 +91,18 @@ public class UserServiceImplTest {
         void shouldThrowEmailAlreadyExistsExceptionWhenEmailIsAlreadyRegistered() {
             // Arrange
             String email = "existing@example.com";
-            User inputUser = User.builder()
-                    .email(email)
-                    .name("Test User")
-                    .password("testPassword123")
-                    .build();
-            User existingUser = User.builder()
-                    .email(email)
-                    .name("Existing User")
-                    .password("anotherPassword987")
-                    .build();
+            User inputUser = new User(
+                    null,
+                    email,
+                    "Test User",
+                    "TestPassword123"
+            );
+            User existingUser = new User(
+                    null,
+                    email,
+                    "Existing User",
+                    "TestPassword456"
+            );
 
             when(userRepository.findByEmail(email)).thenReturn(Optional.of(existingUser));
 
@@ -122,12 +125,14 @@ public class UserServiceImplTest {
         void shouldReturnJwtTokenWhenCredentialsAreValid() {
             // Arrange
             String email = "test@example.com";
-            String password = "testPassword123";
+            String password = "TestPassword123";
             String expectedToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...";
-            User user = User.builder()
-                    .email(email)
-                    .password(password)
-                    .build();
+            User user = new User(
+                    null,
+                    email,
+                    "Test User",
+                    password
+            );
 
             doNothing().when(authenticationService).authenticate(email, password);
             when(tokenGeneratorService.generateToken(email)).thenReturn(expectedToken);
@@ -150,10 +155,12 @@ public class UserServiceImplTest {
             // Arrange
             String email = "test@example.com";
             String password = "wrongPassword";
-            User user = User.builder()
-                    .email(email)
-                    .password(password)
-                    .build();
+            User user = new User(
+                    null,
+                    email,
+                    "Test User",
+                    password
+            );
 
             doThrow(new BadCredentialsException("Invalid credentials")).when(authenticationService).authenticate(email, password);
 
