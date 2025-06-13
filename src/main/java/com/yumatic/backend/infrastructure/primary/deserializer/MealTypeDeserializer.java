@@ -20,7 +20,7 @@ public class MealTypeDeserializer extends JsonDeserializer<MealType> {
      * @throws JacksonException if the input does not match any valid {@link MealType} value.
      */
     @Override
-    public MealType deserialize(JsonParser jsonParser, DeserializationContext deserializationContext) throws IOException, JacksonException {
+    public MealType deserialize(JsonParser jsonParser, DeserializationContext deserializationContext) throws IOException {
         // Uppercase the JSON string, then replace spaces and hyphens with underscores.
         String value = jsonParser.getText().toUpperCase().replace(" ", "_").replace("-", "_");
 
