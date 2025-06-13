@@ -49,11 +49,13 @@ class GlobalExceptionHandlerTest {
         assertThat(response.getBody()).isNotNull();
 
         Map<String, Object> body = (Map<String, Object>) response.getBody();
-        assertThat(body.get("status")).isEqualTo(400);
-        assertThat(body.get("error")).isEqualTo("Bad Request");
-        assertThat(body.get("message")).isEqualTo("Email is already in use: " + email);
-        assertThat(body.get("timestamp")).isNotNull();
-        assertThat(body.get("timestamp") instanceof LocalDateTime).isTrue();
+        assertThat(body)
+                .containsEntry("status", 400)
+                .containsEntry("error", "Bad Request")
+                .containsEntry("message", "Email is already in use: " + email);
+        assertThat(body.get("timestamp"))
+                .isNotNull()
+                .isInstanceOf(LocalDateTime.class);
     }
 
     @Test
@@ -71,11 +73,13 @@ class GlobalExceptionHandlerTest {
         assertThat(response.getBody()).isNotNull();
 
         Map<String, Object> body = (Map<String, Object>) response.getBody();
-        assertThat(body.get("status")).isEqualTo(404);
-        assertThat(body.get("error")).isEqualTo("Not Found");
-        assertThat(body.get("message")).isEqualTo("Ingredient not found: " + ingredientName);
-        assertThat(body.get("timestamp")).isNotNull();
-        assertThat(body.get("timestamp") instanceof LocalDateTime).isTrue();
+        assertThat(body)
+                .containsEntry("status", 404)
+                .containsEntry("error", "Not Found")
+                .containsEntry("message", "Ingredient not found: " + ingredientName);
+        assertThat(body.get("timestamp"))
+                .isNotNull()
+                .isInstanceOf(LocalDateTime.class);
     }
 
     @Test
@@ -95,13 +99,15 @@ class GlobalExceptionHandlerTest {
         assertThat(response.getBody()).isNotNull();
 
         Map<String, Object> body = (Map<String, Object>) response.getBody();
-        assertThat(body.get("status")).isEqualTo(400);
-        assertThat(body.get("error")).isEqualTo("Bad Request");
-        assertThat(body.get("timestamp")).isNotNull();
-        assertThat(body.get("timestamp") instanceof LocalDateTime).isTrue();
+        assertThat(body)
+                .containsEntry("status", 400)
+                .containsEntry("error", "Bad Request");
+        assertThat(body.get("timestamp"))
+                .isNotNull()
+                .isInstanceOf(LocalDateTime.class);
 
         Map<String, String> expectedMessages = Map.of("email", "Email must be specified");
-        assertThat(expectedMessages).isEqualTo(body.get("message"));
+        assertThat(body).containsEntry("message", expectedMessages);
     }
 
     @Test
@@ -124,15 +130,18 @@ class GlobalExceptionHandlerTest {
         assertThat(response.getBody()).isNotNull();
 
         Map<String, Object> body = (Map<String, Object>) response.getBody();
-        assertThat(body.get("status")).isEqualTo(400);
-        assertThat(body.get("error")).isEqualTo("Bad Request");
-        assertThat(body.get("timestamp")).isNotNull();
-        assertThat(body.get("timestamp") instanceof LocalDateTime).isTrue();
+        assertThat(body)
+                .containsEntry("status", 400)
+                .containsEntry("error", "Bad Request");
+        assertThat(body.get("timestamp"))
+                .isNotNull()
+                .isInstanceOf(LocalDateTime.class);
 
         Map<String, String> messages = (Map<String, String>) body.get("message");
-        assertThat(messages).hasSize(2);
-        assertThat(messages.get("email")).isEqualTo("Email must be specified");
-        assertThat(messages.get("password")).isEqualTo("Password must be specified");
+        assertThat(messages)
+                .hasSize(2)
+                .containsEntry("email", "Email must be specified")
+                .containsEntry("password", "Password must be specified");
     }
 
     @Test
@@ -167,14 +176,15 @@ class GlobalExceptionHandlerTest {
 
         Map<String, Object> body = (Map<String, Object>) response.getBody();
 
-        assertThat(body.containsKey("timestamp")).isTrue();
-        assertThat(body.containsKey("status")).isTrue();
-        assertThat(body.containsKey("error")).isTrue();
-        assertThat(body.containsKey("message")).isTrue();
+        assertThat(body)
+                .containsKey("timestamp")
+                .containsKey("status")
+                .containsKey("error")
+                .containsKey("message");
 
-        assertThat(body.get("timestamp") instanceof LocalDateTime).isTrue();
-        assertThat(body.get("status") instanceof Integer).isTrue();
-        assertThat(body.get("error") instanceof String).isTrue();
+        assertThat(body.get("timestamp")).isInstanceOf(LocalDateTime.class);
+        assertThat(body.get("status")).isInstanceOf(Integer.class);
+        assertThat(body.get("error")).isInstanceOf(String.class);
     }
 
 }
