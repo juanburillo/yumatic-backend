@@ -10,6 +10,7 @@ class YumaticBackendApplicationTests {
 
 	@Test
 	void contextLoads() {
+		// No implementation needed.
 	}
 
 }
