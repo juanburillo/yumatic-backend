@@ -8,8 +8,12 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.Set;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -48,14 +52,13 @@ class RegisterUserRequestValidationTest {
     @Nested
     @DisplayName("email")
     class EmailTests {
-        @Test
-        @DisplayName("Null email should fail validation")
-        void nullEmailShouldFailValidation() {
+        @ParameterizedTest(name = "{index} - \"{0}\" → {1}")
+        @MethodSource("provideInvalidEmails")
+        @DisplayName("Invalid emails should fail validation")
+        void invalidEmailsShouldFailValidation(String email, String expectedMessage) {
             // Arrange
-            String validationMessage = "Email must be specified";
-
             RegisterUserRequest request = buildValidRequest();
-            request.setEmail(null);
+            request.setEmail(email);
 
             // Act
             Set<ConstraintViolation<RegisterUserRequest>> violations = validator.validate(request);
@@ -63,75 +66,29 @@ class RegisterUserRequestValidationTest {
             // Assert
             assertThat(violations)
                     .isNotEmpty()
-                    .anyMatch(v -> v.getMessage().equals(validationMessage));
+                    .anyMatch(v -> v.getMessage().equals(expectedMessage));
         }
 
-        @Test
-        @DisplayName("Blank email should fail validation")
-        void blankEmailShouldFailValidation() {
-            // Arrange
-            String validationMessage = "Email must be specified";
-
-            RegisterUserRequest request = buildValidRequest();
-            request.setEmail(" ");
-
-            // Act
-            Set<ConstraintViolation<RegisterUserRequest>> violations = validator.validate(request);
-
-            // Assert
-            assertThat(violations)
-                    .isNotEmpty()
-                    .anyMatch(v -> v.getMessage().equals(validationMessage));
-        }
-
-        @Test
-        @DisplayName("Invalid email format should fail validation")
-        void invalidEmailFormatShouldFailValidation() {
-            // Arrange
-            String validationMessage = "Must provide a valid email";
-
-            RegisterUserRequest request = buildValidRequest();
-            request.setEmail("invalid-email");
-
-            // Act
-            Set<ConstraintViolation<RegisterUserRequest>> violations = validator.validate(request);
-
-            // Assert
-            assertThat(violations)
-                    .isNotEmpty()
-                    .anyMatch(v -> v.getMessage().equals(validationMessage));
-        }
-
-        @Test
-        @DisplayName("Long email should fail validation")
-        void longEmailShouldFailValidation() {
-            // Arrange
-            String validationMessage = "Email must not exceed 254 characters";
-
-            RegisterUserRequest request = buildValidRequest();
-            request.setEmail("a".repeat(243) + "@example.com");
-
-            // Act
-            Set<ConstraintViolation<RegisterUserRequest>> violations = validator.validate(request);
-
-            // Assert
-            assertThat(violations)
-                    .isNotEmpty()
-                    .anyMatch(v -> v.getMessage().equals(validationMessage));
+        static Stream<Arguments> provideInvalidEmails() {
+            return Stream.of(
+                    Arguments.of(null, "Email must be specified"),
+                    Arguments.of(" ", "Email must be specified"),
+                    Arguments.of("invalid-email", "Must provide a valid email"),
+                    Arguments.of("a".repeat(243) + "@example.com", "Email must not exceed 254 characters")
+            );
         }
     }
 
     @Nested
     @DisplayName("name")
     class NameTests {
-        @Test
-        @DisplayName("Null name should fail validation")
-        void nullNameShouldFailValidation() {
+        @ParameterizedTest(name = "{index} - \"{0}\" → {1}")
+        @MethodSource("provideInvalidNames")
+        @DisplayName("Invalid names should fail validation")
+        void invalidNamesShouldFailValidation(String name, String expectedMessage) {
             // Arrange
-            String validationMessage = "Name must be specified";
-
             RegisterUserRequest request = buildValidRequest();
-            request.setName(null);
+            request.setName(name);
 
             // Act
             Set<ConstraintViolation<RegisterUserRequest>> violations = validator.validate(request);
@@ -139,75 +96,29 @@ class RegisterUserRequestValidationTest {
             // Assert
             assertThat(violations)
                     .isNotEmpty()
-                    .anyMatch(v -> v.getMessage().equals(validationMessage));
+                    .anyMatch(v -> v.getMessage().equals(expectedMessage));
         }
 
-        @Test
-        @DisplayName("Blank name should fail validation")
-        void blankNameShouldFailValidation() {
-            // Arrange
-            String validationMessage = "Name must be specified";
-
-            RegisterUserRequest request = buildValidRequest();
-            request.setName(" ");
-
-            // Act
-            Set<ConstraintViolation<RegisterUserRequest>> violations = validator.validate(request);
-
-            // Assert
-            assertThat(violations)
-                    .isNotEmpty()
-                    .anyMatch(v -> v.getMessage().equals(validationMessage));
-        }
-
-        @Test
-        @DisplayName("Invalid name should fail validation")
-        void invalidNameShouldFailValidation() {
-            // Arrange
-            String validationMessage = "Name must only contain letters, spaces, hyphens, and apostrophes";
-
-            RegisterUserRequest request = buildValidRequest();
-            request.setName("Test123!");
-
-            // Act
-            Set<ConstraintViolation<RegisterUserRequest>> violations = validator.validate(request);
-
-            // Assert
-            assertThat(violations)
-                    .isNotEmpty()
-                    .anyMatch(v -> v.getMessage().equals(validationMessage));
-        }
-
-        @Test
-        @DisplayName("Long name should fail validation")
-        void longNameShouldFailValidation() {
-            // Arrange
-            String validationMessage = "Name must not exceed 32 characters";
-
-            RegisterUserRequest request = buildValidRequest();
-            request.setName("a".repeat(33));
-
-            // Act
-            Set<ConstraintViolation<RegisterUserRequest>> violations = validator.validate(request);
-
-            // Assert
-            assertThat(violations)
-                    .isNotEmpty()
-                    .anyMatch(v -> v.getMessage().equals(validationMessage));
+        static Stream<Arguments> provideInvalidNames() {
+            return Stream.of(
+                    Arguments.of(null, "Name must be specified"),
+                    Arguments.of(" ", "Name must be specified"),
+                    Arguments.of("Test123!", "Name must only contain letters, spaces, hyphens, and apostrophes"),
+                    Arguments.of("a".repeat(33), "Name must not exceed 32 characters")
+            );
         }
     }
 
     @Nested
     @DisplayName("password")
     class PasswordTests {
-        @Test
-        @DisplayName("Null password should fail validation")
-        void nullPasswordShouldFailValidation() {
+        @ParameterizedTest(name = "{index} - \"{0}\" → {1}")
+        @MethodSource("provideInvalidPasswords")
+        @DisplayName("Invalid passwords should fail validation")
+        void invalidPasswordsShouldFailValidation(String password, String expectedMessage) {
             // Arrange
-            String validationMessage = "Password must be specified";
-
             RegisterUserRequest request = buildValidRequest();
-            request.setPassword(null);
+            request.setPassword(password);
 
             // Act
             Set<ConstraintViolation<RegisterUserRequest>> violations = validator.validate(request);
@@ -215,115 +126,19 @@ class RegisterUserRequestValidationTest {
             // Assert
             assertThat(violations)
                     .isNotEmpty()
-                    .anyMatch(v -> v.getMessage().equals(validationMessage));
+                    .anyMatch(v -> v.getMessage().equals(expectedMessage));
         }
 
-        @Test
-        @DisplayName("Blank password should fail validation")
-        void blankPasswordShouldFailValidation() {
-            // Arrange
-            String validationMessage = "Password must be specified";
-
-            RegisterUserRequest request = buildValidRequest();
-            request.setPassword(" ");
-
-            // Act
-            Set<ConstraintViolation<RegisterUserRequest>> violations = validator.validate(request);
-
-            // Assert
-            assertThat(violations)
-                    .isNotEmpty()
-                    .anyMatch(v -> v.getMessage().equals(validationMessage));
-        }
-
-        @Test
-        @DisplayName("Password without uppercase should fail validation")
-        void passwordWithoutUppercaseShouldFailValidation() {
-            // Arrange
-            String validationMessage = "Password must contain at least one uppercase letter, one lowercase letter, and one number";
-
-            RegisterUserRequest request = buildValidRequest();
-            request.setPassword("lowercase1");
-
-            // Act
-            Set<ConstraintViolation<RegisterUserRequest>> violations = validator.validate(request);
-
-            // Assert
-            assertThat(violations)
-                    .isNotEmpty()
-                    .anyMatch(v -> v.getMessage().equals(validationMessage));
-        }
-
-        @Test
-        @DisplayName("Password without lowercase should fail validation")
-        void passwordWithoutLowercaseShouldFailValidation() {
-            // Arrange
-            String validationMessage = "Password must contain at least one uppercase letter, one lowercase letter, and one number";
-
-            RegisterUserRequest request = buildValidRequest();
-            request.setPassword("UPPERCASE1");
-
-            // Act
-            Set<ConstraintViolation<RegisterUserRequest>> violations = validator.validate(request);
-
-            // Assert
-            assertThat(violations)
-                    .isNotEmpty()
-                    .anyMatch(v -> v.getMessage().equals(validationMessage));
-        }
-
-        @Test
-        @DisplayName("Password without digit should fail validation")
-        void passwordWithoutDigitShouldFailValidation() {
-            // Arrange
-            String validationMessage = "Password must contain at least one uppercase letter, one lowercase letter, and one number";
-
-            RegisterUserRequest request = buildValidRequest();
-            request.setPassword("NoDigitsHere");
-
-            // Act
-            Set<ConstraintViolation<RegisterUserRequest>> violations = validator.validate(request);
-
-            // Assert
-            assertThat(violations)
-                    .isNotEmpty()
-                    .anyMatch(v -> v.getMessage().equals(validationMessage));
-        }
-
-        @Test
-        @DisplayName("Short password should fail validation")
-        void shortPasswordShouldFailValidation() {
-            // Arrange
-            String validationMessage = "Password must be between 8 and 128 characters";
-
-            RegisterUserRequest request = buildValidRequest();
-            request.setPassword("Pass1");
-
-            // Act
-            Set<ConstraintViolation<RegisterUserRequest>> violations = validator.validate(request);
-
-            // Assert
-            assertThat(violations)
-                    .isNotEmpty()
-                    .anyMatch(v -> v.getMessage().equals(validationMessage));
-        }
-
-        @Test
-        @DisplayName("Long password should fail validation")
-        void loongPasswordShouldFailValidation() {
-            // Arrange
-            String validationMessage = "Password must be between 8 and 128 characters";
-
-            RegisterUserRequest request = buildValidRequest();
-            request.setPassword("aA1".repeat(43));
-
-            // Act
-            Set<ConstraintViolation<RegisterUserRequest>> violations = validator.validate(request);
-
-            // Assert
-            assertThat(violations)
-                    .isNotEmpty()
-                    .anyMatch(v -> v.getMessage().equals(validationMessage));
+        static Stream<Arguments> provideInvalidPasswords() {
+            return Stream.of(
+                    Arguments.of(null, "Password must be specified"),
+                    Arguments.of(" ", "Password must be specified"),
+                    Arguments.of("lowercase1", "Password must contain at least one uppercase letter, one lowercase letter, and one number"),
+                    Arguments.of("UPPERCASE1", "Password must contain at least one uppercase letter, one lowercase letter, and one number"),
+                    Arguments.of("NoDigitsHere", "Password must contain at least one uppercase letter, one lowercase letter, and one number"),
+                    Arguments.of("Pass1", "Password must be between 8 and 128 characters"),
+                    Arguments.of("Aa1".repeat(43), "Password must be between 8 and 128 characters") // 129 chars
+            );
         }
     }
 

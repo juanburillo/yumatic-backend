@@ -6,6 +6,8 @@ import com.yumatic.backend.domain.enums.MealType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -29,47 +31,26 @@ class MealTypeDeserializerTest {
     @InjectMocks
     private MealTypeDeserializer underTest;
 
-    @Test
-    @DisplayName("Should return correct meal type with exact enum value")
-    void shouldReturnCorrectMealTypeWithExactValue() throws IOException {
+    @ParameterizedTest(name = "Input: \"{0}\" → Expected: {1}")
+    @CsvSource({
+            "BREAKFAST,BREAKFAST",
+            "breakfast,BREAKFAST",
+            "bReAkFaSt,BREAKFAST"
+    })
+    @DisplayName("Should return correct meal type for various input formats")
+    void shouldReturnCorrectMealTypeForVariousInputFormats(String input, MealType expected) throws IOException {
         // Arrange
-        when(jsonParser.getText()).thenReturn("BREAKFAST");
+        when(jsonParser.getText()).thenReturn(input);
 
         // Act
         MealType result = underTest.deserialize(jsonParser, deserializationContext);
 
         // Assert
-        assertThat(result).isEqualTo(MealType.BREAKFAST);
+        assertThat(result).isEqualTo(expected);
     }
 
     @Test
-    @DisplayName("Should return correct meal type with lowercase value")
-    void shouldReturnCorrectMealTypeWithLowercaseValue() throws IOException {
-        // Arrange
-        when(jsonParser.getText()).thenReturn("breakfast");
-
-        // Act
-        MealType result = underTest.deserialize(jsonParser, deserializationContext);
-
-        // Assert
-        assertThat(result).isEqualTo(MealType.BREAKFAST);
-    }
-
-    @Test
-    @DisplayName("Should return correct meal type with mixed-cased value")
-    void shouldReturnCorrectMealTypeWithMixedCaseValue() throws IOException {
-        // Arrange
-        when(jsonParser.getText()).thenReturn("bReAkFaSt");
-
-        // Act
-        MealType result = underTest.deserialize(jsonParser, deserializationContext);
-
-        // Assert
-        assertThat(result).isEqualTo(MealType.BREAKFAST);
-    }
-
-    @Test
-    @DisplayName("Should return IllegalArgumentException with invalid value")
+    @DisplayName("Should throw IllegalArgumentException with invalid value")
     void shouldThrowIllegalArgumentExceptionWithInvalidValue() throws IOException {
         // Arrange
         when(jsonParser.getText()).thenReturn("INVALID_MEAL_TYPE");

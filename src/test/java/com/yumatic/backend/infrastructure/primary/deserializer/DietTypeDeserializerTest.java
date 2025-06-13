@@ -6,6 +6,8 @@ import com.yumatic.backend.domain.enums.DietType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -29,73 +31,28 @@ class DietTypeDeserializerTest {
     @InjectMocks
     private DietTypeDeserializer underTest;
 
-    @Test
-    @DisplayName("Should return correct diet type with exact enum value")
-    void shouldReturnCorrectDietTypeWithExactValue() throws IOException {
+    @ParameterizedTest(name = "Input: \"{0}\" → Expected: {1}")
+    @CsvSource({
+            "VEGETARIAN,VEGETARIAN",
+            "vegetarian,VEGETARIAN",
+            "vEgEtArIaN,VEGETARIAN",
+            "'gluten free',GLUTEN_FREE",
+            "'gluten-free',GLUTEN_FREE"
+    })
+    @DisplayName("Should return correct diet type for various input formats")
+    void shouldReturnCorrectDietTypeForVariousInputFormats(String input, DietType expected) throws IOException {
         // Arrange
-        when(jsonParser.getText()).thenReturn("VEGETARIAN");
+        when(jsonParser.getText()).thenReturn(input);
 
         // Act
         DietType result = underTest.deserialize(jsonParser, deserializationContext);
 
         // Assert
-        assertThat(result).isEqualTo(DietType.VEGETARIAN);
+        assertThat(result).isEqualTo(expected);
     }
 
     @Test
-    @DisplayName("Should return correct diet type with lowercase value")
-    void shouldReturnCorrectDietTypeWithLowercaseValue() throws IOException {
-        // Arrange
-        when(jsonParser.getText()).thenReturn("vegetarian");
-
-        // Act
-        DietType result = underTest.deserialize(jsonParser, deserializationContext);
-
-        // Assert
-        assertThat(result).isEqualTo(DietType.VEGETARIAN);
-    }
-
-    @Test
-    @DisplayName("Should return correct diet type with mixed-cased value")
-    void shouldReturnCorrectDietTypeWithMixedCaseValue() throws IOException {
-        // Arrange
-        when(jsonParser.getText()).thenReturn("vEgEtArIaN");
-
-        // Act
-        DietType result = underTest.deserialize(jsonParser, deserializationContext);
-
-        // Assert
-        assertThat(result).isEqualTo(DietType.VEGETARIAN);
-    }
-
-    @Test
-    @DisplayName("Should return correct diet type with spaces in value")
-    void shouldReturnCorrectDietTypeWithSpacesInValue() throws IOException {
-        // Arrange
-        when(jsonParser.getText()).thenReturn("gluten free");
-
-        // Act
-        DietType result = underTest.deserialize(jsonParser, deserializationContext);
-
-        // Assert
-        assertThat(result).isEqualTo(DietType.GLUTEN_FREE);
-    }
-
-    @Test
-    @DisplayName("Should return correct diet type with hyphens in value")
-    void shouldReturnCorrectDietTypeWithHyphensInValue() throws IOException {
-        // Arrange
-        when(jsonParser.getText()).thenReturn("gluten-free");
-
-        // Act
-        DietType result = underTest.deserialize(jsonParser, deserializationContext);
-
-        // Assert
-        assertThat(result).isEqualTo(DietType.GLUTEN_FREE);
-    }
-
-    @Test
-    @DisplayName("Should return IllegalArgumentException with invalid value")
+    @DisplayName("Should throw IllegalArgumentException with invalid value")
     void shouldThrowIllegalArgumentExceptionWithInvalidValue() throws IOException {
         // Arrange
         when(jsonParser.getText()).thenReturn("INVALID_DIET_TYPE");
