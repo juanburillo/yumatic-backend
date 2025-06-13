@@ -19,7 +19,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("JwtService")
-public class JwtServiceTest {
+class JwtServiceTest {
 
     private JwtService underTest;
 

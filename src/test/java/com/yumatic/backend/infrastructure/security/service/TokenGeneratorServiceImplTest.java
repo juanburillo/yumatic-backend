@@ -13,7 +13,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("TokenGeneratorServiceImpl")
-public class TokenGeneratorServiceImplTest {
+class TokenGeneratorServiceImplTest {
 
     @Mock
     private JwtService jwtService;

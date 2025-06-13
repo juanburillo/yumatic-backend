@@ -14,7 +14,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("PasswordEncoderServiceImpl")
-public class PasswordEncoderServiceImplTest {
+class PasswordEncoderServiceImplTest {
 
     @Mock
     private PasswordEncoder passwordEncoder;

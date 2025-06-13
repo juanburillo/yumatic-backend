@@ -26,7 +26,7 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("JwtFilter")
-public class JwtFilterTest {
+class JwtFilterTest {
 
     private MockHttpServletRequest request;
     private MockHttpServletResponse response;

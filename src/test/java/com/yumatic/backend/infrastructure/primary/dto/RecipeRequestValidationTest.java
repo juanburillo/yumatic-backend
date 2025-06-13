@@ -17,7 +17,7 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("RecipeRequest")
-public class RecipeRequestValidationTest {
+class RecipeRequestValidationTest {
 
     private static Validator validator;
 

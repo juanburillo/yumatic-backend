@@ -22,7 +22,7 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("IngredientController")
-public class IngredientControllerTest {
+class IngredientControllerTest {
 
     @Mock
     private IngredientService ingredientService;

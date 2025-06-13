@@ -18,7 +18,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("DietTypeDeserializer")
-public class DietTypeDeserializerTest {
+class DietTypeDeserializerTest {
 
     @Mock
     private JsonParser jsonParser;

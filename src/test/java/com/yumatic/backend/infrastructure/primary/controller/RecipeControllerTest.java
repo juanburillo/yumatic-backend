@@ -22,7 +22,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("RecipeController")
-public class RecipeControllerTest {
+class RecipeControllerTest {
 
     @Mock
     private OpenAiClient openAiClient;

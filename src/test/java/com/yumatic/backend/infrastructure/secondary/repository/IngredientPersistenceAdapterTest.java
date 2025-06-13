@@ -21,7 +21,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("IngredientPersistenceAdapter")
-public class IngredientPersistenceAdapterTest {
+class IngredientPersistenceAdapterTest {
 
     @Mock
     private JpaIngredientRepository jpaRepository;

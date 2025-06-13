@@ -23,7 +23,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("GlobalExceptionHandler")
-public class GlobalExceptionHandlerTest {
+class GlobalExceptionHandlerTest {
 
     @Mock
     private BindingResult bindingResult;

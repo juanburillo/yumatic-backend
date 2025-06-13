@@ -22,7 +22,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("UserDetailsServiceImpl")
-public class UserDetailsServiceImplTest {
+class UserDetailsServiceImplTest {
 
     @Mock
     private UserRepository userRepository;

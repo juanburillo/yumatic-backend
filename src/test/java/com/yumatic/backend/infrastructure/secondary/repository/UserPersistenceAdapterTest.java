@@ -20,7 +20,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("UserPersistenceAdapter")
-public class UserPersistenceAdapterTest {
+class UserPersistenceAdapterTest {
 
     @Mock
     private JpaUserRepository jpaRepository;

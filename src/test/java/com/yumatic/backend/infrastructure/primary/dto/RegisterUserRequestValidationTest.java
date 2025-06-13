@@ -14,7 +14,7 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("RegisterUserRequest")
-public class RegisterUserRequestValidationTest {
+class RegisterUserRequestValidationTest {
 
     private static Validator validator;
 

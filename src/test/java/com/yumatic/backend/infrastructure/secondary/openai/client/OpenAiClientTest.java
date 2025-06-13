@@ -23,7 +23,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("OpenAiClient")
-public class OpenAiClientTest {
+class OpenAiClientTest {
 
     @Mock
     private RestTemplate restTemplate;

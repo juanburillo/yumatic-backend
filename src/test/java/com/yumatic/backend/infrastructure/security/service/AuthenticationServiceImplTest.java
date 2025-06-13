@@ -18,7 +18,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("AuthenticationServiceImpl")
-public class AuthenticationServiceImplTest {
+class AuthenticationServiceImplTest {
 
     @Mock
     private AuthenticationManager authenticationManager;

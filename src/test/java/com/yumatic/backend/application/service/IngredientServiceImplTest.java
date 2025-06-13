@@ -23,7 +23,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("IngredientServiceImpl")
-public class IngredientServiceImplTest {
+class IngredientServiceImplTest {
 
     @Mock
     private IngredientRepository ingredientRepository;

@@ -24,7 +24,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("UserController")
-public class UserControllerTest {
+class UserControllerTest {
 
     @Mock
     private UserService userService;
