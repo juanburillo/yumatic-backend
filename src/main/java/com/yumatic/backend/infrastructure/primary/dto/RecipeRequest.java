@@ -12,10 +12,10 @@ import java.util.List;
 @AllArgsConstructor
 public class RecipeRequest {
 
-    @NotEmpty(message = "Ingredients must be specified") // TODO improve ingredient validation.
+    @NotEmpty(message = "Ingredients must be specified")
     private List<@NotBlank(message = "Every ingredient must be specified") String> ingredients;
 
-    @NotBlank(message = "Meal type must be specified") // TODO try using the actual enum instead of String.
+    @NotBlank(message = "Meal type must be specified")
     @Size(max = 32, message = "Meal type must not exceed 32 characters")
     private String mealType;
 
@@ -25,7 +25,7 @@ public class RecipeRequest {
 
     @NotNull(message = "Calories must be specified")
     @Min(value = 1, message = "Calories must be at least 1")
-    @Max(value = 2500, message = "Calories must be at most 2500") // TODO increase calorie max limit.
+    @Max(value = 2500, message = "Calories must be at most 2500")
     private Integer calories;
 
 }

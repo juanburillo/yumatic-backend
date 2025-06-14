@@ -10,8 +10,8 @@ public interface IngredientRepository {
 
     List<Ingredient> findAll();
 
-    List<Ingredient> findByCategory(IngredientCategory category); // TODO delete.
+    List<Ingredient> findByCategory(IngredientCategory category);
 
-    Optional<Ingredient> findByName(String name); // TODO delete.
+    Optional<Ingredient> findByName(String name);
 
 }

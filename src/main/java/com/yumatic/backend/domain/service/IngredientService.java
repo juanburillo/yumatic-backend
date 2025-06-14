@@ -9,8 +9,8 @@ public interface IngredientService {
 
     List<Ingredient> findAll();
 
-    List<Ingredient> findByCategory(IngredientCategory category); // TODO delete.
+    List<Ingredient> findByCategory(IngredientCategory category);
 
-    Ingredient findByName(String name); // TODO delete.
+    Ingredient findByName(String name);
 
 }

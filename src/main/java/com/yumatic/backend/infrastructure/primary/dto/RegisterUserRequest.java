@@ -15,7 +15,7 @@ public class RegisterUserRequest {
 
     @NotBlank(message = "Email must be specified")
     @Size(max = 254, message = "Email must not exceed 254 characters")
-    @Email(message = "Must provide a valid email") // TODO check for email existence.
+    @Email(message = "Must provide a valid email")
     private String email;
 
     @NotBlank(message = "Name must be specified")
