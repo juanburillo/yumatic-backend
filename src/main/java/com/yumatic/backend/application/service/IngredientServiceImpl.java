@@ -26,9 +26,6 @@ public class IngredientServiceImpl implements IngredientService {
         return repository.findByCategory(category);
     }
 
-    /**
-     * @throws IngredientNotFoundException if no ingredient is found with the given name.
-     */
     @Override
     public Ingredient findByName(String name) {
         return repository.findByName(name)
