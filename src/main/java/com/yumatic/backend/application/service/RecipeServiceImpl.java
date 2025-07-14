@@ -34,8 +34,7 @@ public class RecipeServiceImpl implements RecipeService {
 
     @Override
     public void deleteById(UUID id) {
-        repository.deleteById(id)
-                .orElseThrow(() -> new RecipeNotFoundException(id.toString()));
+        repository.deleteById(id); // TODO should throw exception if not found.
     }
 
 }
