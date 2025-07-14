@@ -2,8 +2,8 @@ package com.yumatic.backend.infrastructure.primary.controller;
 
 import com.yumatic.backend.domain.enums.DietType;
 import com.yumatic.backend.domain.enums.MealType;
-import com.yumatic.backend.infrastructure.primary.dto.RecipeRequest;
-import com.yumatic.backend.infrastructure.primary.dto.RecipeResponse;
+import com.yumatic.backend.infrastructure.primary.dto.GenerateRecipeRequest;
+import com.yumatic.backend.infrastructure.primary.dto.GenerateRecipeResponse;
 import com.yumatic.backend.infrastructure.secondary.openai.client.OpenAiClient;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -34,14 +34,14 @@ class RecipeControllerTest {
     @DisplayName("Should generate recipe correctly")
     void shouldGenerateRecipeCorrectly() {
         // Arrange
-        RecipeRequest request = new RecipeRequest(
+        GenerateRecipeRequest request = new GenerateRecipeRequest(
                 List.of("Steak", "Rice"),
                 "LUNCH",
                 "OMNIVORE",
                 600
         );
 
-        RecipeResponse response = new RecipeResponse(
+        GenerateRecipeResponse response = new GenerateRecipeResponse(
                 "Grilled Steak & Rice",
                 "A healthy, high-protein meal.",
                 MealType.LUNCH,
@@ -55,14 +55,14 @@ class RecipeControllerTest {
         when(openAiClient.generateRecipe(request)).thenReturn(response);
 
         // Act
-        RecipeResponse result = underTest.generateRecipe(request);
+        GenerateRecipeResponse result = underTest.generateRecipe(request);
 
         // Assert
         verify(openAiClient).generateRecipe(request);
 
         assertThat(result)
                 .isNotNull()
-                .extracting(RecipeResponse::getTitle, RecipeResponse::getCalories)
+                .extracting(GenerateRecipeResponse::getTitle, GenerateRecipeResponse::getCalories)
                 .containsExactly("Grilled Steak & Rice", 600);
     }
 
@@ -72,7 +72,7 @@ class RecipeControllerTest {
         // Arrange
         String invalidMealType = "INVALID_MEAL_TYPE";
 
-        RecipeRequest request = new RecipeRequest(
+        GenerateRecipeRequest request = new GenerateRecipeRequest(
                 List.of("Steak", "Rice"),
                 invalidMealType,
                 "OMNIVORE",
@@ -91,7 +91,7 @@ class RecipeControllerTest {
         // Arrange
         String invalidDietType = "INVALID_DIET_TYPE";
 
-        RecipeRequest request = new RecipeRequest(
+        GenerateRecipeRequest request = new GenerateRecipeRequest(
                 List.of("Steak", "Rice"),
                 "LUNCH",
                 invalidDietType,
