@@ -16,8 +16,8 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@DisplayName("RecipeRequest")
-class RecipeRequestValidationTest {
+@DisplayName("GenerateRecipeRequest")
+class GenerateRecipeRequestValidationTest {
 
     private static Validator validator;
 
@@ -27,8 +27,8 @@ class RecipeRequestValidationTest {
         validator = factory.getValidator();
     }
 
-    private RecipeRequest buildValidRequest() {
-        return new RecipeRequest(
+    private GenerateRecipeRequest buildValidRequest() {
+        return new GenerateRecipeRequest(
                 List.of("Steak", "Rice"),
                 String.valueOf(MealType.LUNCH),
                 String.valueOf(DietType.OMNIVORE),
@@ -40,10 +40,10 @@ class RecipeRequestValidationTest {
     @DisplayName("Valid request should have no violations")
     void validRequestShouldHaveNoViolations() {
         // Arrange
-        RecipeRequest request = buildValidRequest();
+        GenerateRecipeRequest request = buildValidRequest();
 
         // Act
-        Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);
+        Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
 
         // Assert
         assertThat(violations).isEmpty();
@@ -58,11 +58,11 @@ class RecipeRequestValidationTest {
             // Arrange
             String validationMessage = "Ingredients must be specified";
 
-            RecipeRequest request = buildValidRequest();
+            GenerateRecipeRequest request = buildValidRequest();
             request.setIngredients(null);
 
             // Act
-            Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
 
             // Assert
             assertThat(violations)
@@ -76,11 +76,11 @@ class RecipeRequestValidationTest {
             // Arrange
             String validationMessage = "Ingredients must be specified";
 
-            RecipeRequest request = buildValidRequest();
+            GenerateRecipeRequest request = buildValidRequest();
             request.setIngredients(List.of());
 
             // Act
-            Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
 
             // Assert
             assertThat(violations)
@@ -94,11 +94,11 @@ class RecipeRequestValidationTest {
             // Arrange
             String validationMessage = "Every ingredient must be specified";
 
-            RecipeRequest request = buildValidRequest();
+            GenerateRecipeRequest request = buildValidRequest();
             request.setIngredients(List.of("Steak", " "));
 
             // Act
-            Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
 
             // Assert
             assertThat(violations)
@@ -116,11 +116,11 @@ class RecipeRequestValidationTest {
             // Arrange
             String validationMessage = "Meal type must be specified";
 
-            RecipeRequest request = buildValidRequest();
+            GenerateRecipeRequest request = buildValidRequest();
             request.setMealType(null);
 
             // Act
-            Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
 
             // Assert
             assertThat(violations)
@@ -134,11 +134,11 @@ class RecipeRequestValidationTest {
             // Arrange
             String validationMessage = "Meal type must be specified";
 
-            RecipeRequest request = buildValidRequest();
+            GenerateRecipeRequest request = buildValidRequest();
             request.setMealType(" ");
 
             // Act
-            Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
 
             // Assert
             assertThat(violations)
@@ -152,11 +152,11 @@ class RecipeRequestValidationTest {
             // Arrange
             String validationMessage = "Meal type must not exceed 32 characters";
 
-            RecipeRequest request = buildValidRequest();
+            GenerateRecipeRequest request = buildValidRequest();
             request.setMealType("a".repeat(33));
 
             // Act
-            Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
 
             // Assert
             assertThat(violations)
@@ -174,11 +174,11 @@ class RecipeRequestValidationTest {
             // Arrange
             String validationMessage = "Diet type must be specified";
 
-            RecipeRequest request = buildValidRequest();
+            GenerateRecipeRequest request = buildValidRequest();
             request.setDietType(null);
 
             // Act
-            Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
 
             // Assert
             assertThat(violations)
@@ -192,11 +192,11 @@ class RecipeRequestValidationTest {
             // Arrange
             String validationMessage = "Diet type must be specified";
 
-            RecipeRequest request = buildValidRequest();
+            GenerateRecipeRequest request = buildValidRequest();
             request.setDietType(" ");
 
             // Act
-            Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
 
             // Assert
             assertThat(violations)
@@ -210,11 +210,11 @@ class RecipeRequestValidationTest {
             // Arrange
             String validationMessage = "Diet type must not exceed 32 characters";
 
-            RecipeRequest request = buildValidRequest();
+            GenerateRecipeRequest request = buildValidRequest();
             request.setDietType("a".repeat(33));
 
             // Act
-            Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
 
             // Assert
             assertThat(violations)
@@ -232,11 +232,11 @@ class RecipeRequestValidationTest {
             // Arrange
             String validationMessage = "Calories must be specified";
 
-            RecipeRequest request = buildValidRequest();
+            GenerateRecipeRequest request = buildValidRequest();
             request.setCalories(null);
 
             // Act
-            Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
 
             // Assert
             assertThat(violations)
@@ -250,11 +250,11 @@ class RecipeRequestValidationTest {
             // Arrange
             String validationMessage = "Calories must be at least 1";
 
-            RecipeRequest request = buildValidRequest();
+            GenerateRecipeRequest request = buildValidRequest();
             request.setCalories(0);
 
             // Act
-            Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
 
             // Assert
             assertThat(violations)
@@ -268,11 +268,11 @@ class RecipeRequestValidationTest {
             // Arrange
             String validationMessage = "Calories must be at most 2500";
 
-            RecipeRequest request = buildValidRequest();
+            GenerateRecipeRequest request = buildValidRequest();
             request.setCalories(3000);
 
             // Act
-            Set<ConstraintViolation<RecipeRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
 
             // Assert
             assertThat(violations)

@@ -10,7 +10,7 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class RecipeRequest {
+public class GenerateRecipeRequest {
 
     @NotEmpty(message = "Ingredients must be specified")
     private List<@NotBlank(message = "Every ingredient must be specified") String> ingredients;

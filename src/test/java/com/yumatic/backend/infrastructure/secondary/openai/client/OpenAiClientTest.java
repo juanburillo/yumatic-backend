@@ -1,7 +1,7 @@
 package com.yumatic.backend.infrastructure.secondary.openai.client;
 
-import com.yumatic.backend.infrastructure.primary.dto.RecipeRequest;
-import com.yumatic.backend.infrastructure.primary.dto.RecipeResponse;
+import com.yumatic.backend.infrastructure.primary.dto.GenerateRecipeRequest;
+import com.yumatic.backend.infrastructure.primary.dto.GenerateRecipeResponse;
 import com.yumatic.backend.infrastructure.secondary.openai.dto.ChatResponse;
 import com.yumatic.backend.infrastructure.secondary.openai.dto.Message;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,8 +37,8 @@ class OpenAiClientTest {
         ReflectionTestUtils.setField(underTest, "apiUrl", "http://fake-api-url.com");
     }
 
-    private RecipeRequest buildValidRecipeRequest() {
-        return new RecipeRequest(
+    private GenerateRecipeRequest buildValidRecipeRequest() {
+        return new GenerateRecipeRequest(
                 List.of("Steak", "Rice"),
                 "LUNCH",
                 "OMNIVORE",
@@ -50,7 +50,7 @@ class OpenAiClientTest {
     @DisplayName("Should return parsed RecipeResponse when API returns valid JSON")
     void shouldReturnParsedRecipeResponseWhenApiReturnsValidJson() {
         // Arrange
-        RecipeRequest request = buildValidRecipeRequest();
+        GenerateRecipeRequest request = buildValidRecipeRequest();
 
         String json = """
             {
@@ -73,14 +73,14 @@ class OpenAiClientTest {
                 .thenReturn(response);
 
         // Act
-        RecipeResponse result = underTest.generateRecipe(request);
+        GenerateRecipeResponse result = underTest.generateRecipe(request);
 
         // Assert
         verify(restTemplate).postForObject(anyString(), any(), eq(ChatResponse.class));
 
         assertThat(result)
                 .isNotNull()
-                .extracting(RecipeResponse::getTitle, RecipeResponse::getCalories)
+                .extracting(GenerateRecipeResponse::getTitle, GenerateRecipeResponse::getCalories)
                 .containsExactly("Grilled Steak & Rice", 500);
     }
 
@@ -92,7 +92,7 @@ class OpenAiClientTest {
                 .thenReturn(null);
 
         // Act
-        RecipeResponse result = underTest.generateRecipe(buildValidRecipeRequest());
+        GenerateRecipeResponse result = underTest.generateRecipe(buildValidRecipeRequest());
 
         // Assert
         verify(restTemplate).postForObject(anyString(), any(), eq(ChatResponse.class));
@@ -112,7 +112,7 @@ class OpenAiClientTest {
                 .thenReturn(response);
 
         // Act
-        RecipeResponse result = underTest.generateRecipe(buildValidRecipeRequest());
+        GenerateRecipeResponse result = underTest.generateRecipe(buildValidRecipeRequest());
 
         // Assert
         verify(restTemplate).postForObject(anyString(), any(), eq(ChatResponse.class));

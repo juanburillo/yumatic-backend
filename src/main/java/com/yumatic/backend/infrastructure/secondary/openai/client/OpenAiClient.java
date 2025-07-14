@@ -2,8 +2,8 @@ package com.yumatic.backend.infrastructure.secondary.openai.client;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.yumatic.backend.infrastructure.primary.dto.RecipeRequest;
-import com.yumatic.backend.infrastructure.primary.dto.RecipeResponse;
+import com.yumatic.backend.infrastructure.primary.dto.GenerateRecipeRequest;
+import com.yumatic.backend.infrastructure.primary.dto.GenerateRecipeResponse;
 import com.yumatic.backend.infrastructure.secondary.openai.dto.ChatRequest;
 import com.yumatic.backend.infrastructure.secondary.openai.dto.ChatResponse;
 import lombok.RequiredArgsConstructor;
@@ -27,9 +27,9 @@ public class OpenAiClient {
 
     private static final Logger log = LoggerFactory.getLogger(OpenAiClient.class);
 
-    public RecipeResponse generateRecipe(RecipeRequest recipeRequest) {
+    public GenerateRecipeResponse generateRecipe(GenerateRecipeRequest generateRecipeRequest) {
         // Convert the RecipeRequest into a ChatRequest for OpenAI.
-        ChatRequest chatRequest = toChatRequest(recipeRequest);
+        ChatRequest chatRequest = toChatRequest(generateRecipeRequest);
 
         // Send the request to the OpenAI API.
         ChatResponse chatResponse = restTemplate.postForObject(apiUrl, chatRequest, ChatResponse.class);
@@ -44,14 +44,14 @@ public class OpenAiClient {
 
         // Attempt to parse JSON response.
         try {
-            return new ObjectMapper().readValue(jsonResponse, RecipeResponse.class);
+            return new ObjectMapper().readValue(jsonResponse, GenerateRecipeResponse.class);
         } catch (JsonProcessingException e) {
             log.error("Error parsing recipe response JSON: {}", e.getMessage());
             return null;
         }
     }
 
-    private ChatRequest toChatRequest(RecipeRequest recipeRequest) {
+    private ChatRequest toChatRequest(GenerateRecipeRequest generateRecipeRequest) {
         StringBuilder prompt = new StringBuilder("Generate a recipe in JSON format with the following structure: ");
 
         // Define the expected JSON structure for the recipe.
@@ -59,17 +59,17 @@ public class OpenAiClient {
         prompt.append("'calories': integer, 'ingredients': [string], 'preparationGuide': string, 'finalTips': string }.");
 
         // Calories.
-        prompt.append(" Target approximately ").append(recipeRequest.getCalories()).append(" kcal");
+        prompt.append(" Target approximately ").append(generateRecipeRequest.getCalories()).append(" kcal");
 
         // Diet type.
-        prompt.append(" for a ").append(recipeRequest.getDietType()).append(" diet");
+        prompt.append(" for a ").append(generateRecipeRequest.getDietType()).append(" diet");
 
         // Meal type.
-        prompt.append(" as a ").append(recipeRequest.getMealType()).append(" meal");
+        prompt.append(" as a ").append(generateRecipeRequest.getMealType()).append(" meal");
 
         // Ingredients.
         prompt.append(". Only use these ingredients (no need to use all): ");
-        String ingredients = String.join(", ", recipeRequest.getIngredients());
+        String ingredients = String.join(", ", generateRecipeRequest.getIngredients());
         prompt.append(ingredients);
 
         // Ensure the response is valid JSON.
