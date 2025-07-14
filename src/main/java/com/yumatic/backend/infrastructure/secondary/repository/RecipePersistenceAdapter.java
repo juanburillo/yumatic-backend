@@ -37,10 +37,8 @@ public class RecipePersistenceAdapter implements RecipeRepository {
     }
 
     @Override
-    public Optional<Recipe> deleteById(UUID id) {
-        Optional<Recipe> recipe = jpaRepository.findById(id).map(this::toDomain);
+    public void deleteById(UUID id) {
         jpaRepository.deleteById(id);
-        return recipe;
     }
 
     private Recipe toDomain(RecipeEntity entity) {

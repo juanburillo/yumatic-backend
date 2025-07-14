@@ -40,8 +40,8 @@ public class RecipeController {
     }
 
     @DeleteMapping
-    public Object deleteById(@RequestParam UUID id) {
-        return recipeService.deleteById(id);
+    public void deleteById(@RequestParam UUID id) {
+        recipeService.deleteById(id);
     }
 
     @PostMapping("/generate")

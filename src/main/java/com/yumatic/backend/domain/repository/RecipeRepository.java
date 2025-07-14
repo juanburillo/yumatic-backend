@@ -14,6 +14,6 @@ public interface RecipeRepository {
 
     Recipe save(Recipe recipe);
 
-    Optional<Recipe> deleteById(UUID id);
+    void deleteById(UUID id);
 
 }

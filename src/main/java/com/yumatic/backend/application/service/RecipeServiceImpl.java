@@ -33,8 +33,8 @@ public class RecipeServiceImpl implements RecipeService {
     }
 
     @Override
-    public Recipe deleteById(UUID id) {
-        return repository.deleteById(id)
+    public void deleteById(UUID id) {
+        repository.deleteById(id)
                 .orElseThrow(() -> new RecipeNotFoundException(id.toString()));
     }
 

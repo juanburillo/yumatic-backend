@@ -13,6 +13,6 @@ public interface RecipeService {
 
     Recipe save(Recipe recipe);
 
-    Recipe deleteById(UUID id);
+    void deleteById(UUID id);
 
 }
