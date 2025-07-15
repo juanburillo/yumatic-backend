@@ -46,7 +46,7 @@ public class RecipeController {
     }
 
     @PostMapping
-    public SaveRecipeResponse save(@RequestBody SaveRecipeRequest recipe) {
+    public SaveRecipeResponse save(@Valid @RequestBody SaveRecipeRequest recipe) {
         return toSaveDto(recipeService.save(toDomain(recipe)));
     }
 
