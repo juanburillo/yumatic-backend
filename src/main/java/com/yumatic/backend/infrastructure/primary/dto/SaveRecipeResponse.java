@@ -3,7 +3,6 @@ package com.yumatic.backend.infrastructure.primary.dto;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.yumatic.backend.domain.enums.DietType;
 import com.yumatic.backend.domain.enums.MealType;
-import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.infrastructure.primary.deserializer.DietTypeDeserializer;
 import com.yumatic.backend.infrastructure.primary.deserializer.MealTypeDeserializer;
 import lombok.AllArgsConstructor;
@@ -20,7 +19,7 @@ public class SaveRecipeResponse {
 
     private UUID id;
 
-    private User user;
+    private GetUserResponse user;
 
     private String title;
 

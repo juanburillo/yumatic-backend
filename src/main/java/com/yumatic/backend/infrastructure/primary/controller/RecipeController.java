@@ -4,6 +4,7 @@ import com.yumatic.backend.domain.enums.DietType;
 import com.yumatic.backend.domain.enums.MealType;
 import com.yumatic.backend.domain.model.Ingredient;
 import com.yumatic.backend.domain.model.Recipe;
+import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.domain.service.RecipeService;
 import com.yumatic.backend.infrastructure.primary.dto.*;
 import com.yumatic.backend.infrastructure.secondary.openai.client.OpenAiClient;
@@ -65,7 +66,7 @@ public class RecipeController {
     private GetRecipeResponse toGetDto(Recipe domain) {
         return new GetRecipeResponse(
                 domain.getId(),
-                domain.getUser(),
+                toGetDto(domain.getUser()),
                 domain.getTitle(),
                 domain.getDescription(),
                 domain.getMealType(),
@@ -80,7 +81,7 @@ public class RecipeController {
     private SaveRecipeResponse toSaveDto(Recipe domain) {
         return new SaveRecipeResponse(
                 domain.getId(),
-                domain.getUser(),
+                toGetDto(domain.getUser()),
                 domain.getTitle(),
                 domain.getDescription(),
                 domain.getMealType(),
@@ -89,6 +90,14 @@ public class RecipeController {
                 domain.getIngredients().stream().map(Ingredient::getName).toList(),
                 domain.getPreparationGuide(),
                 domain.getFinalTips()
+        );
+    }
+
+    private GetUserResponse toGetDto(User domain) {
+        return new GetUserResponse(
+                domain.getId(),
+                domain.getEmail(),
+                domain.getName()
         );
     }
 
