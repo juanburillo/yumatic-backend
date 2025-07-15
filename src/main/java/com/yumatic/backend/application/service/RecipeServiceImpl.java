@@ -21,8 +21,7 @@ public class RecipeServiceImpl implements RecipeService {
 
     @Override
     public Recipe findById(UUID id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new RecipeNotFoundException(id));
+        return repository.findById(id).orElseThrow(() -> new RecipeNotFoundException(id));
     }
 
     @Override
@@ -38,6 +37,7 @@ public class RecipeServiceImpl implements RecipeService {
 
     @Override
     public void deleteById(UUID id) {
+        repository.findById(id).orElseThrow(() -> new RecipeNotFoundException(id));
         repository.deleteById(id);
     }
 
