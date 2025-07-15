@@ -2,7 +2,6 @@ package com.yumatic.backend.infrastructure.secondary.entity;
 
 import com.yumatic.backend.domain.enums.DietType;
 import com.yumatic.backend.domain.enums.MealType;
-import com.yumatic.backend.domain.model.Ingredient;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -19,12 +18,12 @@ import java.util.UUID;
 public class RecipeEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @ManyToOne
-    @JoinColumn(name = "owner_id", nullable = false)
-    private UserEntity owner;
+    @JoinColumn(name = "user_id", nullable = false)
+    private UserEntity user;
 
     private String title;
 
@@ -36,7 +35,13 @@ public class RecipeEntity {
 
     private Integer calories;
 
-    private List<Ingredient> ingredients;
+    @ManyToMany
+    @JoinTable(
+            name = "recipe_ingredients",
+            joinColumns = @JoinColumn(name = "recipe_id"),
+            inverseJoinColumns = @JoinColumn(name = "ingredient_name")
+    )
+    private List<IngredientEntity> ingredients;
 
     private String preparationGuide;
 
