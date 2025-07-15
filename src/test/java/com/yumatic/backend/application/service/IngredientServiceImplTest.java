@@ -39,8 +39,8 @@ class IngredientServiceImplTest {
         void shouldReturnAllIngredientsWhenRepositoryContainsData() {
             // Arrange
             List<Ingredient> expectedIngredients = List.of(
-                    new Ingredient("Rice", IngredientCategory.GRAINS),
-                    new Ingredient("Steak", IngredientCategory.MEATS)
+                    new Ingredient(1L, "Rice", IngredientCategory.GRAINS),
+                    new Ingredient(2L, "Steak", IngredientCategory.MEATS)
             );
 
             when(ingredientRepository.findAll()).thenReturn(expectedIngredients);
@@ -55,8 +55,8 @@ class IngredientServiceImplTest {
                     .hasSize(2)
                     .extracting(Ingredient::getName, Ingredient::getCategory)
                     .containsExactly(
-                            tuple("Rice", IngredientCategory.GRAINS),
-                            tuple("Steak", IngredientCategory.MEATS)
+                            tuple(1L, "Rice", IngredientCategory.GRAINS),
+                            tuple(2L, "Steak", IngredientCategory.MEATS)
                     );
         }
 
@@ -85,8 +85,8 @@ class IngredientServiceImplTest {
             // Arrange
             IngredientCategory category = IngredientCategory.MEATS;
             List<Ingredient> expectedIngredients = List.of(
-                new Ingredient("Steak", category),
-                new Ingredient("Bacon", category)
+                new Ingredient(1L, "Steak", category),
+                new Ingredient(2L, "Bacon", category)
             );
 
             when(ingredientRepository.findByCategory(category)).thenReturn(expectedIngredients);
@@ -124,7 +124,7 @@ class IngredientServiceImplTest {
         @DisplayName("Should handle all ingredient categories correctly")
         void shouldHandleAllIngredientCategoriesCorrectly(IngredientCategory category) {
             // Arrange
-            Ingredient expectedIngredient = new Ingredient("Test", category);
+            Ingredient expectedIngredient = new Ingredient(1L, "Test", category);
 
             when(ingredientRepository.findByCategory(category)).thenReturn(List.of(expectedIngredient));
 
@@ -147,8 +147,9 @@ class IngredientServiceImplTest {
         @DisplayName("Should return ingredient when ingredient with given name exists")
         void shouldReturnIngredientWhenIngredientWithGivenNameExists() {
             // Arrange
+            Long id = 1L;
             String name = "Steak";
-            Ingredient expectedIngredient = new Ingredient(name, IngredientCategory.MEATS);
+            Ingredient expectedIngredient = new Ingredient(1L, name, IngredientCategory.MEATS);
 
             when(ingredientRepository.findByName(name)).thenReturn(Optional.of(expectedIngredient));
 
@@ -161,8 +162,9 @@ class IngredientServiceImplTest {
             assertThat(result)
                     .isNotNull()
                     .satisfies(ingredient -> {
-                       assertThat(ingredient.getName()).isEqualTo(name);
-                       assertThat(ingredient.getCategory()).isEqualTo(IngredientCategory.MEATS);
+                        assertThat(ingredient.getId()).isEqualTo(id);
+                        assertThat(ingredient.getName()).isEqualTo(name);
+                        assertThat(ingredient.getCategory()).isEqualTo(IngredientCategory.MEATS);
                     });
         }
 

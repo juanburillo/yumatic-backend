@@ -8,7 +8,9 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class IngredientResponse {
+public class GetIngredientResponse {
+
+    private Long id;
 
     private String name;
 

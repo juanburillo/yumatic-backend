@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.util.Optional;
 
-public interface JpaIngredientRepository extends JpaRepository<IngredientEntity, String> {
+public interface JpaIngredientRepository extends JpaRepository<IngredientEntity, Long> {
 
     List<IngredientEntity> findByCategory(IngredientCategory category);
 

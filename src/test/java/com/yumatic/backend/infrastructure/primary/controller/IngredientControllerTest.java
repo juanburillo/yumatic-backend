@@ -4,7 +4,7 @@ import com.yumatic.backend.domain.enums.IngredientCategory;
 import com.yumatic.backend.domain.exception.IngredientNotFoundException;
 import com.yumatic.backend.domain.model.Ingredient;
 import com.yumatic.backend.domain.service.IngredientService;
-import com.yumatic.backend.infrastructure.primary.dto.IngredientResponse;
+import com.yumatic.backend.infrastructure.primary.dto.GetIngredientResponse;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -34,8 +34,9 @@ class IngredientControllerTest {
     @DisplayName("Should return ingredient by name")
     void shouldReturnIngredientByName() {
         // Arrange
+        Long id = 1L;
         String name = "Steak";
-        Ingredient ingredient = new Ingredient(name, IngredientCategory.MEATS);
+        Ingredient ingredient = new Ingredient(1L, name, IngredientCategory.MEATS);
 
         when(ingredientService.findByName(name)).thenReturn(ingredient);
 
@@ -46,9 +47,9 @@ class IngredientControllerTest {
         verify(ingredientService).findByName(name);
 
         assertThat(result)
-                .isInstanceOf(IngredientResponse.class)
-                .extracting("name", "category")
-                .containsExactly(name, IngredientCategory.MEATS);
+                .isInstanceOf(GetIngredientResponse.class)
+                .extracting("id", "name", "category")
+                .containsExactly(id, name, IngredientCategory.MEATS);
     }
 
     @Test
@@ -71,8 +72,8 @@ class IngredientControllerTest {
         // Arrange
         IngredientCategory category = IngredientCategory.MEATS;
         List<Ingredient> ingredients = List.of(
-                new Ingredient("Steak", category),
-                new Ingredient("Bacon", category)
+                new Ingredient(1L, "Steak", category),
+                new Ingredient(2L, "Bacon", category)
         );
 
         when(ingredientService.findByCategory(category)).thenReturn(ingredients);
@@ -87,7 +88,7 @@ class IngredientControllerTest {
                 .asInstanceOf(LIST)
                 .hasSize(2)
                 .allSatisfy(ingredient -> {
-                   assertThat(ingredient).isInstanceOf(IngredientResponse.class);
+                   assertThat(ingredient).isInstanceOf(GetIngredientResponse.class);
                 });
     }
 
@@ -96,8 +97,8 @@ class IngredientControllerTest {
     void shouldReturnAllIngredientsWhenNoParamIsProvided() {
         // Arrange
         List<Ingredient> ingredients = List.of(
-                new Ingredient("Rice", IngredientCategory.GRAINS),
-                new Ingredient("Lettuce", IngredientCategory.VEGETABLES)
+                new Ingredient(1L, "Rice", IngredientCategory.GRAINS),
+                new Ingredient(2L, "Lettuce", IngredientCategory.VEGETABLES)
         );
 
         when(ingredientService.findAll()).thenReturn(ingredients);
@@ -112,7 +113,7 @@ class IngredientControllerTest {
                 .asInstanceOf(LIST)
                 .hasSize(2)
                 .allSatisfy(ingredient -> {
-                   assertThat(ingredient).isInstanceOf(IngredientResponse.class);
+                   assertThat(ingredient).isInstanceOf(GetIngredientResponse.class);
                 });
     }
 

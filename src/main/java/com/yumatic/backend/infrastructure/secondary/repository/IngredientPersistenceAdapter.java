@@ -39,6 +39,7 @@ public class IngredientPersistenceAdapter implements IngredientRepository {
 
     private Ingredient toDomain(IngredientEntity entity) {
         return new Ingredient(
+                entity.getId(),
                 entity.getName(),
                 entity.getCategory()
         );

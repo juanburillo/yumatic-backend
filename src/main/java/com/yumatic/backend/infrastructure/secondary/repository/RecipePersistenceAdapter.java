@@ -93,6 +93,7 @@ public class RecipePersistenceAdapter implements RecipeRepository {
 
     private Ingredient toDomain(IngredientEntity entity) {
         return new Ingredient(
+                entity.getId(),
                 entity.getName(),
                 entity.getCategory()
         );
@@ -100,6 +101,7 @@ public class RecipePersistenceAdapter implements RecipeRepository {
 
     private IngredientEntity toEntity(Ingredient domain) {
         return new IngredientEntity(
+                domain.getId(),
                 domain.getName(),
                 domain.getCategory()
         );

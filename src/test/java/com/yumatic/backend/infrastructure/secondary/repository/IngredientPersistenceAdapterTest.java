@@ -37,8 +37,8 @@ class IngredientPersistenceAdapterTest {
         void shouldReturnAllIngredients() {
             // Arrange
             List<IngredientEntity> entities = List.of(
-                    new IngredientEntity("Steak", IngredientCategory.MEATS),
-                    new IngredientEntity("Rice", IngredientCategory.GRAINS)
+                    new IngredientEntity(1L, "Steak", IngredientCategory.MEATS),
+                    new IngredientEntity(2L, "Rice", IngredientCategory.GRAINS)
             );
 
             when(jpaRepository.findAll()).thenReturn(entities);
@@ -52,12 +52,13 @@ class IngredientPersistenceAdapterTest {
             assertThat(result)
                     .hasSize(2)
                     .extracting(
+                            Ingredient::getId,
                             Ingredient::getName,
                             Ingredient::getCategory
                     )
                     .containsExactly(
-                            tuple("Steak", IngredientCategory.MEATS),
-                            tuple("Rice", IngredientCategory.GRAINS)
+                            tuple(1L, "Steak", IngredientCategory.MEATS),
+                            tuple(2L, "Rice", IngredientCategory.GRAINS)
                     );
         }
 
@@ -86,8 +87,8 @@ class IngredientPersistenceAdapterTest {
             // Arrange
             IngredientCategory category = IngredientCategory.MEATS;
             List<IngredientEntity> entities = List.of(
-                    new IngredientEntity("Steak", category),
-                    new IngredientEntity("Steak", category)
+                    new IngredientEntity(1L, "Steak", category),
+                    new IngredientEntity(2L, "Bacon", category)
             );
 
             when(jpaRepository.findByCategory(category)).thenReturn(entities);
@@ -130,8 +131,9 @@ class IngredientPersistenceAdapterTest {
         @DisplayName("Should return ingredient by name")
         void shouldReturnIngredientByName() {
             // Arrange
+            Long id = 1L;
             String name = "Steak";
-            IngredientEntity entity = new IngredientEntity(name, IngredientCategory.MEATS);
+            IngredientEntity entity = new IngredientEntity(id, name, IngredientCategory.MEATS);
 
             when(jpaRepository.findByName(name)).thenReturn(Optional.of(entity));
 
@@ -142,6 +144,7 @@ class IngredientPersistenceAdapterTest {
             verify(jpaRepository).findByName(name);
 
             assertThat(result).isPresent();
+            assertThat(result.get().getId()).isEqualTo(id);
             assertThat(result.get().getName()).isEqualTo(name);
             assertThat(result.get().getCategory()).isEqualTo(IngredientCategory.MEATS);
         }

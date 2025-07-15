@@ -10,6 +10,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class Ingredient {
 
+    private Long id;
+
     private String name;
 
     private IngredientCategory category;

@@ -3,7 +3,7 @@ package com.yumatic.backend.infrastructure.primary.controller;
 import com.yumatic.backend.domain.enums.IngredientCategory;
 import com.yumatic.backend.domain.model.Ingredient;
 import com.yumatic.backend.domain.service.IngredientService;
-import com.yumatic.backend.infrastructure.primary.dto.IngredientResponse;
+import com.yumatic.backend.infrastructure.primary.dto.GetIngredientResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -45,8 +45,9 @@ public class IngredientController {
                 .toList();
     }
 
-    private IngredientResponse toDto(Ingredient domain) {
-        return new IngredientResponse(
+    private GetIngredientResponse toDto(Ingredient domain) {
+        return new GetIngredientResponse(
+                domain.getId(),
                 domain.getName(),
                 domain.getCategory()
         );

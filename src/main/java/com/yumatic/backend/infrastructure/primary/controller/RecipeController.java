@@ -104,7 +104,7 @@ public class RecipeController {
                 DietType.valueOf(dto.getDietType()), // Will be improved.
                 dto.getCalories(),
                 dto.getIngredients().stream().map(
-                        ingredient -> new Ingredient(ingredient, null)
+                        ingredient -> new Ingredient(null, ingredient, null)
                 ).toList(), // Will be improved.
                 dto.getPreparationGuide(),
                 dto.getFinalTips()
