@@ -2,10 +2,10 @@ package com.yumatic.backend.infrastructure.primary.controller;
 
 import com.yumatic.backend.domain.enums.DietType;
 import com.yumatic.backend.domain.enums.MealType;
+import com.yumatic.backend.domain.model.Ingredient;
 import com.yumatic.backend.domain.model.Recipe;
 import com.yumatic.backend.domain.service.RecipeService;
-import com.yumatic.backend.infrastructure.primary.dto.GenerateRecipeRequest;
-import com.yumatic.backend.infrastructure.primary.dto.GenerateRecipeResponse;
+import com.yumatic.backend.infrastructure.primary.dto.*;
 import com.yumatic.backend.infrastructure.secondary.openai.client.OpenAiClient;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -20,23 +20,34 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class RecipeController {
 
-    private final RecipeService recipeService;
+    private final RecipeService recipeService; // Persistence.
 
-    private final OpenAiClient openAiClient;
-
-    @GetMapping
-    public Object findById(@RequestParam UUID id) {
-        return recipeService.findById(id);
-    }
+    private final OpenAiClient openAiClient; // Generation.
 
     @GetMapping
-    public Object findByUserId(@RequestParam UUID userId) {
-        return recipeService.findByUserId(userId);
+    public Object findRecipes(
+            @RequestParam(required = false) UUID id,
+            @RequestParam(required = false) UUID userId
+    ) {
+        // If id parameter is provided.
+        if (id != null) {
+            return toGetDto(recipeService.findById(id));
+        }
+
+        // If userId parameter is provided.
+        if (userId != null) {
+            return recipeService.findByUserId(userId)
+                    .stream()
+                    .map(this::toGetDto)
+                    .toList();
+        }
+
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A parameter must be specified");
     }
 
     @PostMapping
-    public Object save(@RequestBody Recipe recipe) {
-        return recipeService.save(recipe);
+    public SaveRecipeResponse save(@RequestBody SaveRecipeRequest recipe) {
+        return toSaveDto(recipeService.save(toDomain(recipe)));
     }
 
     @DeleteMapping
@@ -49,6 +60,55 @@ public class RecipeController {
         validateMealType(request.getMealType());
         validateDietType(request.getDietType());
         return openAiClient.generateRecipe(request);
+    }
+
+    private GetRecipeResponse toGetDto(Recipe domain) {
+        return new GetRecipeResponse(
+                domain.getId(),
+                domain.getUser(),
+                domain.getTitle(),
+                domain.getDescription(),
+                domain.getMealType(),
+                domain.getDietType(),
+                domain.getCalories(),
+                domain.getIngredients().stream().map(Ingredient::getName).toList(),
+                domain.getPreparationGuide(),
+                domain.getFinalTips()
+        );
+    }
+
+    private SaveRecipeResponse toSaveDto(Recipe domain) {
+        return new SaveRecipeResponse(
+                domain.getId(),
+                domain.getUser(),
+                domain.getTitle(),
+                domain.getDescription(),
+                domain.getMealType(),
+                domain.getDietType(),
+                domain.getCalories(),
+                domain.getIngredients().stream().map(Ingredient::getName).toList(),
+                domain.getPreparationGuide(),
+                domain.getFinalTips()
+        );
+    }
+
+    private Recipe toDomain(SaveRecipeRequest dto) {
+        validateMealType(dto.getMealType());
+        validateDietType(dto.getDietType());
+        return new Recipe(
+                null, // Will be set automatically when saved.
+                null, // Will be set in RecipeServiceImpl.
+                dto.getTitle(),
+                dto.getDescription(),
+                MealType.valueOf(dto.getMealType()), // Will be improved.
+                DietType.valueOf(dto.getDietType()), // Will be improved.
+                dto.getCalories(),
+                dto.getIngredients().stream().map(
+                        ingredient -> new Ingredient(ingredient, null)
+                ).toList(), // Will be improved.
+                dto.getPreparationGuide(),
+                dto.getFinalTips()
+        );
     }
 
     /**
