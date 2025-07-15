@@ -25,14 +25,21 @@ public class RecipeEntity {
     @JoinColumn(name = "user_id", nullable = false)
     private UserEntity user;
 
+    @Column(nullable = false)
     private String title;
 
+    @Column(nullable = false)
     private String description;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 32)
     private MealType mealType;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 32)
     private DietType dietType;
 
+    @Column(nullable = false)
     private Integer calories;
 
     @ManyToMany
@@ -43,6 +50,8 @@ public class RecipeEntity {
     )
     private List<IngredientEntity> ingredients;
 
+    @Lob
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String preparationGuide;
 
     private String finalTips;
