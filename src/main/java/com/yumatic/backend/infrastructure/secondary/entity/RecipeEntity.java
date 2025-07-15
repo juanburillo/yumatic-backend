@@ -46,7 +46,7 @@ public class RecipeEntity {
     @JoinTable(
             name = "recipe_ingredients",
             joinColumns = @JoinColumn(name = "recipe_id"),
-            inverseJoinColumns = @JoinColumn(name = "ingredient_name")
+            inverseJoinColumns = @JoinColumn(name = "ingredient_id")
     )
     private List<IngredientEntity> ingredients;
 
