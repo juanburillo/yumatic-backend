@@ -16,7 +16,7 @@ public class Recipe {
 
     private UUID id;
 
-    private User owner;
+    private User user;
 
     private String title;
 
