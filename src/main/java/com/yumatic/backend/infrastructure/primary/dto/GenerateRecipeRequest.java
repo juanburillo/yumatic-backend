@@ -25,7 +25,7 @@ public class GenerateRecipeRequest {
 
     @NotNull(message = "Calories must be specified")
     @Min(value = 1, message = "Calories must be at least 1")
-    @Max(value = 2500, message = "Calories must be at most 2500")
+    @Max(value = 3500, message = "Calories must be at most 3500")
     private Integer calories;
 
 }
