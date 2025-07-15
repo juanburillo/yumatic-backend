@@ -266,10 +266,10 @@ class GenerateRecipeRequestValidationTest {
         @DisplayName("High calories should fail validation")
         void highCaloriesShouldFailValidation() {
             // Arrange
-            String validationMessage = "Calories must be at most 2500";
+            String validationMessage = "Calories must be at most 3500";
 
             GenerateRecipeRequest request = buildValidRequest();
-            request.setCalories(3000);
+            request.setCalories(5000);
 
             // Act
             Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
