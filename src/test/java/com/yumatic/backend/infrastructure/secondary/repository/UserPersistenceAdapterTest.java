@@ -2,6 +2,7 @@ package com.yumatic.backend.infrastructure.secondary.repository;
 
 import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.infrastructure.secondary.entity.UserEntity;
+import com.yumatic.backend.infrastructure.secondary.repository.adapter.UserPersistenceAdapter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

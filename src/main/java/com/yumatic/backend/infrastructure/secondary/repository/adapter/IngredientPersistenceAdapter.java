@@ -1,9 +1,10 @@
-package com.yumatic.backend.infrastructure.secondary.repository;
+package com.yumatic.backend.infrastructure.secondary.repository.adapter;
 
 import com.yumatic.backend.domain.enums.IngredientCategory;
 import com.yumatic.backend.domain.model.Ingredient;
 import com.yumatic.backend.domain.repository.IngredientRepository;
 import com.yumatic.backend.infrastructure.mapper.IngredientMapper;
+import com.yumatic.backend.infrastructure.secondary.repository.JpaIngredientRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 

@@ -1,8 +1,9 @@
-package com.yumatic.backend.infrastructure.secondary.repository;
+package com.yumatic.backend.infrastructure.secondary.repository.adapter;
 
 import com.yumatic.backend.domain.model.Recipe;
 import com.yumatic.backend.domain.repository.RecipeRepository;
 import com.yumatic.backend.infrastructure.mapper.RecipeMapper;
+import com.yumatic.backend.infrastructure.secondary.repository.JpaRecipeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 

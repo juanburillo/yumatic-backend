@@ -1,8 +1,9 @@
-package com.yumatic.backend.infrastructure.secondary.repository;
+package com.yumatic.backend.infrastructure.secondary.repository.adapter;
 
 import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.domain.repository.UserRepository;
 import com.yumatic.backend.infrastructure.mapper.UserMapper;
+import com.yumatic.backend.infrastructure.secondary.repository.JpaUserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 

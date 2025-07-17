@@ -3,6 +3,7 @@ package com.yumatic.backend.infrastructure.secondary.repository;
 import com.yumatic.backend.domain.enums.IngredientCategory;
 import com.yumatic.backend.domain.model.Ingredient;
 import com.yumatic.backend.infrastructure.secondary.entity.IngredientEntity;
+import com.yumatic.backend.infrastructure.secondary.repository.adapter.IngredientPersistenceAdapter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
