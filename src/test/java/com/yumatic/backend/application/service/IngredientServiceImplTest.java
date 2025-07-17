@@ -53,7 +53,7 @@ class IngredientServiceImplTest {
 
             assertThat(result)
                     .hasSize(2)
-                    .extracting(Ingredient::getName, Ingredient::getCategory)
+                    .extracting(Ingredient::getId, Ingredient::getName, Ingredient::getCategory)
                     .containsExactly(
                             tuple(1L, "Rice", IngredientCategory.GRAINS),
                             tuple(2L, "Steak", IngredientCategory.MEATS)
