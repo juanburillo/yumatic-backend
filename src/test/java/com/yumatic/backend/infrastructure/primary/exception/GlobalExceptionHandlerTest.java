@@ -2,6 +2,7 @@ package com.yumatic.backend.infrastructure.primary.exception;
 
 import com.yumatic.backend.domain.exception.EmailAlreadyExistsException;
 import com.yumatic.backend.domain.exception.IngredientNotFoundException;
+import com.yumatic.backend.domain.exception.RecipeNotFoundException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
@@ -77,6 +79,30 @@ class GlobalExceptionHandlerTest {
                 .containsEntry("status", 404)
                 .containsEntry("error", "Not Found")
                 .containsEntry("message", "Ingredient not found: " + ingredientName);
+        assertThat(body.get("timestamp"))
+                .isNotNull()
+                .isInstanceOf(LocalDateTime.class);
+    }
+
+    @Test
+    @DisplayName("Should return correct response when handling RecipeNotFoundException")
+    void shouldReturnCorrectResponseWhenHandlingRecipeNotFoundException() {
+        // Arrange
+        UUID recipeId = UUID.randomUUID();
+        RecipeNotFoundException exception = new RecipeNotFoundException(recipeId);
+
+        // Act
+        ResponseEntity<Object> response = underTest.handleRecipeNotFound(exception);
+
+        // Assert
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getBody()).isNotNull();
+
+        Map<String, Object> body = (Map<String, Object>) response.getBody();
+        assertThat(body)
+                .containsEntry("status", 404)
+                .containsEntry("error", "Not Found")
+                .containsEntry("message", "Recipe not found: " + recipeId);
         assertThat(body.get("timestamp"))
                 .isNotNull()
                 .isInstanceOf(LocalDateTime.class);
@@ -163,6 +189,11 @@ class GlobalExceptionHandlerTest {
                 new IngredientNotFoundException("Rotten Carrot")
         );
         validateResponseStructure(ingredientNotFoundResponse);
+
+        ResponseEntity<Object> recipeNotFoundResponse = underTest.handleRecipeNotFound(
+                new RecipeNotFoundException(UUID.randomUUID())
+        );
+        validateResponseStructure(recipeNotFoundResponse);
 
         ResponseEntity<Object> methodArgumentNotValidResponse = underTest.handleMethodArgumentNotValid(
                 methodArgumentNotValidException
