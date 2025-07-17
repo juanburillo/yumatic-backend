@@ -81,7 +81,7 @@ class IngredientServiceImplTest {
     class FindByCategoryTests {
         @Test
         @DisplayName("Should return ingredients of specific category when category exists")
-        void testFindByCategory() {
+        void shouldReturnIngredientsOfSpecificCategoryWhenCategoryExists() {
             // Arrange
             IngredientCategory category = IngredientCategory.MEATS;
             List<Ingredient> expectedIngredients = List.of(
