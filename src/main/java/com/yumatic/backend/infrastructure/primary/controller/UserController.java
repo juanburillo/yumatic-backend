@@ -1,6 +1,5 @@
 package com.yumatic.backend.infrastructure.primary.controller;
 
-import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.domain.service.UserService;
 import com.yumatic.backend.infrastructure.primary.dto.LoginUserRequest;
 import com.yumatic.backend.infrastructure.primary.dto.RegisterUserRequest;
@@ -9,6 +8,9 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+
+import static com.yumatic.backend.infrastructure.mapper.UserMapper.toDomain;
+import static com.yumatic.backend.infrastructure.mapper.UserMapper.toDto;
 
 @RestController
 @RequestMapping("/auth")
@@ -26,33 +28,6 @@ public class UserController {
     @PostMapping("/login")
     public String login(@Valid @RequestBody LoginUserRequest request) {
         return userService.login(toDomain(request));
-    }
-
-    private User toDomain(RegisterUserRequest dto) {
-        return new User(
-                null,
-                dto.getEmail(),
-                dto.getName(),
-                dto.getPassword()
-        );
-    }
-
-    private User toDomain(LoginUserRequest dto) {
-        return new User(
-                null,
-                dto.getEmail(),
-                null,
-                dto.getPassword()
-        );
-    }
-
-    private RegisterUserResponse toDto(User domain) {
-        return new RegisterUserResponse(
-                domain.getId(),
-                domain.getEmail(),
-                domain.getName(),
-                domain.getPassword()
-        );
     }
 
 }

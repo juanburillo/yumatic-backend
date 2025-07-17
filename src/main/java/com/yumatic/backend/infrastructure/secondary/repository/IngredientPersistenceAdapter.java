@@ -3,7 +3,7 @@ package com.yumatic.backend.infrastructure.secondary.repository;
 import com.yumatic.backend.domain.enums.IngredientCategory;
 import com.yumatic.backend.domain.model.Ingredient;
 import com.yumatic.backend.domain.repository.IngredientRepository;
-import com.yumatic.backend.infrastructure.secondary.entity.IngredientEntity;
+import com.yumatic.backend.infrastructure.mapper.IngredientMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -20,7 +20,7 @@ public class IngredientPersistenceAdapter implements IngredientRepository {
     public List<Ingredient> findAll() {
         return jpaRepository.findAll()
                 .stream()
-                .map(this::toDomain)
+                .map(IngredientMapper::toDomain)
                 .toList();
     }
 
@@ -28,21 +28,13 @@ public class IngredientPersistenceAdapter implements IngredientRepository {
     public List<Ingredient> findByCategory(IngredientCategory category) {
         return jpaRepository.findByCategory(category)
                 .stream()
-                .map(this::toDomain)
+                .map(IngredientMapper::toDomain)
                 .toList();
     }
 
     @Override
     public Optional<Ingredient> findByName(String name) {
-        return jpaRepository.findByName(name).map(this::toDomain);
-    }
-
-    private Ingredient toDomain(IngredientEntity entity) {
-        return new Ingredient(
-                entity.getId(),
-                entity.getName(),
-                entity.getCategory()
-        );
+        return jpaRepository.findByName(name).map(IngredientMapper::toDomain);
     }
 
 }

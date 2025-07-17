@@ -1,16 +1,16 @@
 package com.yumatic.backend.infrastructure.primary.controller;
 
 import com.yumatic.backend.domain.enums.IngredientCategory;
-import com.yumatic.backend.domain.model.Ingredient;
 import com.yumatic.backend.domain.service.IngredientService;
-import com.yumatic.backend.infrastructure.primary.dto.GetIngredientResponse;
+import com.yumatic.backend.infrastructure.mapper.IngredientMapper;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
+
+import static com.yumatic.backend.infrastructure.mapper.IngredientMapper.toDto;
+import static com.yumatic.backend.infrastructure.mapper.IngredientMapper.validateCategory;
 
 @RestController
 @RequestMapping("/ingredients")
@@ -34,34 +34,15 @@ public class IngredientController {
             IngredientCategory validCategory = validateCategory(category);
             return ingredientService.findByCategory(validCategory)
                     .stream()
-                    .map(this::toDto)
+                    .map(IngredientMapper::toDto)
                     .toList();
         }
 
         // If no parameter is provided.
         return ingredientService.findAll()
                 .stream()
-                .map(this::toDto)
+                .map(IngredientMapper::toDto)
                 .toList();
-    }
-
-    private GetIngredientResponse toDto(Ingredient domain) {
-        return new GetIngredientResponse(
-                domain.getId(),
-                domain.getName(),
-                domain.getCategory()
-        );
-    }
-
-    /**
-     * Validates the provided {@code category} string by converting it to an {@link IngredientCategory} enum.
-     */
-    private IngredientCategory validateCategory(String category) {
-        try {
-            return IngredientCategory.valueOf(category.toUpperCase());
-        } catch (IllegalArgumentException e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid ingredient category: " + category);
-        }
     }
 
 }
