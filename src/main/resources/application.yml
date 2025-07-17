@@ -2,9 +2,9 @@ spring:
   application:
     name: yumatic-backend
   datasource:
-    url: jdbc:mysql://localhost:3306/yumatic_development
-    username: root
-    password: pass
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: create-drop
@@ -19,7 +19,7 @@ server:
 openai:
   api:
     url: https://api.openai.com/v1/chat/completions
-    key: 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
+    key: ${OPENAI_API_KEY}
     model: gpt-3.5-turbo-1106
 jwt:
-  secret: k/0mi1kQXMojDq4hx3CihmR3YVeSKQU6XVorgcF4Fws=
+  secret: ${JWT_SECRET}
