@@ -1,0 +1,67 @@
+package com.yumatic.backend.infrastructure.mapper;
+
+import com.yumatic.backend.domain.model.User;
+import com.yumatic.backend.infrastructure.primary.dto.GetUserResponse;
+import com.yumatic.backend.infrastructure.primary.dto.LoginUserRequest;
+import com.yumatic.backend.infrastructure.primary.dto.RegisterUserRequest;
+import com.yumatic.backend.infrastructure.primary.dto.RegisterUserResponse;
+import com.yumatic.backend.infrastructure.secondary.entity.UserEntity;
+
+public class UserMapper {
+
+    private UserMapper() {}
+
+    public static User toDomain(RegisterUserRequest dto) {
+        return new User(
+                null,
+                dto.getEmail(),
+                dto.getName(),
+                dto.getPassword()
+        );
+    }
+
+    public static User toDomain(LoginUserRequest dto) {
+        return new User(
+                null,
+                dto.getEmail(),
+                null,
+                dto.getPassword()
+        );
+    }
+
+    public static User toDomain(UserEntity entity) {
+        return new User(
+                entity.getId(),
+                entity.getEmail(),
+                entity.getName(),
+                entity.getPassword()
+        );
+    }
+
+    public static RegisterUserResponse toDto(User domain) {
+        return new RegisterUserResponse(
+                domain.getId(),
+                domain.getEmail(),
+                domain.getName(),
+                domain.getPassword()
+        );
+    }
+
+    public static GetUserResponse toGetDto(User domain) {
+        return new GetUserResponse(
+                domain.getId(),
+                domain.getEmail(),
+                domain.getName()
+        );
+    }
+
+    public static UserEntity toEntity(User domain) {
+        return new UserEntity(
+                domain.getId(),
+                domain.getEmail(),
+                domain.getName(),
+                domain.getPassword()
+        );
+    }
+
+}
