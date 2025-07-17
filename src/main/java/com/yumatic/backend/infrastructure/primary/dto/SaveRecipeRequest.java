@@ -13,7 +13,7 @@ import java.util.List;
 public class SaveRecipeRequest {
 
     @NotBlank(message = "Title must be specified")
-    @Size(max = 255, message = "Description must not exceed 255 characters")
+    @Size(max = 255, message = "Title must not exceed 255 characters")
     private String title;
 
     @NotBlank(message = "Description must be specified")
@@ -33,7 +33,7 @@ public class SaveRecipeRequest {
     @Max(value = 3500, message = "Calories must be at most 3500")
     private Integer calories;
 
-    @NotBlank(message = "Ingredients must be specified")
+    @NotEmpty(message = "Ingredients must be specified")
     private List<@NotBlank(message = "Every ingredient must be specified") String> ingredients;
 
     @NotBlank(message = "Preparation guide must be specified")
