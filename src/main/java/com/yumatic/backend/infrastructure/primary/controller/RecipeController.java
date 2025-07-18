@@ -58,7 +58,7 @@ public class RecipeController {
     }
 
     @PostMapping("/generate")
-    public GenerateRecipeResponse generateRecipe(@Valid @RequestBody GenerateRecipeRequest request) {
+    public GenerateRecipeResponse generate(@Valid @RequestBody GenerateRecipeRequest request) {
         validateMealType(request.getMealType());
         validateDietType(request.getDietType());
         return openAiClient.generateRecipe(request);
