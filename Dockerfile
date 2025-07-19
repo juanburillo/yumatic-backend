@@ -1,5 +1,5 @@
 # Build stage.
-FROM maven:3.9.4-eclipse-temurin-17-alpine AS builder
+FROM maven:3.9.4-eclipse-temurin-17-alpine AS build
 
 # Create non-root user for build stage.
 RUN addgroup -g 1001 -S maven && \
