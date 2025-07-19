@@ -1,0 +1,55 @@
+# Build artifacts
+target/
+*.jar
+*.war
+*.class
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+.project
+.classpath
+.settings/
+
+# Version control
+.git/
+.gitignore
+.gitattributes
+
+# Environment and secrets
+*.env
+.env.*
+secrets/
+
+# Documentation
+README.md
+*.md
+docs/
+
+# Docker files (avoid recursion)
+Dockerfile*
+.dockerignore
+docker-compose*.yml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Test files and reports
+src/test/
+test-results/
+coverage/
+.coverage
+*.lcov
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
