@@ -30,11 +30,11 @@ services:
     networks:
       - app-network
 
-  backend:
+  app:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: backend
+    container_name: app
     ports:
       - "8080:8080"
     depends_on:
