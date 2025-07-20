@@ -16,6 +16,9 @@ services:
     restart: unless-stopped
     networks:
       - app-network
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d
 
   sonarqube:
     image: sonarqube:9.9.8-community
@@ -52,3 +55,6 @@ services:
 networks:
   app-network:
     driver: bridge
+
+volumes:
+  mysql_data:
