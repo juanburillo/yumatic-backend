@@ -10,7 +10,7 @@ spring:
       ddl-auto: validate
     properties:
       dialect: org.hibernate.dialect.MySQL8Dialect
-    show-sql: true # Set to false in production.
+    show-sql: false # Development only.
     open-in-view: false
   flyway:
     enabled: true
