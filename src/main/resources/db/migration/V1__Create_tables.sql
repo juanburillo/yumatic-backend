@@ -1,5 +1,5 @@
 CREATE TABLE users (
-    id VARCHAR(36),
+    id BINARY(16),
     email VARCHAR(254) NOT NULL UNIQUE,
     name VARCHAR(32) NOT NULL,
     password VARCHAR(128) NOT NULL,
@@ -14,8 +14,8 @@ CREATE TABLE ingredients (
 );
 
 CREATE TABLE recipes (
-    id VARCHAR(36),
-    user_id VARCHAR(36) NOT NULL,
+    id BINARY(16),
+    user_id BINARY(16) NOT NULL,
     title VARCHAR(255) NOT NULL,
     description VARCHAR(255) NOT NULL,
     meal_type VARCHAR(32) NOT NULL,
@@ -28,7 +28,7 @@ CREATE TABLE recipes (
 );
 
 CREATE TABLE recipe_ingredients (
-    recipe_id VARCHAR(36) NOT NULL,
+    recipe_id BINARY(16) NOT NULL,
     ingredient_id BIGINT NOT NULL,
     PRIMARY KEY (recipe_id, ingredient_id),
     FOREIGN KEY (recipe_id) REFERENCES recipes(id) ON DELETE CASCADE,

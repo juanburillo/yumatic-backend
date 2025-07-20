@@ -16,7 +16,6 @@ public class UserEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(length = 36)
     private UUID id;
 
     @Column(nullable = false, unique = true, length = 254)
