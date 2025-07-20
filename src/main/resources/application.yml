@@ -8,7 +8,8 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-      show-sql: true
+      dialect: org.hibernate.dialect.MySQL8Dialect
+    show-sql: true
     open-in-view: false
   sql:
     init:
