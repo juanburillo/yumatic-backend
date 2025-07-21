@@ -73,7 +73,7 @@ public class OpenAiClient {
         prompt.append(ingredients);
 
         // Ensure the response is valid JSON.
-        prompt.append(". Ensure the response is valid JSON with 'dietType' and 'mealType' fields matching the request. Separate the preparation guide steps in different lines.");
+        prompt.append(". Ensure the response is valid JSON with 'dietType', 'mealType' and 'ingredients' fields matching the request. Separate the preparation guide steps in different lines.");
 
         return new ChatRequest(this.model, prompt.toString());
     }

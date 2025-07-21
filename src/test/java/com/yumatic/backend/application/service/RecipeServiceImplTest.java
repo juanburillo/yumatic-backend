@@ -7,6 +7,7 @@ import com.yumatic.backend.domain.exception.RecipeNotFoundException;
 import com.yumatic.backend.domain.model.Ingredient;
 import com.yumatic.backend.domain.model.Recipe;
 import com.yumatic.backend.domain.model.User;
+import com.yumatic.backend.domain.repository.IngredientRepository;
 import com.yumatic.backend.domain.repository.RecipeRepository;
 import com.yumatic.backend.domain.service.AuthenticatedUserProvider;
 import org.junit.jupiter.api.DisplayName;
@@ -31,6 +32,9 @@ public class RecipeServiceImplTest {
 
     @Mock
     private RecipeRepository recipeRepository;
+
+    @Mock
+    private IngredientRepository ingredientRepository;
 
     @Mock
     private AuthenticatedUserProvider authUserProvider;
@@ -190,21 +194,25 @@ public class RecipeServiceImplTest {
                     "TestPassword123"
             );
 
-            List<Ingredient> ingredients = List.of(
-                    new Ingredient(1L, "Steak", IngredientCategory.MEATS)
+            List<Ingredient> inputIngredients = List.of(
+                    new Ingredient(null, "Ingredient 1", null)
+            );
+            List<Ingredient> persistedIngredients = List.of(
+                    new Ingredient(1L, "Ingredient 1", IngredientCategory.MEATS)
             );
 
             Recipe recipeToSave = new Recipe(
                     null, null, "Recipe", "Description", MealType.LUNCH, DietType.OMNIVORE,
-                    500, ingredients, "Preparation Guide", "Final Tips"
+                    500, inputIngredients, "Preparation Guide", "Final Tips"
             );
 
             Recipe expectedRecipe = new Recipe(
                     id, user, "Recipe", "Description", MealType.LUNCH, DietType.OMNIVORE,
-                    500, ingredients, "Preparation Guide", "Final Tips"
+                    500, persistedIngredients, "Preparation Guide", "Final Tips"
             );
 
             when(authUserProvider.getAuthenticatedUser()).thenReturn(user);
+            when(ingredientRepository.findByName("Ingredient 1")).thenReturn(Optional.of(persistedIngredients.get(0)));
             when(recipeRepository.save(recipeToSave)).thenReturn(expectedRecipe);
 
             // Act
@@ -212,11 +220,12 @@ public class RecipeServiceImplTest {
 
             // Assert
             verify(authUserProvider).getAuthenticatedUser();
+            verify(ingredientRepository).findByName("Ingredient 1");
             verify(recipeRepository).save(recipeToSave);
 
             assertThat(result)
-                    .extracting(Recipe::getId, Recipe::getUser)
-                    .containsExactly(id, user);
+                    .extracting(Recipe::getId, Recipe::getUser, Recipe::getIngredients)
+                    .containsExactly(id, user, persistedIngredients);
         }
     }
 

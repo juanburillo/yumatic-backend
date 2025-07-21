@@ -1,7 +1,10 @@
 package com.yumatic.backend.application.service;
 
+import com.yumatic.backend.domain.exception.IngredientNotFoundException;
 import com.yumatic.backend.domain.exception.RecipeNotFoundException;
+import com.yumatic.backend.domain.model.Ingredient;
 import com.yumatic.backend.domain.model.Recipe;
+import com.yumatic.backend.domain.repository.IngredientRepository;
 import com.yumatic.backend.domain.repository.RecipeRepository;
 import com.yumatic.backend.domain.service.AuthenticatedUserProvider;
 import com.yumatic.backend.domain.service.RecipeService;
@@ -15,30 +18,41 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class RecipeServiceImpl implements RecipeService {
 
-    private final RecipeRepository repository;
+    private final RecipeRepository recipeRepository;
+
+    private final IngredientRepository  ingredientRepository;
 
     private final AuthenticatedUserProvider authUserProvider;
 
     @Override
     public Recipe findById(UUID id) {
-        return repository.findById(id).orElseThrow(() -> new RecipeNotFoundException(id));
+        return recipeRepository.findById(id).orElseThrow(() -> new RecipeNotFoundException(id));
     }
 
     @Override
     public List<Recipe> findByUserId(UUID userId) {
-        return repository.findByUserId(userId);
+        return recipeRepository.findByUserId(userId);
     }
 
     @Override
     public Recipe save(Recipe recipe) {
         recipe.setUser(authUserProvider.getAuthenticatedUser());
-        return repository.save(recipe);
+
+        List<Ingredient> ingredients = recipe.getIngredients().stream()
+                .map(ingredient -> {
+                    return ingredientRepository.findByName(ingredient.getName())
+                            .orElseThrow(() -> new IngredientNotFoundException(ingredient.getName()));
+                }).toList();
+
+        recipe.setIngredients(ingredients);
+
+        return recipeRepository.save(recipe);
     }
 
     @Override
     public void deleteById(UUID id) {
-        repository.findById(id).orElseThrow(() -> new RecipeNotFoundException(id));
-        repository.deleteById(id);
+        recipeRepository.findById(id).orElseThrow(() -> new RecipeNotFoundException(id));
+        recipeRepository.deleteById(id);
     }
 
 }
