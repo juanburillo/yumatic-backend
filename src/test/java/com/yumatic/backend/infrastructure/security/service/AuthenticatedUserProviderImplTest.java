@@ -1,6 +1,7 @@
 package com.yumatic.backend.infrastructure.security.service;
 
 import com.yumatic.backend.domain.model.User;
+import com.yumatic.backend.infrastructure.security.model.UserPrincipal;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -32,8 +33,10 @@ class AuthenticatedUserProviderImplTest {
                 "TestPassword123"
         );
 
+        UserPrincipal userPrincipal = new UserPrincipal(user);
+
         UsernamePasswordAuthenticationToken authentication =
-                new UsernamePasswordAuthenticationToken(user, null, null);
+                new UsernamePasswordAuthenticationToken(userPrincipal, null, userPrincipal.getAuthorities());
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
 

@@ -1,6 +1,7 @@
 package com.yumatic.backend.infrastructure.security.model;
 
 import com.yumatic.backend.domain.model.User;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -13,6 +14,7 @@ import java.util.Collections;
  * This class wraps a {@link User} instance and exposes its properties in a way that
  * Spring Security understands for authentication and authorization.
  */
+@Getter
 @RequiredArgsConstructor
 public class UserPrincipal implements UserDetails {
 
@@ -28,7 +30,6 @@ public class UserPrincipal implements UserDetails {
     public String getPassword() {
         return user.getPassword();
     }
-
 
     @Override
     public String getUsername() {
