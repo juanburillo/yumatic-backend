@@ -3,10 +3,7 @@ package com.yumatic.backend.application.service;
 import com.yumatic.backend.domain.exception.EmailAlreadyExistsException;
 import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.domain.repository.UserRepository;
-import com.yumatic.backend.domain.service.AuthenticationService;
-import com.yumatic.backend.domain.service.PasswordEncoderService;
-import com.yumatic.backend.domain.service.TokenGeneratorService;
-import com.yumatic.backend.domain.service.UserService;
+import com.yumatic.backend.domain.service.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -18,6 +15,7 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoderService passwordEncoderService;
     private final AuthenticationService authenticationService;
     private final TokenGeneratorService tokenGeneratorService;
+    private final AuthenticatedUserProvider authUserProvider;
 
     @Override
     public User register(User user) {
@@ -38,6 +36,11 @@ public class UserServiceImpl implements UserService {
 
         // Generate an authentication token with the user's email as a subject.
         return tokenGeneratorService.generateToken(user.getEmail());
+    }
+
+    @Override
+    public User getCurrentUser() {
+        return authUserProvider.getAuthenticatedUser();
     }
 
 }

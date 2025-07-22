@@ -8,4 +8,6 @@ public interface UserService {
 
     String login(User user);
 
+    User getCurrentUser();
+
 }

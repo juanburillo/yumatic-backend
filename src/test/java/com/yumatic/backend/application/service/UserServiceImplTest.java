@@ -3,6 +3,7 @@ package com.yumatic.backend.application.service;
 import com.yumatic.backend.domain.exception.EmailAlreadyExistsException;
 import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.domain.repository.UserRepository;
+import com.yumatic.backend.domain.service.AuthenticatedUserProvider;
 import com.yumatic.backend.domain.service.AuthenticationService;
 import com.yumatic.backend.domain.service.PasswordEncoderService;
 import com.yumatic.backend.domain.service.TokenGeneratorService;
@@ -37,6 +38,9 @@ class UserServiceImplTest {
 
     @Mock
     private TokenGeneratorService tokenGeneratorService;
+
+    @Mock
+    private AuthenticatedUserProvider authUserProvider;
 
     @InjectMocks
     private UserServiceImpl underTest;
@@ -171,6 +175,32 @@ class UserServiceImplTest {
 
             verify(authenticationService).authenticate(email, password);
             verify(tokenGeneratorService, never()).generateToken(anyString());
+        }
+    }
+
+    @Nested
+    @DisplayName("getCurrentUser()")
+    class GetCurrentUserTests {
+        @Test
+        @DisplayName("Should return current authenticated user")
+        void shouldReturnCurrentAuthenticatedUser() {
+            // Arrange
+            User authUser = new User(
+                    UUID.randomUUID(),
+                    "user@example.com",
+                    "Test User",
+                    "TestPassword123"
+            );
+
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
+
+            // Act
+            User result = underTest.getCurrentUser();
+
+            // Assert
+            verify(authUserProvider).getAuthenticatedUser();
+
+            assertThat(result).isEqualTo(authUser);
         }
     }
 
