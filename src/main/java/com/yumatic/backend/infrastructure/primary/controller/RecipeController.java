@@ -48,11 +48,13 @@ public class RecipeController {
     }
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public SaveRecipeResponse save(@Valid @RequestBody SaveRecipeRequest recipe) {
         return toSaveDto(recipeService.save(toDomain(recipe)));
     }
 
     @DeleteMapping
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@RequestParam UUID id) {
         recipeService.deleteById(id);
     }
