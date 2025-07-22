@@ -1,4 +1,4 @@
-package com.yumatic.backend.infrastructure.secondary.repository;
+package com.yumatic.backend.infrastructure.secondary.repository.adapter;
 
 import com.yumatic.backend.domain.enums.DietType;
 import com.yumatic.backend.domain.enums.IngredientCategory;
@@ -9,7 +9,7 @@ import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.infrastructure.secondary.entity.IngredientEntity;
 import com.yumatic.backend.infrastructure.secondary.entity.RecipeEntity;
 import com.yumatic.backend.infrastructure.secondary.entity.UserEntity;
-import com.yumatic.backend.infrastructure.secondary.repository.adapter.RecipePersistenceAdapter;
+import com.yumatic.backend.infrastructure.secondary.repository.JpaRecipeRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
