@@ -1,8 +1,8 @@
-package com.yumatic.backend.infrastructure.secondary.repository;
+package com.yumatic.backend.infrastructure.secondary.repository.adapter;
 
 import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.infrastructure.secondary.entity.UserEntity;
-import com.yumatic.backend.infrastructure.secondary.repository.adapter.UserPersistenceAdapter;
+import com.yumatic.backend.infrastructure.secondary.repository.JpaUserRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -116,6 +116,23 @@ class UserPersistenceAdapterTest {
             assertThat(result)
                     .extracting(User::getId, User::getEmail, User::getName, User::getPassword)
                     .containsExactly(id, email, name, password);
+        }
+    }
+
+    @Nested
+    @DisplayName("deleteById()")
+    class DeleteByIdTests {
+        @Test
+        @DisplayName("Should delete user by ID")
+        void shouldDeleteUserById() {
+            // Arrange
+            UUID id = UUID.randomUUID();
+
+            // Act
+            underTest.deleteById(id);
+
+            // Arrange
+            verify(jpaRepository).deleteById(id);
         }
     }
 

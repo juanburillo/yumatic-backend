@@ -34,4 +34,9 @@ public class UserController {
         return toGetDto(userService.getCurrentUser());
     }
 
+    @DeleteMapping("/users/current")
+    public void deleteCurrentUser() {
+        userService.deleteCurrentUser();
+    }
+
 }

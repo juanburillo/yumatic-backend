@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import static com.yumatic.backend.infrastructure.mapper.UserMapper.toDomain;
 import static com.yumatic.backend.infrastructure.mapper.UserMapper.toEntity;
@@ -26,6 +27,11 @@ public class UserPersistenceAdapter implements UserRepository {
     @Override
     public User save(User user) {
         return toDomain(jpaRepository.save(toEntity(user)));
+    }
+
+    @Override
+    public void deleteById(UUID id) {
+        jpaRepository.deleteById(id);
     }
 
 }

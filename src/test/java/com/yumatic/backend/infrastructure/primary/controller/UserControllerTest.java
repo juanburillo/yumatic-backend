@@ -3,6 +3,7 @@ package com.yumatic.backend.infrastructure.primary.controller;
 import com.yumatic.backend.domain.exception.EmailAlreadyExistsException;
 import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.domain.service.UserService;
+import com.yumatic.backend.infrastructure.primary.dto.GetUserResponse;
 import com.yumatic.backend.infrastructure.primary.dto.LoginUserRequest;
 import com.yumatic.backend.infrastructure.primary.dto.RegisterUserRequest;
 import com.yumatic.backend.infrastructure.primary.dto.RegisterUserResponse;
@@ -19,8 +20,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("UserController")
@@ -119,6 +119,51 @@ class UserControllerTest {
             verify(userService).login(any(User.class));
 
             assertThat(result).isEqualTo(token);
+        }
+    }
+
+    @Nested
+    @DisplayName("getCurrentUser()")
+    class GetCurrentUserTests {
+        @Test
+        @DisplayName("Should return currently authenticated user")
+        void shouldReturnCurrentlyAuthenticatedUser() {
+            // Arrange
+            User authUser = new User(
+                    UUID.randomUUID(),
+                    "user@example.com",
+                    "Test User",
+                    "TestPassword123"
+            );
+
+            when(userService.getCurrentUser()).thenReturn(authUser);
+
+            // Act
+            GetUserResponse result = underTest.getCurrentUser();
+
+            // Assert
+            verify(userService).getCurrentUser();
+
+            assertThat(result)
+                    .extracting(GetUserResponse::getId, GetUserResponse::getEmail,  GetUserResponse::getName)
+                    .containsExactly(authUser.getId(), authUser.getEmail(), authUser.getName());
+        }
+    }
+
+    @Nested
+    @DisplayName("deleteCurrentUser()")
+    class DeleteCurrentUserTests {
+        @Test
+        @DisplayName("Should delete currently authenticated user")
+        void shouldDeleteCurrentlyAuthenticatedUser() {
+            // Arrange
+            doNothing().when(userService).deleteCurrentUser();
+
+            // Act
+            underTest.deleteCurrentUser();
+
+            // Assert
+            verify(userService).deleteCurrentUser();
         }
     }
 

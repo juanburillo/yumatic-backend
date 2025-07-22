@@ -43,4 +43,10 @@ public class UserServiceImpl implements UserService {
         return authUserProvider.getAuthenticatedUser();
     }
 
+    @Override
+    public void deleteCurrentUser() {
+        User user = authUserProvider.getAuthenticatedUser();
+        userRepository.deleteById(user.getId());
+    }
+
 }

@@ -182,8 +182,8 @@ class UserServiceImplTest {
     @DisplayName("getCurrentUser()")
     class GetCurrentUserTests {
         @Test
-        @DisplayName("Should return current authenticated user")
-        void shouldReturnCurrentAuthenticatedUser() {
+        @DisplayName("Should return currently authenticated user")
+        void shouldReturnCurrentlyAuthenticatedUser() {
             // Arrange
             User authUser = new User(
                     UUID.randomUUID(),
@@ -201,6 +201,33 @@ class UserServiceImplTest {
             verify(authUserProvider).getAuthenticatedUser();
 
             assertThat(result).isEqualTo(authUser);
+        }
+    }
+
+    @Nested
+    @DisplayName("deleteCurrentUser()")
+    class DeleteCurrentUserTests {
+        @Test
+        @DisplayName("Should delete currently authenticated user")
+        void shouldDeleteCurrentlyAuthenticatedUser() {
+            // Arrange
+            UUID id = UUID.randomUUID();
+            User authUser = new User(
+                    id,
+                    "user@example.com",
+                    "Test User",
+                    "TestPassword123"
+            );
+
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
+            doNothing().when(userRepository).deleteById(id);
+
+            // Act
+            underTest.deleteCurrentUser();
+
+            // Assert
+            verify(authUserProvider).getAuthenticatedUser();
+            verify(userRepository).deleteById(id);
         }
     }
 

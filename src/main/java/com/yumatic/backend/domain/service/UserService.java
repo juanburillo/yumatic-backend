@@ -10,4 +10,6 @@ public interface UserService {
 
     User getCurrentUser();
 
+    void deleteCurrentUser();
+
 }
