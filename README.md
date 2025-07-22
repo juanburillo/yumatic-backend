@@ -1,3 +1,21 @@
+# Docker Compose Instructions
+
+To spin up all necessary services using Docker:
+
+### 1. Start Docker
+
+Ensure Docker Desktop is running.
+
+### 2. Build and Start Containers
+
+```bash
+docker-compose up --build -d
+```
+
+This command will build the images (if necessary) and start all defined containers in detached mode.
+
+---
+
 # SonarQube Setup & Usage
 
 To generate a successful SonarQube report, follow these steps:
@@ -29,21 +47,3 @@ Open your browser and navigate to: [http://localhost:9000](http://localhost:9000
 3. Click your profile icon and go to **My Account**.
 4. Open the **Security** tab.
 5. Generate a new token with the type: **Global Analysis Token**.
-
----
-
-# Docker Compose Instructions
-
-To spin up all necessary services using Docker:
-
-### 1. Start Docker
-
-Ensure Docker Desktop is running.
-
-### 2. Build and Start Containers
-
-```bash
-docker-compose up --build -d
-```
-
-This command will build the images (if necessary) and start all defined containers in detached mode.
