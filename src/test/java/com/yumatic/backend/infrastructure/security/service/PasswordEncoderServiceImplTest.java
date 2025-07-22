@@ -40,4 +40,36 @@ class PasswordEncoderServiceImplTest {
         assertThat(result).isEqualTo(encodedPassword);
     }
 
+    @Test
+    @DisplayName("Should return true if raw password matches encoded password")
+    void shouldReturnTrueIfRawPasswordMatchesEncodedPassword() {
+        // Arrange
+        String rawPassword = "TestPassword123";
+        String encodedPassword = "$2a$12$Ohz5SrUV4hOO6Il23xsDKONE19EO90YV220r60vGaMJW5XwRiT49y";
+
+        when(passwordEncoder.matches(rawPassword, encodedPassword)).thenReturn(true);
+
+        // Act
+        boolean result = underTest.matches(rawPassword, encodedPassword);
+
+        // Assert
+        assertThat(result).isTrue();
+    }
+
+    @Test
+    @DisplayName("Should return false if raw password does not match encoded password")
+    void shouldReturnFalseIfRawPasswordDoesNotMatchEncodedPassword() {
+        // Arrange
+        String rawPassword = "WrongPassword987";
+        String encodedPassword = "$2a$12$Ohz5SrUV4hOO6Il23xsDKONE19EO90YV220r60vGaMJW5XwRiT49y";
+
+        when(passwordEncoder.matches(rawPassword, encodedPassword)).thenReturn(false);
+
+        // Act
+        boolean result = underTest.matches(rawPassword, encodedPassword);
+
+        // Assert
+        assertThat(result).isFalse();
+    }
+
 }

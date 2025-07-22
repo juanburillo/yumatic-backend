@@ -10,6 +10,6 @@ public interface UserService {
 
     User getCurrentUser();
 
-    void deleteCurrentUser();
+    void deleteCurrentUser(String password);
 
 }

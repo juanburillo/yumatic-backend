@@ -1,10 +1,7 @@
 package com.yumatic.backend.infrastructure.primary.controller;
 
 import com.yumatic.backend.domain.service.UserService;
-import com.yumatic.backend.infrastructure.primary.dto.GetUserResponse;
-import com.yumatic.backend.infrastructure.primary.dto.LoginUserRequest;
-import com.yumatic.backend.infrastructure.primary.dto.RegisterUserRequest;
-import com.yumatic.backend.infrastructure.primary.dto.RegisterUserResponse;
+import com.yumatic.backend.infrastructure.primary.dto.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -35,8 +32,8 @@ public class UserController {
     }
 
     @DeleteMapping("/users/current")
-    public void deleteCurrentUser() {
-        userService.deleteCurrentUser();
+    public void deleteCurrentUser(@RequestBody DeleteUserRequest request) {
+        userService.deleteCurrentUser(request.getPassword());
     }
 
 }

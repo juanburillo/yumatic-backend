@@ -31,13 +31,13 @@ class UserServiceImplTest {
     private UserRepository userRepository;
 
     @Mock
-    private PasswordEncoderService passwordEncoderService;
+    private PasswordEncoderService passwordEncoder;
 
     @Mock
     private AuthenticationService authenticationService;
 
     @Mock
-    private TokenGeneratorService tokenGeneratorService;
+    private TokenGeneratorService tokenGenerator;
 
     @Mock
     private AuthenticatedUserProvider authUserProvider;
@@ -65,7 +65,7 @@ class UserServiceImplTest {
             );
 
             when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
-            when(passwordEncoderService.encode(rawPassword)).thenReturn(encodedPassword);
+            when(passwordEncoder.encode(rawPassword)).thenReturn(encodedPassword);
             when(userRepository.save(inputUser)).thenAnswer(invocation -> {
                 User user = invocation.getArgument(0);
                 user.setId(id);
@@ -77,7 +77,7 @@ class UserServiceImplTest {
 
             // Assert
             verify(userRepository).findByEmail(email);
-            verify(passwordEncoderService).encode(rawPassword);
+            verify(passwordEncoder).encode(rawPassword);
             verify(userRepository).save(inputUser);
 
             assertThat(result)
@@ -116,7 +116,7 @@ class UserServiceImplTest {
                     .hasMessage("Email is already in use: " + email);
 
             verify(userRepository).findByEmail(email);
-            verify(passwordEncoderService, never()).encode(anyString());
+            verify(passwordEncoder, never()).encode(anyString());
             verify(userRepository, never()).save(any(User.class));
         }
     }
@@ -139,14 +139,14 @@ class UserServiceImplTest {
             );
 
             doNothing().when(authenticationService).authenticate(email, password);
-            when(tokenGeneratorService.generateToken(email)).thenReturn(expectedToken);
+            when(tokenGenerator.generateToken(email)).thenReturn(expectedToken);
 
             // Act
             String result = underTest.login(user);
 
             // Assert
             verify(authenticationService).authenticate(email, password);
-            verify(tokenGeneratorService).generateToken(email);
+            verify(tokenGenerator).generateToken(email);
 
             assertThat(result)
                     .isNotNull()
@@ -174,7 +174,7 @@ class UserServiceImplTest {
                     .hasMessage("Invalid credentials");
 
             verify(authenticationService).authenticate(email, password);
-            verify(tokenGeneratorService, never()).generateToken(anyString());
+            verify(tokenGenerator, never()).generateToken(anyString());
         }
     }
 
@@ -208,10 +208,11 @@ class UserServiceImplTest {
     @DisplayName("deleteCurrentUser()")
     class DeleteCurrentUserTests {
         @Test
-        @DisplayName("Should delete currently authenticated user")
-        void shouldDeleteCurrentlyAuthenticatedUser() {
+        @DisplayName("Should delete currently authenticated user if password is correct")
+        void shouldDeleteCurrentlyAuthenticatedUserIfPasswordIsCorrect() {
             // Arrange
             UUID id = UUID.randomUUID();
+            String correctPassword = "TestPassword123";
             User authUser = new User(
                     id,
                     "user@example.com",
@@ -220,14 +221,37 @@ class UserServiceImplTest {
             );
 
             when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
+            when(passwordEncoder.matches(correctPassword, authUser.getPassword())).thenReturn(true);
             doNothing().when(userRepository).deleteById(id);
 
             // Act
-            underTest.deleteCurrentUser();
+            underTest.deleteCurrentUser(correctPassword);
 
             // Assert
             verify(authUserProvider).getAuthenticatedUser();
             verify(userRepository).deleteById(id);
+        }
+
+        @Test
+        @DisplayName("Should throw BadCredentialsException if password is incorrect")
+        void shouldThrowBadCredentialsExceptionIfPasswordIsIncorrect() {
+            // Arrange
+            UUID id = UUID.randomUUID();
+            String incorrectPassword = "WrongPassword987";
+            User authUser = new User(
+                    id,
+                    "user@example.com",
+                    "Test User",
+                    "TestPassword123"
+            );
+
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
+            when(passwordEncoder.matches(incorrectPassword, authUser.getPassword())).thenReturn(false);
+
+            // Act & Assert
+            assertThatThrownBy(() -> underTest.deleteCurrentUser(incorrectPassword))
+                    .isInstanceOf(BadCredentialsException.class)
+                    .hasMessage("Invalid credentials");
         }
     }
 

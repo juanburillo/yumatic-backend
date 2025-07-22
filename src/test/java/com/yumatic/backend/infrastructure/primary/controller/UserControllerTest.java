@@ -3,10 +3,7 @@ package com.yumatic.backend.infrastructure.primary.controller;
 import com.yumatic.backend.domain.exception.EmailAlreadyExistsException;
 import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.domain.service.UserService;
-import com.yumatic.backend.infrastructure.primary.dto.GetUserResponse;
-import com.yumatic.backend.infrastructure.primary.dto.LoginUserRequest;
-import com.yumatic.backend.infrastructure.primary.dto.RegisterUserRequest;
-import com.yumatic.backend.infrastructure.primary.dto.RegisterUserResponse;
+import com.yumatic.backend.infrastructure.primary.dto.*;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -157,13 +154,16 @@ class UserControllerTest {
         @DisplayName("Should delete currently authenticated user")
         void shouldDeleteCurrentlyAuthenticatedUser() {
             // Arrange
-            doNothing().when(userService).deleteCurrentUser();
+            String password = "TestPassword123";
+            DeleteUserRequest request = new DeleteUserRequest(password);
+
+            doNothing().when(userService).deleteCurrentUser(password);
 
             // Act
-            underTest.deleteCurrentUser();
+            underTest.deleteCurrentUser(request);
 
             // Assert
-            verify(userService).deleteCurrentUser();
+            verify(userService).deleteCurrentUser(password);
         }
     }
 
