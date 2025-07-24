@@ -1,10 +1,7 @@
 package com.yumatic.backend.infrastructure.mapper;
 
 import com.yumatic.backend.domain.model.User;
-import com.yumatic.backend.infrastructure.primary.dto.GetUserResponse;
-import com.yumatic.backend.infrastructure.primary.dto.LoginUserRequest;
-import com.yumatic.backend.infrastructure.primary.dto.RegisterUserRequest;
-import com.yumatic.backend.infrastructure.primary.dto.RegisterUserResponse;
+import com.yumatic.backend.infrastructure.primary.dto.*;
 import com.yumatic.backend.infrastructure.secondary.entity.UserEntity;
 
 public class UserMapper {
@@ -38,7 +35,7 @@ public class UserMapper {
         );
     }
 
-    public static RegisterUserResponse toDto(User domain) {
+    public static RegisterUserResponse toRegisterDto(User domain) {
         return new RegisterUserResponse(
                 domain.getId(),
                 domain.getEmail(),
@@ -49,6 +46,14 @@ public class UserMapper {
 
     public static GetUserResponse toGetDto(User domain) {
         return new GetUserResponse(
+                domain.getId(),
+                domain.getEmail(),
+                domain.getName()
+        );
+    }
+
+    public static UpdateUserProfileResponse toUpdateDto(User domain) {
+        return new UpdateUserProfileResponse(
                 domain.getId(),
                 domain.getEmail(),
                 domain.getName()

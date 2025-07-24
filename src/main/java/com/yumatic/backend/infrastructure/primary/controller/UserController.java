@@ -18,7 +18,7 @@ public class UserController {
     @PostMapping("/auth/register")
     @ResponseStatus(HttpStatus.CREATED)
     public RegisterUserResponse register(@Valid @RequestBody RegisterUserRequest request) {
-        return toDto(userService.register(toDomain(request)));
+        return toRegisterDto(userService.register(toDomain(request)));
     }
 
     @PostMapping("/auth/login")
@@ -26,14 +26,26 @@ public class UserController {
         return userService.login(toDomain(request));
     }
 
-    @GetMapping("/users/current")
-    public GetUserResponse getCurrentUser() {
-        return toGetDto(userService.getCurrentUser());
+    @GetMapping("/users/me")
+    public GetUserResponse getAuthenticatedUser() {
+        return toGetDto(userService.getAuthenticatedUser());
     }
 
-    @DeleteMapping("/users/current")
-    public void deleteCurrentUser(@RequestBody DeleteUserRequest request) {
-        userService.deleteCurrentUser(request.getPassword());
+    @PatchMapping("/users/me/profile")
+    public UpdateUserProfileResponse updateProfile(@RequestBody UpdateUserProfileRequest request) {
+        return toUpdateDto(userService.updateProfile(request.getEmail(), request.getName()));
+    }
+
+    @PatchMapping("/users/me/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void updatePassword(@RequestBody UpdateUserPasswordRequest request) {
+        userService.updatePassword(request.getCurrentPassword(), request.getNewPassword());
+    }
+
+    @DeleteMapping("/users/me")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteAccount(@RequestBody DeleteUserRequest request) {
+        userService.deleteAccount(request.getPassword());
     }
 
 }

@@ -40,12 +40,46 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public User getCurrentUser() {
+    public User getAuthenticatedUser() {
         return authUserProvider.getAuthenticatedUser();
     }
 
     @Override
-    public void deleteCurrentUser(String password) {
+    public User updateProfile(String email, String name) {
+        User user = authUserProvider.getAuthenticatedUser();
+
+        if (!email.equals(user.getEmail())) {
+            if (userRepository.findByEmail(email).isPresent()) {
+                throw new EmailAlreadyExistsException(email);
+            }
+            user.setEmail(email);
+        }
+
+        if (!name.equals(user.getName())) {
+            user.setName(name);
+        }
+
+        if (email.equals(user.getEmail()) && name.equals(user.getName())) {
+            return user;
+        } else {
+            return userRepository.save(user);
+        }
+    }
+
+    @Override
+    public void updatePassword(String currentPassword,  String newPassword) {
+        User user = authUserProvider.getAuthenticatedUser();
+
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            throw new BadCredentialsException("Invalid credentials");
+        }
+
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+    }
+
+    @Override
+    public void deleteAccount(String password) {
         User user = authUserProvider.getAuthenticatedUser();
 
         if (!passwordEncoder.matches(password, user.getPassword())) {

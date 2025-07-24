@@ -179,11 +179,11 @@ class UserServiceImplTest {
     }
 
     @Nested
-    @DisplayName("getCurrentUser()")
-    class GetCurrentUserTests {
+    @DisplayName("getAuthenticatedUser()")
+    class GetAuthenticatedUserTests {
         @Test
-        @DisplayName("Should return currently authenticated user")
-        void shouldReturnCurrentlyAuthenticatedUser() {
+        @DisplayName("Should return authenticated user")
+        void shouldReturnAuthenticatedUser() {
             // Arrange
             User authUser = new User(
                     UUID.randomUUID(),
@@ -195,7 +195,7 @@ class UserServiceImplTest {
             when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
 
             // Act
-            User result = underTest.getCurrentUser();
+            User result = underTest.getAuthenticatedUser();
 
             // Assert
             verify(authUserProvider).getAuthenticatedUser();
@@ -205,11 +205,217 @@ class UserServiceImplTest {
     }
 
     @Nested
-    @DisplayName("deleteCurrentUser()")
-    class DeleteCurrentUserTests {
+    @DisplayName("updateProfile()")
+    class UpdateProfileTests {
         @Test
-        @DisplayName("Should delete currently authenticated user if password is correct")
-        void shouldDeleteCurrentlyAuthenticatedUserIfPasswordIsCorrect() {
+        @DisplayName("Should update profile email if new email is provided")
+        void shouldUpdateProfileEmailIfNewEmailIsProvided() {
+            // Arrange
+            String currentEmail = "user@example.com";
+            String newEmail = "new-email@example.com";
+            String name = "Test User";
+            User authUser = new User(
+                    UUID.randomUUID(),
+                    currentEmail,
+                    name,
+                    "TestPassword123"
+            );
+
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
+            when(userRepository.findByEmail(newEmail)).thenReturn(Optional.empty());
+            when(userRepository.save(authUser)).thenReturn(authUser);
+
+            // Act
+            User result = underTest.updateProfile(newEmail, name);
+
+            // Assert
+            verify(authUserProvider).getAuthenticatedUser();
+            verify(userRepository).findByEmail(newEmail);
+            verify(userRepository).save(authUser);
+
+            assertThat(result)
+                    .extracting(User::getEmail,  User::getName)
+                    .containsExactly(newEmail, name);
+        }
+
+        @Test
+        @DisplayName("Should update profile name if new name is provided")
+        void shouldUpdateProfileNameIfNewNameIsProvided() {
+            // Arrange
+            String email = "user@example.com";
+            String currentName = "Test User";
+            String newName = "New Name";
+            User authUser = new User(
+                    UUID.randomUUID(),
+                    email,
+                    currentName,
+                    "TestPassword123"
+            );
+
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
+            when(userRepository.save(authUser)).thenReturn(authUser);
+
+            // Act
+            User result = underTest.updateProfile(email, newName);
+
+            // Assert
+            verify(authUserProvider).getAuthenticatedUser();
+            verify(userRepository).save(authUser);
+
+            assertThat(result)
+                    .extracting(User::getEmail,  User::getName)
+                    .containsExactly(email, newName);
+        }
+
+        @Test
+        @DisplayName("Should update profile if new email and name are provided")
+        void shouldUpdateProfileIfNewEmailAndNameAreProvided() {
+            // Arrange
+            String currentEmail = "user@example.com";
+            String newEmail = "new-email@example.com";
+            String currentName = "Test User";
+            String newName = "New Name";
+            User authUser = new User(
+                    UUID.randomUUID(),
+                    currentEmail,
+                    currentName,
+                    "TestPassword123"
+            );
+
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
+            when(userRepository.findByEmail(newEmail)).thenReturn(Optional.empty());
+            when(userRepository.save(authUser)).thenReturn(authUser);
+
+            // Act
+            User result = underTest.updateProfile(newEmail, newName);
+
+            // Assert
+            verify(authUserProvider).getAuthenticatedUser();
+            verify(userRepository).findByEmail(newEmail);
+            verify(userRepository).save(authUser);
+
+            assertThat(result)
+                    .extracting(User::getEmail,  User::getName)
+                    .containsExactly(newEmail, newName);
+        }
+
+        @Test
+        @DisplayName("Should not update profile if no new email or name are provided")
+        void shouldNotUpdateProfileIfNoNewEmailOrNameAreProvided() {
+            // Arrange
+            String email = "user@example.com";
+            String name = "Test User";
+            User authUser = new User(
+                    UUID.randomUUID(),
+                    email,
+                    name,
+                    "TestPassword123"
+            );
+
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
+
+            // Act
+            User result = underTest.updateProfile(email, name);
+
+            // Assert
+            verify(userRepository, never()).save(any());
+
+            assertThat(result).isEqualTo(authUser);
+        }
+
+        @Test
+        @DisplayName("Should throw EmailAlreadyExistsExceptionIfNewEmailAlreadyExists")
+        void shouldThrowEmailAlreadyExistsExceptionIfNewEmailAlreadyExists() {
+            // Arrange
+            String currentEmail = "user@example.com";
+            String newEmail = "new-email@example.com";
+            String name = "Test User";
+            User authUser = new User(
+                    UUID.randomUUID(),
+                    currentEmail,
+                    name,
+                    "TestPassword123"
+            );
+            User existingUser = new User(
+                    UUID.randomUUID(),
+                    newEmail,
+                    "Test User",
+                    "TestPassword123"
+            );
+
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
+            when(userRepository.findByEmail(newEmail)).thenReturn(Optional.of(existingUser));
+
+            // Act & Assert
+            assertThatThrownBy(() -> underTest.updateProfile(newEmail, name))
+                    .isInstanceOf(EmailAlreadyExistsException.class)
+                    .hasMessage("Email is already in use: " + newEmail);
+
+            verify(authUserProvider).getAuthenticatedUser();
+            verify(userRepository).findByEmail(newEmail);
+        }
+    }
+
+    @Nested
+    @DisplayName("updatePassword()")
+    class UpdatePasswordTests {
+        @Test
+        @DisplayName("Should update password if current password is correct")
+        void shouldUpdatePasswordIfCurrentPasswordIsCorrect() {
+            // Arrange
+            String currentPassword = "TestPassword123";
+            String newPassword = "NewPassword123";
+            String encodedNewPassword = "EncodedNewPassword123";
+            User authUser = new User(
+                    UUID.randomUUID(),
+                    "user@example.com",
+                    "Test User",
+                    currentPassword
+            );
+
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
+            when(passwordEncoder.matches(currentPassword, authUser.getPassword())).thenReturn(true);
+            when(passwordEncoder.encode(newPassword)).thenReturn(encodedNewPassword);
+
+            // Act
+            underTest.updatePassword(currentPassword, newPassword);
+
+            // Assert
+            verify(authUserProvider).getAuthenticatedUser();
+            verify(passwordEncoder).encode(newPassword);
+            verify(userRepository).save(authUser);
+        }
+
+        @Test
+        @DisplayName("Should throw BadCredentialsException if current password is incorrect")
+        void shouldThrowBadCredentialsExceptionIfCurrentPasswordIsIncorrect() {
+            // Arrange
+            String currentPassword = "TestPassword123";
+            String wrongPassword = "WrongPassword123";
+            String newPassword = "NewPassword123";
+            User authUser = new User(
+                    UUID.randomUUID(),
+                    "user@example.com",
+                    "Test User",
+                    currentPassword
+            );
+
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
+            when(passwordEncoder.matches(wrongPassword, authUser.getPassword())).thenReturn(false);
+
+            // Act & Assert
+            assertThatThrownBy(() -> underTest.updatePassword(wrongPassword, newPassword))
+                    .isInstanceOf(BadCredentialsException.class)
+                    .hasMessage("Invalid credentials");
+        }
+    }
+
+    @Nested
+    @DisplayName("deleteAccount()")
+    class DeleteAccountTests {
+        @Test
+        @DisplayName("Should delete account if password is correct")
+        void shouldDeleteAccountIfPasswordIsCorrect() {
             // Arrange
             UUID id = UUID.randomUUID();
             String correctPassword = "TestPassword123";
@@ -225,7 +431,7 @@ class UserServiceImplTest {
             doNothing().when(userRepository).deleteById(id);
 
             // Act
-            underTest.deleteCurrentUser(correctPassword);
+            underTest.deleteAccount(correctPassword);
 
             // Assert
             verify(authUserProvider).getAuthenticatedUser();
@@ -249,7 +455,7 @@ class UserServiceImplTest {
             when(passwordEncoder.matches(incorrectPassword, authUser.getPassword())).thenReturn(false);
 
             // Act & Assert
-            assertThatThrownBy(() -> underTest.deleteCurrentUser(incorrectPassword))
+            assertThatThrownBy(() -> underTest.deleteAccount(incorrectPassword))
                     .isInstanceOf(BadCredentialsException.class)
                     .hasMessage("Invalid credentials");
         }

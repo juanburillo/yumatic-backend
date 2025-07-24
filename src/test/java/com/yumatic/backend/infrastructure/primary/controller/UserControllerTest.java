@@ -120,11 +120,11 @@ class UserControllerTest {
     }
 
     @Nested
-    @DisplayName("getCurrentUser()")
-    class GetCurrentUserTests {
+    @DisplayName("getAuthenticatedUser()")
+    class GetAuthenticatedUserTests {
         @Test
-        @DisplayName("Should return currently authenticated user")
-        void shouldReturnCurrentlyAuthenticatedUser() {
+        @DisplayName("Should return authenticated user")
+        void shouldReturnAuthenticatedUser() {
             // Arrange
             User authUser = new User(
                     UUID.randomUUID(),
@@ -133,13 +133,13 @@ class UserControllerTest {
                     "TestPassword123"
             );
 
-            when(userService.getCurrentUser()).thenReturn(authUser);
+            when(userService.getAuthenticatedUser()).thenReturn(authUser);
 
             // Act
-            GetUserResponse result = underTest.getCurrentUser();
+            GetUserResponse result = underTest.getAuthenticatedUser();
 
             // Assert
-            verify(userService).getCurrentUser();
+            verify(userService).getAuthenticatedUser();
 
             assertThat(result)
                     .extracting(GetUserResponse::getId, GetUserResponse::getEmail,  GetUserResponse::getName)
@@ -148,22 +148,75 @@ class UserControllerTest {
     }
 
     @Nested
-    @DisplayName("deleteCurrentUser()")
-    class DeleteCurrentUserTests {
+    @DisplayName("updateProfile()")
+    class UpdateProfileTests {
         @Test
-        @DisplayName("Should delete currently authenticated user")
+        @DisplayName("Should update profile")
+        void shouldUpdateProfile() {
+            // Arrange
+            String email = "CurrentPassword123";
+            String name = "NewPassword123";
+            UpdateUserProfileRequest request = new UpdateUserProfileRequest(email, name);
+
+            User updatedUser = new User(
+                    null,
+                    email,
+                    name,
+                    null
+            );
+
+            when(userService.updateProfile(email, name)).thenReturn(updatedUser);
+
+            // Act
+            UpdateUserProfileResponse result = underTest.updateProfile(request);
+
+            // Assert
+            verify(userService).updateProfile(email, name);
+
+            assertThat(result)
+                    .extracting(UpdateUserProfileResponse::getEmail, UpdateUserProfileResponse::getName)
+                    .containsExactly(email, name);
+        }
+    }
+
+    @Nested
+    @DisplayName("updatePassword()")
+    class UpdatePasswordTests {
+        @Test
+        @DisplayName("Should update password")
+        void shouldUpdatePassword() {
+            // Arrange
+            String currentPassword = "CurrentPassword123";
+            String newPassword = "NewPassword123";
+            UpdateUserPasswordRequest request = new UpdateUserPasswordRequest(currentPassword, newPassword);
+
+            doNothing().when(userService).updatePassword(currentPassword, newPassword);
+
+            // Act
+            underTest.updatePassword(request);
+
+            // Assert
+            verify(userService).updatePassword(currentPassword, newPassword);
+        }
+    }
+
+    @Nested
+    @DisplayName("deleteAccount()")
+    class DeleteAccountTests {
+        @Test
+        @DisplayName("Should delete account")
         void shouldDeleteCurrentlyAuthenticatedUser() {
             // Arrange
             String password = "TestPassword123";
             DeleteUserRequest request = new DeleteUserRequest(password);
 
-            doNothing().when(userService).deleteCurrentUser(password);
+            doNothing().when(userService).deleteAccount(password);
 
             // Act
-            underTest.deleteCurrentUser(request);
+            underTest.deleteAccount(request);
 
             // Assert
-            verify(userService).deleteCurrentUser(password);
+            verify(userService).deleteAccount(password);
         }
     }
 

@@ -8,8 +8,12 @@ public interface UserService {
 
     String login(User user);
 
-    User getCurrentUser();
+    User getAuthenticatedUser();
 
-    void deleteCurrentUser(String password);
+    User updateProfile(String email, String name);
+
+    void updatePassword(String currentPassword, String newPassword);
+
+    void deleteAccount(String password);
 
 }
