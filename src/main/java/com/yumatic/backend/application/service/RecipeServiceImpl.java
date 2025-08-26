@@ -39,10 +39,8 @@ public class RecipeServiceImpl implements RecipeService {
         recipe.setUser(authUserProvider.getAuthenticatedUser());
 
         List<Ingredient> ingredients = recipe.getIngredients().stream()
-                .map(ingredient -> {
-                    return ingredientRepository.findByName(ingredient.getName())
-                            .orElseThrow(() -> new IngredientNotFoundException(ingredient.getName()));
-                }).toList();
+                .map(ingredient -> ingredientRepository.findByName(ingredient.getName())
+                        .orElseThrow(() -> new IngredientNotFoundException(ingredient.getName()))).toList();
 
         recipe.setIngredients(ingredients);
 
