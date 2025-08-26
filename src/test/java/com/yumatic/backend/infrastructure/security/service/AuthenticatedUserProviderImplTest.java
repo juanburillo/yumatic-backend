@@ -11,6 +11,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DisplayName("AuthenticatedUserProviderImpl")
 class AuthenticatedUserProviderImplTest {
@@ -46,4 +47,14 @@ class AuthenticatedUserProviderImplTest {
         // Assert
         assertThat(result).isEqualTo(user);
     }
+
+    @Test
+    @DisplayName("Should throw IllegalStateException if no user is authenticated")
+    void shouldThrowIllegalStateExceptionIfNoUserIsAuthenticated() {
+        // Act & Assert
+        assertThatThrownBy(underTest::getAuthenticatedUser)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("No authenticated user found");
+    }
+
 }
