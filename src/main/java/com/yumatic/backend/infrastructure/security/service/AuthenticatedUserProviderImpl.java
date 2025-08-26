@@ -15,7 +15,7 @@ public class AuthenticatedUserProviderImpl implements AuthenticatedUserProvider 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication == null || !authentication.isAuthenticated()) {
-            throw new IllegalStateException("No authenticated user found");
+            throw new IllegalStateException("No authenticated user found"); // Consider creating custom exception.
         }
 
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
