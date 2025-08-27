@@ -47,19 +47,21 @@ public class UserServiceImpl implements UserService {
     @Override
     public User updateProfile(String email, String name) {
         User user = authUserProvider.getAuthenticatedUser();
+        String userEmail = user.getEmail();
+        String userName = user.getName();
 
-        if (!email.equals(user.getEmail())) {
+        if (!email.equals(userEmail)) {
             if (userRepository.findByEmail(email).isPresent()) {
                 throw new EmailAlreadyExistsException(email);
             }
             user.setEmail(email);
         }
 
-        if (!name.equals(user.getName())) {
+        if (!name.equals(userName)) {
             user.setName(name);
         }
 
-        if (email.equals(user.getEmail()) && name.equals(user.getName())) {
+        if (email.equals(userEmail) && name.equals(userName)) {
             return user;
         } else {
             return userRepository.save(user);
