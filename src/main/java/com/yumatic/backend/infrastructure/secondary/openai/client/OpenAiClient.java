@@ -11,19 +11,19 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.reactive.function.client.WebClient;
 
 @Component
 @RequiredArgsConstructor
 public class OpenAiClient {
 
-    private final RestTemplate restTemplate;
-
-    @Value("${openai.api.model}")
-    private String model;
+    private final WebClient openAiWebClient;
 
     @Value("${openai.api.url}")
     private String apiUrl;
+
+    @Value("${openai.api.model}")
+    private String model;
 
     private static final Logger log = LoggerFactory.getLogger(OpenAiClient.class);
 
@@ -32,7 +32,12 @@ public class OpenAiClient {
         ChatRequest chatRequest = toChatRequest(generateRecipeRequest);
 
         // Send the request to the OpenAI API.
-        ChatResponse chatResponse = restTemplate.postForObject(apiUrl, chatRequest, ChatResponse.class);
+        ChatResponse chatResponse = openAiWebClient.post()
+                .uri(apiUrl)
+                .bodyValue(chatRequest)
+                .retrieve()
+                .bodyToMono(ChatResponse.class)
+                .block();
 
         // Check if response is valid.
         if (chatResponse == null || chatResponse.getChoices() == null || chatResponse.getChoices().isEmpty()) {
