@@ -3,25 +3,26 @@ package com.yumatic.backend.infrastructure.secondary.openai.config;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.web.reactive.function.client.WebClient;
 
 @Configuration
 public class OpenAiConfig {
 
+    @Value("${openai.api.url}")
+    private String apiUrl;
+
     @Value("${openai.api.key}")
-    private String openAiApiKey;
+    private String apiKey;
 
     @Bean
-    public RestTemplate openAiRestTemplate() {
-        RestTemplate restTemplate = new RestTemplate();
-
-        restTemplate.getInterceptors().add((request, body, execution) -> {
-            request.getHeaders().add("Authorization", "Bearer " + openAiApiKey);
-            request.getHeaders().add("Content-Type", "application/json");
-            return execution.execute(request, body);
-        });
-
-        return restTemplate;
+    public WebClient openAiWebClient() {
+        return WebClient.builder()
+                .baseUrl(apiUrl)
+                .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + apiKey)
+                .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+                .build();
     }
 
 }
