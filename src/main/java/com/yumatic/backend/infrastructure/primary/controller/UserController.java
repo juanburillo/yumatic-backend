@@ -32,19 +32,19 @@ public class UserController {
     }
 
     @PatchMapping("/users/me/profile")
-    public UpdateUserProfileResponse updateProfile(@RequestBody UpdateUserProfileRequest request) {
+    public UpdateUserProfileResponse updateProfile(@Valid @RequestBody UpdateUserProfileRequest request) {
         return toUpdateDto(userService.updateProfile(request.getEmail(), request.getName()));
     }
 
     @PatchMapping("/users/me/password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void updatePassword(@RequestBody UpdateUserPasswordRequest request) {
+    public void updatePassword(@Valid @RequestBody UpdateUserPasswordRequest request) {
         userService.updatePassword(request.getCurrentPassword(), request.getNewPassword());
     }
 
     @DeleteMapping("/users/me")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteAccount(@RequestBody DeleteUserRequest request) {
+    public void deleteAccount(@Valid @RequestBody DeleteUserRequest request) {
         userService.deleteAccount(request.getPassword());
     }
 
