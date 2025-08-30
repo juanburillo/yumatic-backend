@@ -2,9 +2,11 @@ package com.yumatic.backend.infrastructure.primary.controller;
 
 import com.yumatic.backend.domain.service.UserService;
 import com.yumatic.backend.infrastructure.primary.dto.*;
+import com.yumatic.backend.infrastructure.primary.validation.ValidationSequences;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import static com.yumatic.backend.infrastructure.mapper.UserMapper.*;
@@ -32,19 +34,25 @@ public class UserController {
     }
 
     @PatchMapping("/users/me/profile")
-    public UpdateUserProfileResponse updateProfile(@Valid @RequestBody UpdateUserProfileRequest request) {
+    public UpdateUserProfileResponse updateProfile(
+            @Validated(ValidationSequences.Complete.class) @RequestBody UpdateUserProfileRequest request
+    ) {
         return toUpdateDto(userService.updateProfile(request.getEmail(), request.getName()));
     }
 
     @PatchMapping("/users/me/password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void updatePassword(@Valid @RequestBody UpdateUserPasswordRequest request) {
+    public void updatePassword(
+            @Validated(ValidationSequences.Complete.class) @RequestBody UpdateUserPasswordRequest request
+    ) {
         userService.updatePassword(request.getCurrentPassword(), request.getNewPassword());
     }
 
     @DeleteMapping("/users/me")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteAccount(@Valid @RequestBody DeleteUserRequest request) {
+    public void deleteAccount(
+            @Validated({ValidationSequences.Complete.class}) @RequestBody DeleteUserRequest request
+    ) {
         userService.deleteAccount(request.getPassword());
     }
 

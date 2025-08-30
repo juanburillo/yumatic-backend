@@ -1,5 +1,6 @@
 package com.yumatic.backend.infrastructure.primary.dto;
 
+import com.yumatic.backend.infrastructure.primary.validation.ValidationSequences;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -11,8 +12,15 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class DeleteUserRequest {
 
-    @NotBlank(message = "Password must be specified")
-    @Size(max = 128, message = "Password must not exceed 128 characters")
+    @NotBlank(
+            message = "Password must be specified",
+            groups = ValidationSequences.BasicValidation.class
+    )
+    @Size(
+            max = 128,
+            message = "Password must not exceed 128 characters",
+            groups = ValidationSequences.SizeValidation.class
+    )
     private String password;
 
 }

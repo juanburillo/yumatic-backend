@@ -1,5 +1,6 @@
 package com.yumatic.backend.infrastructure.primary.dto;
 
+import com.yumatic.backend.infrastructure.primary.validation.ValidationSequences;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -13,16 +14,35 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class UpdateUserProfileRequest {
 
-    @NotBlank(message = "Email must be specified")
-    @Size(max = 254, message = "Email must not exceed 254 characters")
-    @Email(message = "Must provide a valid email")
+    @NotBlank(
+            message = "Email must be specified",
+            groups = ValidationSequences.BasicValidation.class
+    )
+    @Size(
+            max = 254,
+            message = "Email must not exceed 254 characters",
+            groups = ValidationSequences.SizeValidation.class
+    )
+    @Email(
+            message = "Must provide a valid email",
+            groups = ValidationSequences.FormatValidation.class
+    )
     private String email;
 
-    @NotBlank(message = "Name must be specified")
-    @Size(max = 32, message = "Name must not exceed 32 characters")
+    @NotBlank(
+            message = "Name must be specified",
+            groups = ValidationSequences.BasicValidation.class
+    )
+    @Size(
+            max = 32,
+            message = "Name must not exceed 32 characters",
+            groups = ValidationSequences.SizeValidation.class
+    )
     @Pattern(
             regexp = "^[a-zA-Z\\s'-]+$",
-            message = "Name must only contain letters, spaces, hyphens, and apostrophes")
+            message = "Name must only contain letters, spaces, hyphens, and apostrophes",
+            groups = ValidationSequences.PatternValidation.class
+    )
     private String name;
 
 }
