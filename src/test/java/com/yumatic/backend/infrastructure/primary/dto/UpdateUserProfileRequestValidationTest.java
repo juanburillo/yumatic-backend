@@ -1,5 +1,6 @@
 package com.yumatic.backend.infrastructure.primary.dto;
 
+import com.yumatic.backend.infrastructure.primary.validation.ValidationSequences;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
@@ -60,7 +61,7 @@ public class UpdateUserProfileRequestValidationTest {
             request.setEmail(email);
 
             // Act
-            Set<ConstraintViolation<UpdateUserProfileRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<UpdateUserProfileRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
 
             // Assert
             assertThat(violations)
@@ -90,7 +91,7 @@ public class UpdateUserProfileRequestValidationTest {
             request.setName(name);
 
             // Act
-            Set<ConstraintViolation<UpdateUserProfileRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<UpdateUserProfileRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
 
             // Assert
             assertThat(violations)

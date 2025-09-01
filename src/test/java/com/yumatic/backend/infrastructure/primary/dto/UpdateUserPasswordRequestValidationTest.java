@@ -1,5 +1,6 @@
 package com.yumatic.backend.infrastructure.primary.dto;
 
+import com.yumatic.backend.infrastructure.primary.validation.ValidationSequences;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
@@ -56,7 +57,7 @@ public class UpdateUserPasswordRequestValidationTest {
         request.setCurrentPassword(currentPassword);
 
         // Act
-        Set<ConstraintViolation<UpdateUserPasswordRequest>> violations = validator.validate(request);
+        Set<ConstraintViolation<UpdateUserPasswordRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
 
         // Assert
         assertThat(violations)
@@ -80,7 +81,7 @@ public class UpdateUserPasswordRequestValidationTest {
         request.setNewPassword(newPassword);
 
         // Act
-        Set<ConstraintViolation<UpdateUserPasswordRequest>> violations = validator.validate(request);
+        Set<ConstraintViolation<UpdateUserPasswordRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
 
         // Assert
         assertThat(violations)

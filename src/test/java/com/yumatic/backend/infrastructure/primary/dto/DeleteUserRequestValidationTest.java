@@ -1,5 +1,6 @@
 package com.yumatic.backend.infrastructure.primary.dto;
 
+import com.yumatic.backend.infrastructure.primary.validation.ValidationSequences;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
@@ -53,7 +54,7 @@ public class DeleteUserRequestValidationTest {
         request.setPassword(password);
 
         // Act
-        Set<ConstraintViolation<DeleteUserRequest>> violations = validator.validate(request);
+        Set<ConstraintViolation<DeleteUserRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
 
         // Assert
         assertThat(violations)
