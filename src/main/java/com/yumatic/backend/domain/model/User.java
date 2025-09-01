@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 @Data
@@ -18,5 +19,9 @@ public class User {
     private String name;
 
     private String password;
+
+    private Byte generationTokens;
+
+    private LocalDate lastGenerationDate;
 
 }

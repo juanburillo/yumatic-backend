@@ -40,11 +40,14 @@ class UserPersistenceAdapterTest {
             String email = "user@example.com";
             String name = "Test User";
             String password = "TestPassword123";
+            Byte generationTokens = 3;
             UserEntity entity = new UserEntity(
                     id,
                     email,
                     name,
-                    password
+                    password,
+                    generationTokens,
+                    null
             );
 
             when(jpaRepository.findByEmail(email)).thenReturn(Optional.of(entity));
@@ -90,19 +93,24 @@ class UserPersistenceAdapterTest {
             String email = "user@example.com";
             String name = "Test User";
             String password = "TestPassword123";
+            Byte generationTokens = 3;
 
             User user = new User(
                     id,
                     email,
                     name,
-                    password
+                    password,
+                    generationTokens,
+                    null
             );
 
             UserEntity entity = new UserEntity(
                     id,
                     email,
                     name,
-                    password
+                    password,
+                    generationTokens,
+                    null
             );
 
             when(jpaRepository.save(any(UserEntity.class))).thenReturn(entity);

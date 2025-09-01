@@ -7,6 +7,8 @@ import java.util.UUID;
 
 public interface RecipeService {
 
+    Recipe generate(Recipe recipe);
+
     Recipe findById(UUID id);
 
     List<Recipe> findByUserId(UUID userId);

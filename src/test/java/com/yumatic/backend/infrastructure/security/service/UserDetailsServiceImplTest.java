@@ -40,7 +40,9 @@ class UserDetailsServiceImplTest {
                 UUID.randomUUID(),
                 email,
                 "Test User",
-                password
+                password,
+                (byte) 3,
+                null
         );
 
         when(userRepository.findByEmail(email)).thenReturn(Optional.of(user));

@@ -16,6 +16,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.BadCredentialsException;
 
+import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -61,7 +62,9 @@ class UserServiceImplTest {
                     null,
                     email,
                     name,
-                    rawPassword
+                    rawPassword,
+                    null,
+                    null
             );
 
             when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
@@ -99,13 +102,17 @@ class UserServiceImplTest {
                     null,
                     email,
                     "Test User",
-                    "TestPassword123"
+                    "TestPassword123",
+                    null,
+                    null
             );
             User existingUser = new User(
                     null,
                     email,
                     "Existing User",
-                    "TestPassword456"
+                    "TestPassword456",
+                    null,
+                    null
             );
 
             when(userRepository.findByEmail(email)).thenReturn(Optional.of(existingUser));
@@ -135,7 +142,9 @@ class UserServiceImplTest {
                     null,
                     email,
                     "Test User",
-                    password
+                    password,
+                    null,
+                    null
             );
 
             doNothing().when(authenticationService).authenticate(email, password);
@@ -163,7 +172,9 @@ class UserServiceImplTest {
                     null,
                     email,
                     "Test User",
-                    password
+                    password,
+                    null,
+                    null
             );
 
             doThrow(new BadCredentialsException("Invalid credentials")).when(authenticationService).authenticate(email, password);
@@ -189,7 +200,9 @@ class UserServiceImplTest {
                     UUID.randomUUID(),
                     "user@example.com",
                     "Test User",
-                    "TestPassword123"
+                    "TestPassword123",
+                    (byte) 3,
+                    null
             );
 
             when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
@@ -218,7 +231,9 @@ class UserServiceImplTest {
                     UUID.randomUUID(),
                     currentEmail,
                     name,
-                    "TestPassword123"
+                    "TestPassword123",
+                    (byte) 3,
+                    null
             );
 
             when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
@@ -249,7 +264,9 @@ class UserServiceImplTest {
                     UUID.randomUUID(),
                     email,
                     currentName,
-                    "TestPassword123"
+                    "TestPassword123",
+                    (byte) 3,
+                    null
             );
 
             when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
@@ -279,7 +296,9 @@ class UserServiceImplTest {
                     UUID.randomUUID(),
                     currentEmail,
                     currentName,
-                    "TestPassword123"
+                    "TestPassword123",
+                    (byte) 3,
+                    null
             );
 
             when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
@@ -309,7 +328,9 @@ class UserServiceImplTest {
                     UUID.randomUUID(),
                     email,
                     name,
-                    "TestPassword123"
+                    "TestPassword123",
+                    (byte) 3,
+                    null
             );
 
             when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
@@ -334,13 +355,17 @@ class UserServiceImplTest {
                     UUID.randomUUID(),
                     currentEmail,
                     name,
-                    "TestPassword123"
+                    "TestPassword123",
+                    (byte) 3,
+                    null
             );
             User existingUser = new User(
                     UUID.randomUUID(),
                     newEmail,
                     "Test User",
-                    "TestPassword123"
+                    "TestPassword123",
+                    (byte) 3,
+                    null
             );
 
             when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
@@ -370,7 +395,9 @@ class UserServiceImplTest {
                     UUID.randomUUID(),
                     "user@example.com",
                     "Test User",
-                    currentPassword
+                    currentPassword,
+                    (byte) 3,
+                    null
             );
 
             when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
@@ -397,7 +424,9 @@ class UserServiceImplTest {
                     UUID.randomUUID(),
                     "user@example.com",
                     "Test User",
-                    currentPassword
+                    currentPassword,
+                    (byte) 3,
+                    null
             );
 
             when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
@@ -423,7 +452,9 @@ class UserServiceImplTest {
                     id,
                     "user@example.com",
                     "Test User",
-                    "TestPassword123"
+                    "TestPassword123",
+                    (byte) 3,
+                    null
             );
 
             when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
@@ -448,7 +479,9 @@ class UserServiceImplTest {
                     id,
                     "user@example.com",
                     "Test User",
-                    "TestPassword123"
+                    "TestPassword123",
+                    (byte) 3,
+                    null
             );
 
             when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
@@ -458,6 +491,108 @@ class UserServiceImplTest {
             assertThatThrownBy(() -> underTest.deleteAccount(incorrectPassword))
                     .isInstanceOf(BadCredentialsException.class)
                     .hasMessage("Invalid credentials");
+        }
+    }
+
+    @Nested
+    @DisplayName("hasEnoughTokens()")
+    class HasEnoughTokensTests {
+        @Test
+        @DisplayName("Should return true if user has enough tokens")
+        void shouldReturnTrueIfUserHasEnoughTokens() {
+            // Arrange
+            User authUser = new User(
+                    UUID.randomUUID(),
+                    "user@example.com",
+                    "Test User",
+                    "TestPassword123",
+                    (byte) 3,
+                    null
+            );
+
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
+
+            // Act
+            boolean result = underTest.hasGenerationTokens();
+
+            // Assert
+            assertThat(result).isTrue();
+
+            verify(authUserProvider).getAuthenticatedUser();
+        }
+
+        @Test
+        @DisplayName("Should return false if user has not enough tokens")
+        void shouldReturnFalseIfUserHasNotEnoughTokens() {
+            // Arrange
+            User authUser = new User(
+                    UUID.randomUUID(),
+                    "user@example.com",
+                    "Test User",
+                    "TestPassword123",
+                    (byte) 0,
+                    null
+            );
+
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
+
+            // Act
+            boolean result = underTest.hasGenerationTokens();
+
+            // Assert
+            assertThat(result).isFalse();
+
+            verify(authUserProvider).getAuthenticatedUser();
+        }
+
+        @Test
+        @DisplayName("Should reset token count if last generation was not today")
+        void shouldResetTokenCountIfLastGenerationDateWasNotToday() {
+            // Arrange
+            User authUser = new User(
+                    UUID.randomUUID(),
+                    "user@example.com",
+                    "Test User",
+                    "TestPassword123",
+                    (byte) 0,
+                    LocalDate.of(2000, 1, 1)
+            );
+
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
+
+            // Act
+            underTest.hasGenerationTokens();
+
+            // Assert
+            assertThat(authUser.getGenerationTokens()).isEqualTo((byte) 2);
+
+            verify(authUserProvider).getAuthenticatedUser();
+        }
+
+        @Test
+        @DisplayName("Should change last generation date on generation")
+        void shouldChangeLastGenerationDateOnGeneration() {
+            // Arrange
+            LocalDate lastGenerationDate = LocalDate.of(2000, 1, 1);
+
+            User authUser = new User(
+                    UUID.randomUUID(),
+                    "user@example.com",
+                    "Test User",
+                    "TestPassword123",
+                    (byte) 3,
+                    lastGenerationDate
+            );
+
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
+
+            // Act
+            underTest.hasGenerationTokens();
+
+            // Assert
+            assertThat(authUser.getLastGenerationDate()).isNotEqualTo(lastGenerationDate);
+
+            verify(authUserProvider).getAuthenticatedUser();
         }
     }
 

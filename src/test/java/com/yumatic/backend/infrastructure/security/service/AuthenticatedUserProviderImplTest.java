@@ -31,7 +31,9 @@ class AuthenticatedUserProviderImplTest {
                 UUID.randomUUID(),
                 "user@example.com",
                 "Test User",
-                "TestPassword123"
+                "TestPassword123",
+                (byte) 3,
+                null
         );
 
         UserPrincipal userPrincipal = new UserPrincipal(user);

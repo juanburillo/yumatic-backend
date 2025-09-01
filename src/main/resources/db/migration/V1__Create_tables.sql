@@ -3,6 +3,8 @@ CREATE TABLE users (
     email VARCHAR(254) NOT NULL UNIQUE,
     name VARCHAR(32) NOT NULL,
     password VARCHAR(128) NOT NULL,
+    generation_tokens TINYINT UNSIGNED NOT NULL DEFAULT 3,
+    last_generation_date DATE NULL,
     PRIMARY KEY (id)
 );
 

@@ -52,7 +52,9 @@ class UserControllerTest {
                     id,
                     email,
                     name,
-                    encodedPassword
+                    encodedPassword,
+                    (byte) 3,
+                    null
             );
 
             when(userService.register(any(User.class))).thenReturn(user);
@@ -130,7 +132,9 @@ class UserControllerTest {
                     UUID.randomUUID(),
                     "user@example.com",
                     "Test User",
-                    "TestPassword123"
+                    "TestPassword123",
+                    (byte) 3,
+                    null
             );
 
             when(userService.getAuthenticatedUser()).thenReturn(authUser);
@@ -162,6 +166,8 @@ class UserControllerTest {
                     null,
                     email,
                     name,
+                    null,
+                    null,
                     null
             );
 

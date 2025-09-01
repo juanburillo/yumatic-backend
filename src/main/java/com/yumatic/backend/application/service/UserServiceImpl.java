@@ -8,6 +8,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
@@ -89,6 +91,31 @@ public class UserServiceImpl implements UserService {
         }
 
         userRepository.deleteById(user.getId());
+    }
+
+    @Override
+    public boolean hasGenerationTokens() {
+        User user = authUserProvider.getAuthenticatedUser();
+
+        if (user.getLastGenerationDate() != null) {
+            LocalDate today = LocalDate.now();
+            LocalDate lastGenerationDate = user.getLastGenerationDate();
+
+            // Check if generation token count should be restarted.
+            if (!today.equals(lastGenerationDate)) {
+                user.setGenerationTokens((byte) 3);
+            }
+        }
+
+        // Check if user has enough generation tokens.
+        if (user.getGenerationTokens() > 0) {
+            user.setGenerationTokens((byte) (user.getGenerationTokens() - 1));
+            user.setLastGenerationDate(LocalDate.now());
+            userRepository.save(user);
+            return true;
+        } else {
+            return false;
+        }
     }
 
 }

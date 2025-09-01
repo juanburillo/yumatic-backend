@@ -16,4 +16,6 @@ public interface UserService {
 
     void deleteAccount(String password);
 
+    boolean hasGenerationTokens();
+
 }

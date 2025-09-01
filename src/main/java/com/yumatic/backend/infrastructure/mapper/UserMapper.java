@@ -13,7 +13,9 @@ public class UserMapper {
                 null,
                 dto.getEmail(),
                 dto.getName(),
-                dto.getPassword()
+                dto.getPassword(),
+                null,
+                null
         );
     }
 
@@ -22,7 +24,9 @@ public class UserMapper {
                 null,
                 dto.getEmail(),
                 null,
-                dto.getPassword()
+                dto.getPassword(),
+                null,
+                null
         );
     }
 
@@ -31,7 +35,9 @@ public class UserMapper {
                 entity.getId(),
                 entity.getEmail(),
                 entity.getName(),
-                entity.getPassword()
+                entity.getPassword(),
+                entity.getGenerationTokens(),
+                entity.getLastGenerationDate()
         );
     }
 
@@ -48,7 +54,9 @@ public class UserMapper {
         return new GetUserResponse(
                 domain.getId(),
                 domain.getEmail(),
-                domain.getName()
+                domain.getName(),
+                domain.getGenerationTokens(),
+                domain.getLastGenerationDate()
         );
     }
 
@@ -65,7 +73,9 @@ public class UserMapper {
                 domain.getId(),
                 domain.getEmail(),
                 domain.getName(),
-                domain.getPassword()
+                domain.getPassword(),
+                domain.getGenerationTokens(),
+                domain.getLastGenerationDate()
         );
     }
 

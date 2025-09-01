@@ -8,7 +8,6 @@ import com.yumatic.backend.domain.model.Recipe;
 import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.domain.service.RecipeService;
 import com.yumatic.backend.infrastructure.primary.dto.*;
-import com.yumatic.backend.infrastructure.secondary.openai.client.OpenAiClient;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -21,6 +20,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 import java.util.UUID;
 
+import static com.yumatic.backend.infrastructure.mapper.RecipeMapper.toDomain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.InstanceOfAssertFactories.LIST;
@@ -35,11 +35,86 @@ class RecipeControllerTest {
     @Mock
     private RecipeService recipeService;
 
-    @Mock
-    private OpenAiClient openAiClient;
-
     @InjectMocks
     private RecipeController underTest;
+
+    @Nested
+    @DisplayName("generate()")
+    class GenerateTests {
+        @Test
+        @DisplayName("Should generate recipe correctly")
+        void shouldGenerateRecipeCorrectly() {
+            // Arrange
+            GenerateRecipeRequest request = new GenerateRecipeRequest(
+                    List.of("Steak", "Rice"),
+                    "LUNCH",
+                    "OMNIVORE",
+                    600
+            );
+
+            GenerateRecipeResponse response = new GenerateRecipeResponse(
+                    "Grilled Steak & Rice",
+                    "A healthy, high-protein meal.",
+                    MealType.LUNCH,
+                    DietType.OMNIVORE,
+                    600,
+                    List.of("Steak", "Rice"),
+                    "Step 1\nStep 2",
+                    "Serve hot."
+            );
+
+            when(recipeService.generate(toDomain(request))).thenReturn(toDomain(response));
+
+            // Act
+            GenerateRecipeResponse result = underTest.generate(request);
+
+            // Assert
+            verify(recipeService).generate(toDomain(request));
+
+            assertThat(result)
+                    .isNotNull()
+                    .extracting(GenerateRecipeResponse::getTitle, GenerateRecipeResponse::getCalories)
+                    .containsExactly("Grilled Steak & Rice", 600);
+        }
+
+        @Test
+        @DisplayName("Should fail recipe generation when meal type is not valid")
+        void shouldFailRecipeGenerationWhenMealTypeIsNotValid() {
+            // Arrange
+            String invalidMealType = "INVALID_MEAL_TYPE";
+
+            GenerateRecipeRequest request = new GenerateRecipeRequest(
+                    List.of("Steak", "Rice"),
+                    invalidMealType,
+                    "OMNIVORE",
+                    600
+            );
+
+            // Act & Assert
+            assertThatThrownBy(() -> underTest.generate(request))
+                    .isInstanceOf(ResponseStatusException.class)
+                    .hasMessage("400 BAD_REQUEST \"Invalid meal type: " + invalidMealType + "\"");
+        }
+
+        @Test
+        @DisplayName("Should fail recipe generation when diet type is not valid")
+        void shouldFailRecipeGenerationWhenDietTypeIsNotValid() {
+            // Arrange
+            String invalidDietType = "INVALID_DIET_TYPE";
+
+            GenerateRecipeRequest request = new GenerateRecipeRequest(
+                    List.of("Steak", "Rice"),
+                    "LUNCH",
+                    invalidDietType,
+                    600
+            );
+
+            // Act & Assert
+            assertThatThrownBy(() -> underTest.generate(request))
+                    .isInstanceOf(ResponseStatusException.class)
+                    .hasMessage("400 BAD_REQUEST \"Invalid diet type: " + invalidDietType + "\"");
+        }
+    }
 
     @Nested
     @DisplayName("findRecipes()")
@@ -50,7 +125,7 @@ class RecipeControllerTest {
             UUID id = UUID.randomUUID();
             Recipe recipe = new Recipe(
                     id,
-                    new User(UUID.randomUUID(),"test@example.com", "Test User", "TestPassword123"),
+                    new User(UUID.randomUUID(),"test@example.com", "Test User", "TestPassword123", (byte) 3, null),
                     "Recipe",
                     "Description",
                     MealType.LUNCH,
@@ -82,7 +157,7 @@ class RecipeControllerTest {
             List<Recipe> recipes = List.of(
                     new Recipe(
                             UUID.randomUUID(),
-                            new User(userId, "test@example.com", "Test User", "TestPassword123"),
+                            new User(userId, "test@example.com", "Test User", "TestPassword123", (byte) 3, null),
                             "Recipe",
                             "Description",
                             MealType.LUNCH,
@@ -132,7 +207,7 @@ class RecipeControllerTest {
 
             Recipe recipe = new Recipe(
                     UUID.randomUUID(),
-                    new User(UUID.randomUUID(), "test@example.com", "Test User", "TestPassword123"),
+                    new User(UUID.randomUUID(), "test@example.com", "Test User", "TestPassword123", (byte) 3, null),
                     "Recipe",
                     "Description",
                     MealType.LUNCH,
@@ -172,84 +247,6 @@ class RecipeControllerTest {
 
             // Assert
             verify(recipeService).deleteById(id);
-        }
-    }
-
-    @Nested
-    @DisplayName("generate()")
-    class GenerateTests {
-        @Test
-        @DisplayName("Should generate recipe correctly")
-        void shouldGenerateRecipeCorrectly() {
-            // Arrange
-            GenerateRecipeRequest request = new GenerateRecipeRequest(
-                    List.of("Steak", "Rice"),
-                    "LUNCH",
-                    "OMNIVORE",
-                    600
-            );
-
-            GenerateRecipeResponse response = new GenerateRecipeResponse(
-                    "Grilled Steak & Rice",
-                    "A healthy, high-protein meal.",
-                    MealType.LUNCH,
-                    DietType.OMNIVORE,
-                    600,
-                    List.of("Steak", "Rice"),
-                    "Step 1\nStep 2",
-                    "Serve hot."
-            );
-
-            when(openAiClient.generateRecipe(request)).thenReturn(response);
-
-            // Act
-            GenerateRecipeResponse result = underTest.generate(request);
-
-            // Assert
-            verify(openAiClient).generateRecipe(request);
-
-            assertThat(result)
-                    .isNotNull()
-                    .extracting(GenerateRecipeResponse::getTitle, GenerateRecipeResponse::getCalories)
-                    .containsExactly("Grilled Steak & Rice", 600);
-        }
-
-        @Test
-        @DisplayName("Should fail recipe generation when meal type is not valid")
-        void shouldFailRecipeGenerationWhenMealTypeIsNotValid() {
-            // Arrange
-            String invalidMealType = "INVALID_MEAL_TYPE";
-
-            GenerateRecipeRequest request = new GenerateRecipeRequest(
-                    List.of("Steak", "Rice"),
-                    invalidMealType,
-                    "OMNIVORE",
-                    600
-            );
-
-            // Act & Assert
-            assertThatThrownBy(() -> underTest.generate(request))
-                    .isInstanceOf(ResponseStatusException.class)
-                    .hasMessage("400 BAD_REQUEST \"Invalid meal type: " + invalidMealType + "\"");
-        }
-
-        @Test
-        @DisplayName("Should fail recipe generation when diet type is not valid")
-        void shouldFailRecipeGenerationWhenDietTypeIsNotValid() {
-            // Arrange
-            String invalidDietType = "INVALID_DIET_TYPE";
-
-            GenerateRecipeRequest request = new GenerateRecipeRequest(
-                    List.of("Steak", "Rice"),
-                    "LUNCH",
-                    invalidDietType,
-                    600
-            );
-
-            // Act & Assert
-            assertThatThrownBy(() -> underTest.generate(request))
-                    .isInstanceOf(ResponseStatusException.class)
-                    .hasMessage("400 BAD_REQUEST \"Invalid diet type: " + invalidDietType + "\"");
         }
     }
 

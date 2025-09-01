@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 @Entity
@@ -26,5 +27,11 @@ public class UserEntity {
 
     @Column(nullable = false, length = 128)
     private String password;
+
+    @Column(nullable = false, name = "generation_tokens", columnDefinition = "TINYINT UNSIGNED")
+    private Byte generationTokens;
+
+    @Column(name = "last_generation_date", columnDefinition = "DATE")
+    private LocalDate lastGenerationDate;
 
 }

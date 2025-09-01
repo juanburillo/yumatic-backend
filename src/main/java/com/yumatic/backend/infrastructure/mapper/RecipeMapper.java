@@ -4,9 +4,7 @@ import com.yumatic.backend.domain.enums.DietType;
 import com.yumatic.backend.domain.enums.MealType;
 import com.yumatic.backend.domain.model.Ingredient;
 import com.yumatic.backend.domain.model.Recipe;
-import com.yumatic.backend.infrastructure.primary.dto.GetRecipeResponse;
-import com.yumatic.backend.infrastructure.primary.dto.SaveRecipeRequest;
-import com.yumatic.backend.infrastructure.primary.dto.SaveRecipeResponse;
+import com.yumatic.backend.infrastructure.primary.dto.*;
 import com.yumatic.backend.infrastructure.secondary.entity.RecipeEntity;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -14,6 +12,42 @@ import org.springframework.web.server.ResponseStatusException;
 public class RecipeMapper {
 
     private RecipeMapper() {}
+
+    public static Recipe toDomain(GenerateRecipeRequest dto) {
+        validateMealType(dto.getMealType());
+        validateDietType(dto.getDietType());
+        return new Recipe(
+                null,
+                null,
+                null,
+                null,
+                MealType.valueOf(dto.getMealType()),
+                DietType.valueOf(dto.getDietType()),
+                dto.getCalories(),
+                dto.getIngredients().stream().map(
+                        ingredient -> new Ingredient(null, ingredient, null)
+                ).toList(), // Will be improved.
+                null,
+                null
+        );
+    }
+
+    public static Recipe toDomain(GenerateRecipeResponse dto) {
+        return new Recipe(
+                null,
+                null,
+                dto.getTitle(),
+                dto.getDescription(),
+                dto.getMealType(),
+                dto.getDietType(),
+                dto.getCalories(),
+                dto.getIngredients().stream().map(
+                        ingredient -> new Ingredient(null, ingredient, null)
+                ).toList(), // Will be improved.
+                dto.getPreparationGuide(),
+                dto.getFinalTips()
+        );
+    }
 
     public static Recipe toDomain(SaveRecipeRequest dto) {
         validateMealType(dto.getMealType());
@@ -46,6 +80,28 @@ public class RecipeMapper {
                 entity.getIngredients().stream().map(IngredientMapper::toDomain).toList(),
                 entity.getPreparationGuide(),
                 entity.getFinalTips()
+        );
+    }
+
+    public static GenerateRecipeRequest toGenerateRequestDto(Recipe domain) {
+        return new GenerateRecipeRequest(
+                domain.getIngredients().stream().map(Ingredient::getName).toList(),
+                String.valueOf(domain.getMealType()),
+                String.valueOf(domain.getDietType()),
+                domain.getCalories()
+        );
+    }
+
+    public static GenerateRecipeResponse toGenerateResponseDto(Recipe domain) {
+        return new GenerateRecipeResponse(
+                domain.getTitle(),
+                domain.getDescription(),
+                domain.getMealType(),
+                domain.getDietType(),
+                domain.getCalories(),
+                domain.getIngredients().stream().map(Ingredient::getName).toList(),
+                domain.getPreparationGuide(),
+                domain.getFinalTips()
         );
     }
 

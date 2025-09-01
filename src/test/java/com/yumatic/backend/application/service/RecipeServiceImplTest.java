@@ -3,6 +3,7 @@ package com.yumatic.backend.application.service;
 import com.yumatic.backend.domain.enums.DietType;
 import com.yumatic.backend.domain.enums.IngredientCategory;
 import com.yumatic.backend.domain.enums.MealType;
+import com.yumatic.backend.domain.exception.NoGenerationTokensLeftException;
 import com.yumatic.backend.domain.exception.RecipeNotFoundException;
 import com.yumatic.backend.domain.model.Ingredient;
 import com.yumatic.backend.domain.model.Recipe;
@@ -10,6 +11,8 @@ import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.domain.repository.IngredientRepository;
 import com.yumatic.backend.domain.repository.RecipeRepository;
 import com.yumatic.backend.domain.service.AuthenticatedUserProvider;
+import com.yumatic.backend.domain.service.GenerationClient;
+import com.yumatic.backend.domain.service.UserService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -34,6 +37,12 @@ public class RecipeServiceImplTest {
     private RecipeRepository recipeRepository;
 
     @Mock
+    private GenerationClient generationClient;
+
+    @Mock
+    private UserService userService;
+
+    @Mock
     private IngredientRepository ingredientRepository;
 
     @Mock
@@ -41,6 +50,65 @@ public class RecipeServiceImplTest {
 
     @InjectMocks
     private RecipeServiceImpl underTest;
+
+    @Nested
+    @DisplayName("generate()")
+    class GenerateTests {
+        @Test
+        @DisplayName("Should return generated recipe if user has enough tokens")
+        void shouldReturnGeneratedRecipeIfUserHasEnoughTokens() {
+            // Arrange
+            Recipe recipeRequest = new Recipe(
+                    null,
+                    null,
+                    null,
+                    null,
+                    MealType.LUNCH,
+                    DietType.OMNIVORE,
+                    500,
+                    List.of(new Ingredient(1L, "Steak", IngredientCategory.MEATS)),
+                    null,
+                    null
+            );
+
+            Recipe recipeResponse = new Recipe(
+                    null,
+                    null,
+                    "Steak",
+                    "Description",
+                    MealType.LUNCH,
+                    DietType.OMNIVORE,
+                    500,
+                    List.of(new Ingredient(1L, "Steak", IngredientCategory.MEATS)),
+                    "Preparation",
+                    "Serve Hot"
+            );
+
+            when(userService.hasGenerationTokens()).thenReturn(true);
+            when(generationClient.generateRecipe(recipeRequest)).thenReturn(recipeResponse);
+
+            // Act
+            Recipe result = underTest.generate(recipeRequest);
+
+            // Assert
+            verify(userService).hasGenerationTokens();
+            verify(generationClient).generateRecipe(recipeRequest);
+
+            assertThat(result).isEqualTo(recipeResponse);
+        }
+
+        @Test
+        @DisplayName("Should throw NoGenerationTokensLeftException when user has not enough tokens")
+        void shouldThrowNoGenerationTokensLeftExceptionWhenUserHasNotEnoughTokens() {
+            // Arrange
+            when(userService.hasGenerationTokens()).thenReturn(false);
+
+            // Act & Assert
+            assertThatThrownBy(() -> underTest.generate(new Recipe()))
+                    .isInstanceOf(NoGenerationTokensLeftException.class)
+                    .hasMessage("You used all your generation tokens for today. Try again tomorrow.");
+        }
+    }
 
     @Nested
     @DisplayName("findById()")
@@ -54,7 +122,9 @@ public class RecipeServiceImplTest {
                     UUID.randomUUID(),
                     "user@example.com",
                     "Test User",
-                    "TestPassword123"
+                    "TestPassword123",
+                    (byte) 3,
+                    null
             );
             List<Ingredient> ingredients = List.of(
                     new Ingredient(1L, "Steak", IngredientCategory.MEATS),
@@ -118,7 +188,7 @@ public class RecipeServiceImplTest {
         void shouldReturnListOfRecipesForGivenUserId() {
             // Arrange
             UUID userId = UUID.randomUUID();
-            User user = new User(userId, "user@example.com", "Test User", "TestPassword123");
+            User user = new User(userId, "user@example.com", "Test User", "TestPassword123", (byte) 3, null);
 
             List<Recipe> recipes = List.of(
                     new Recipe(
@@ -191,7 +261,9 @@ public class RecipeServiceImplTest {
                     UUID.randomUUID(),
                     "test@example.com",
                     "Test User",
-                    "TestPassword123"
+                    "TestPassword123",
+                    (byte) 3,
+                    null
             );
 
             List<Ingredient> inputIngredients = List.of(
@@ -240,7 +312,7 @@ public class RecipeServiceImplTest {
 
             Recipe recipe = new Recipe(
                     id,
-                    new User(UUID.randomUUID(), "test@example.com", "Test User", "TestPassword123"),
+                    new User(UUID.randomUUID(), "test@example.com", "Test User", "TestPassword123", (byte) 3, null),
                     "Recipe",
                     "Description",
                     MealType.LUNCH,

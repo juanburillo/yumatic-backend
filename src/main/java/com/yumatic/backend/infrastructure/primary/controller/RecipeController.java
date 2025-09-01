@@ -6,7 +6,6 @@ import com.yumatic.backend.infrastructure.primary.dto.GenerateRecipeRequest;
 import com.yumatic.backend.infrastructure.primary.dto.GenerateRecipeResponse;
 import com.yumatic.backend.infrastructure.primary.dto.SaveRecipeRequest;
 import com.yumatic.backend.infrastructure.primary.dto.SaveRecipeResponse;
-import com.yumatic.backend.infrastructure.secondary.openai.client.OpenAiClient;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -24,7 +23,10 @@ public class RecipeController {
 
     private final RecipeService recipeService; // Persistence.
 
-    private final OpenAiClient openAiClient; // Generation.
+    @PostMapping("/generate")
+    public GenerateRecipeResponse generate(@Valid @RequestBody GenerateRecipeRequest request) {
+        return toGenerateResponseDto(recipeService.generate(toDomain(request)));
+    }
 
     @GetMapping
     public Object findRecipes(
@@ -57,13 +59,6 @@ public class RecipeController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@RequestParam UUID id) {
         recipeService.deleteById(id);
-    }
-
-    @PostMapping("/generate")
-    public GenerateRecipeResponse generate(@Valid @RequestBody GenerateRecipeRequest request) {
-        validateMealType(request.getMealType());
-        validateDietType(request.getDietType());
-        return openAiClient.generateRecipe(request);
     }
 
 }

@@ -2,6 +2,8 @@ package com.yumatic.backend.infrastructure.secondary.openai.client;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.yumatic.backend.domain.model.Recipe;
+import com.yumatic.backend.domain.service.GenerationClient;
 import com.yumatic.backend.infrastructure.primary.dto.GenerateRecipeRequest;
 import com.yumatic.backend.infrastructure.primary.dto.GenerateRecipeResponse;
 import com.yumatic.backend.infrastructure.secondary.openai.dto.ChatRequest;
@@ -13,9 +15,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import static com.yumatic.backend.infrastructure.mapper.RecipeMapper.toDomain;
+import static com.yumatic.backend.infrastructure.mapper.RecipeMapper.toGenerateRequestDto;
+
 @Component
 @RequiredArgsConstructor
-public class OpenAiClient {
+public class OpenAiClient implements GenerationClient {
 
     private final WebClient openAiWebClient;
 
@@ -27,9 +32,9 @@ public class OpenAiClient {
 
     private static final Logger log = LoggerFactory.getLogger(OpenAiClient.class);
 
-    public GenerateRecipeResponse generateRecipe(GenerateRecipeRequest generateRecipeRequest) {
+    public Recipe generateRecipe(Recipe recipe) {
         // Convert the RecipeRequest into a ChatRequest for OpenAI.
-        ChatRequest chatRequest = toChatRequest(generateRecipeRequest);
+        ChatRequest chatRequest = toChatRequest(toGenerateRequestDto(recipe));
 
         // Send the request to the OpenAI API.
         ChatResponse chatResponse = openAiWebClient.post()
@@ -49,7 +54,8 @@ public class OpenAiClient {
 
         // Attempt to parse JSON response.
         try {
-            return new ObjectMapper().readValue(jsonResponse, GenerateRecipeResponse.class);
+            GenerateRecipeResponse response = new ObjectMapper().readValue(jsonResponse, GenerateRecipeResponse.class);
+            return toDomain(response);
         } catch (JsonProcessingException e) {
             log.error("Error parsing recipe response JSON: {}", e.getMessage());
             return null;
