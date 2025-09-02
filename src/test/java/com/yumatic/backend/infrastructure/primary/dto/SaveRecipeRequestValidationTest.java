@@ -58,7 +58,7 @@ class SaveRecipeRequestValidationTest {
         @DisplayName("Null title should fail validation")
         void nullTitleShouldFailValidation() {
             // Arrange
-            String validationMessage = "Title must be specified";
+            String validationMessage = "Title must be specified.";
 
             SaveRecipeRequest request = buildValidRequest();
             request.setTitle(null);
@@ -76,7 +76,7 @@ class SaveRecipeRequestValidationTest {
         @DisplayName("Blank title should fail validation")
         void blankTitleShouldFailValidation() {
             // Arrange
-            String validationMessage = "Title must be specified";
+            String validationMessage = "Title must be specified.";
 
             SaveRecipeRequest request = buildValidRequest();
             request.setTitle(" ");
@@ -94,7 +94,7 @@ class SaveRecipeRequestValidationTest {
         @DisplayName("Long title should fail validation")
         void longTitleShouldFailValidation() {
             // Arrange
-            String validationMessage = "Title must not exceed 255 characters";
+            String validationMessage = "Title must not exceed 255 characters.";
 
             SaveRecipeRequest request = buildValidRequest();
             request.setTitle("a".repeat(256));
@@ -116,7 +116,7 @@ class SaveRecipeRequestValidationTest {
         @DisplayName("Null description should fail validation")
         void nullDescriptionShouldFailValidation() {
             // Arrange
-            String validationMessage = "Description must be specified";
+            String validationMessage = "Description must be specified.";
 
             SaveRecipeRequest request = buildValidRequest();
             request.setDescription(null);
@@ -134,7 +134,7 @@ class SaveRecipeRequestValidationTest {
         @DisplayName("Blank description should fail validation")
         void blankDescriptionShouldFailValidation() {
             // Arrange
-            String validationMessage = "Description must be specified";
+            String validationMessage = "Description must be specified.";
 
             SaveRecipeRequest request = buildValidRequest();
             request.setDescription(" ");
@@ -152,7 +152,7 @@ class SaveRecipeRequestValidationTest {
         @DisplayName("Long description should fail validation")
         void longDescriptionShouldFailValidation() {
             // Arrange
-            String validationMessage = "Description must not exceed 255 characters";
+            String validationMessage = "Description must not exceed 255 characters.";
 
             SaveRecipeRequest request = buildValidRequest();
             request.setDescription("a".repeat(256));
@@ -174,7 +174,7 @@ class SaveRecipeRequestValidationTest {
         @DisplayName("Null meal type should fail validation")
         void nullMealTypeShouldFailValidation() {
             // Arrange
-            String validationMessage = "Meal type must be specified";
+            String validationMessage = "Meal type must be specified.";
 
             SaveRecipeRequest request = buildValidRequest();
             request.setMealType(null);
@@ -192,7 +192,7 @@ class SaveRecipeRequestValidationTest {
         @DisplayName("Blank meal type should fail validation")
         void blankMealTypeShouldFailValidation() {
             // Arrange
-            String validationMessage = "Meal type must be specified";
+            String validationMessage = "Meal type must be specified.";
 
             SaveRecipeRequest request = buildValidRequest();
             request.setMealType(" ");
@@ -210,7 +210,7 @@ class SaveRecipeRequestValidationTest {
         @DisplayName("Long meal type should fail validation")
         void longMealTypeShouldFailValidation() {
             // Arrange
-            String validationMessage = "Meal type must not exceed 32 characters";
+            String validationMessage = "Meal type must not exceed 32 characters.";
 
             SaveRecipeRequest request = buildValidRequest();
             request.setMealType("a".repeat(33));
@@ -232,7 +232,7 @@ class SaveRecipeRequestValidationTest {
         @DisplayName("Null diet type should fail validation")
         void nullDietTypeShouldFailValidation() {
             // Arrange
-            String validationMessage = "Diet type must be specified";
+            String validationMessage = "Diet type must be specified.";
 
             SaveRecipeRequest request = buildValidRequest();
             request.setDietType(null);
@@ -250,7 +250,7 @@ class SaveRecipeRequestValidationTest {
         @DisplayName("Blank diet type should fail validation")
         void blankDietTypeShouldFailValidation() {
             // Arrange
-            String validationMessage = "Diet type must be specified";
+            String validationMessage = "Diet type must be specified.";
 
             SaveRecipeRequest request = buildValidRequest();
             request.setDietType(" ");
@@ -268,7 +268,7 @@ class SaveRecipeRequestValidationTest {
         @DisplayName("Long diet type should fail validation")
         void longDietTypeShouldFailValidation() {
             // Arrange
-            String validationMessage = "Diet type must not exceed 32 characters";
+            String validationMessage = "Diet type must not exceed 32 characters.";
 
             SaveRecipeRequest request = buildValidRequest();
             request.setDietType("a".repeat(33));
@@ -290,7 +290,7 @@ class SaveRecipeRequestValidationTest {
         @DisplayName("Null calories should fail validation")
         void nullCaloriesShouldFailValidation() {
             // Arrange
-            String validationMessage = "Calories must be specified";
+            String validationMessage = "Calories must be specified.";
 
             SaveRecipeRequest request = buildValidRequest();
             request.setCalories(null);
@@ -308,7 +308,7 @@ class SaveRecipeRequestValidationTest {
         @DisplayName("Low calories should fail validation")
         void lowCaloriesShouldFailValidation() {
             // Arrange
-            String validationMessage = "Calories must be at least 1";
+            String validationMessage = "Calories must be at least 1.";
 
             SaveRecipeRequest request = buildValidRequest();
             request.setCalories(0);
@@ -326,7 +326,7 @@ class SaveRecipeRequestValidationTest {
         @DisplayName("High calories should fail validation")
         void highCaloriesShouldFailValidation() {
             // Arrange
-            String validationMessage = "Calories must be at most 3500";
+            String validationMessage = "Calories must be at most 3500.";
 
             SaveRecipeRequest request = buildValidRequest();
             request.setCalories(5000);
@@ -348,7 +348,7 @@ class SaveRecipeRequestValidationTest {
         @DisplayName("Null ingredients should fail validation")
         void nullIngredientsShouldFailValidation() {
             // Arrange
-            String validationMessage = "Ingredients must be specified";
+            String validationMessage = "Ingredients must be specified.";
 
             SaveRecipeRequest request = buildValidRequest();
             request.setIngredients(null);
@@ -366,7 +366,7 @@ class SaveRecipeRequestValidationTest {
         @DisplayName("Empty ingredients should fail validation")
         void emptyIngredientsShouldFailValidation() {
             // Arrange
-            String validationMessage = "Ingredients must be specified";
+            String validationMessage = "Ingredients must be specified.";
 
             SaveRecipeRequest request = buildValidRequest();
             request.setIngredients(List.of());
@@ -384,7 +384,7 @@ class SaveRecipeRequestValidationTest {
         @DisplayName("Blank ingredient should fail validation")
         void blankIngredientShouldFailValidation() {
             // Arrange
-            String validationMessage = "Every ingredient must be specified";
+            String validationMessage = "Every ingredient must be specified.";
 
             SaveRecipeRequest request = buildValidRequest();
             request.setIngredients(List.of("Steak", " "));
@@ -406,7 +406,7 @@ class SaveRecipeRequestValidationTest {
         @DisplayName("Null preparation guide should fail validation")
         void nullPreparationGuideShouldFailValidation() {
             // Arrange
-            String validationMessage = "Preparation guide must be specified";
+            String validationMessage = "Preparation guide must be specified.";
 
             SaveRecipeRequest request = buildValidRequest();
             request.setPreparationGuide(null);
@@ -424,7 +424,7 @@ class SaveRecipeRequestValidationTest {
         @DisplayName("Blank preparation guide should fail validation")
         void blankPreparationGuideShouldFailValidation() {
             // Arrange
-            String validationMessage = "Preparation guide must be specified";
+            String validationMessage = "Preparation guide must be specified.";
 
             SaveRecipeRequest request = buildValidRequest();
             request.setPreparationGuide(" ");
@@ -446,7 +446,7 @@ class SaveRecipeRequestValidationTest {
         @DisplayName("Long final tips should fail validation")
         void longFinalTipsShouldFailValidation() {
             // Arrange
-            String validationMessage = "Final tips must not exceed 255 characters";
+            String validationMessage = "Final tips must not exceed 255 characters.";
 
             SaveRecipeRequest request = buildValidRequest();
             request.setFinalTips("a".repeat(256));

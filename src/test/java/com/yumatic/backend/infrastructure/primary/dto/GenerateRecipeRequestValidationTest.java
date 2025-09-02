@@ -56,7 +56,7 @@ class GenerateRecipeRequestValidationTest {
         @DisplayName("Null ingredients should fail validation")
         void nullIngredientsShouldFailValidation() {
             // Arrange
-            String validationMessage = "Ingredients must be specified";
+            String validationMessage = "Ingredients must be specified.";
 
             GenerateRecipeRequest request = buildValidRequest();
             request.setIngredients(null);
@@ -74,7 +74,7 @@ class GenerateRecipeRequestValidationTest {
         @DisplayName("Empty ingredients should fail validation")
         void emptyIngredientsShouldFailValidation() {
             // Arrange
-            String validationMessage = "Ingredients must be specified";
+            String validationMessage = "Ingredients must be specified.";
 
             GenerateRecipeRequest request = buildValidRequest();
             request.setIngredients(List.of());
@@ -92,7 +92,7 @@ class GenerateRecipeRequestValidationTest {
         @DisplayName("Blank ingredient should fail validation")
         void blankIngredientShouldFailValidation() {
             // Arrange
-            String validationMessage = "Every ingredient must be specified";
+            String validationMessage = "Every ingredient must be specified.";
 
             GenerateRecipeRequest request = buildValidRequest();
             request.setIngredients(List.of("Steak", " "));
@@ -114,7 +114,7 @@ class GenerateRecipeRequestValidationTest {
         @DisplayName("Null meal type should fail validation")
         void nullMealTypeShouldFailValidation() {
             // Arrange
-            String validationMessage = "Meal type must be specified";
+            String validationMessage = "Meal type must be specified.";
 
             GenerateRecipeRequest request = buildValidRequest();
             request.setMealType(null);
@@ -132,7 +132,7 @@ class GenerateRecipeRequestValidationTest {
         @DisplayName("Blank meal type should fail validation")
         void blankMealTypeShouldFailValidation() {
             // Arrange
-            String validationMessage = "Meal type must be specified";
+            String validationMessage = "Meal type must be specified.";
 
             GenerateRecipeRequest request = buildValidRequest();
             request.setMealType(" ");
@@ -150,7 +150,7 @@ class GenerateRecipeRequestValidationTest {
         @DisplayName("Long meal type should fail validation")
         void longMealTypeShouldFailValidation() {
             // Arrange
-            String validationMessage = "Meal type must not exceed 32 characters";
+            String validationMessage = "Meal type must not exceed 32 characters.";
 
             GenerateRecipeRequest request = buildValidRequest();
             request.setMealType("a".repeat(33));
@@ -172,7 +172,7 @@ class GenerateRecipeRequestValidationTest {
         @DisplayName("Null diet type should fail validation")
         void nullDietTypeShouldFailValidation() {
             // Arrange
-            String validationMessage = "Diet type must be specified";
+            String validationMessage = "Diet type must be specified.";
 
             GenerateRecipeRequest request = buildValidRequest();
             request.setDietType(null);
@@ -190,7 +190,7 @@ class GenerateRecipeRequestValidationTest {
         @DisplayName("Blank diet type should fail validation")
         void blankDietTypeShouldFailValidation() {
             // Arrange
-            String validationMessage = "Diet type must be specified";
+            String validationMessage = "Diet type must be specified.";
 
             GenerateRecipeRequest request = buildValidRequest();
             request.setDietType(" ");
@@ -208,7 +208,7 @@ class GenerateRecipeRequestValidationTest {
         @DisplayName("Long diet type should fail validation")
         void longDietTypeShouldFailValidation() {
             // Arrange
-            String validationMessage = "Diet type must not exceed 32 characters";
+            String validationMessage = "Diet type must not exceed 32 characters.";
 
             GenerateRecipeRequest request = buildValidRequest();
             request.setDietType("a".repeat(33));
@@ -230,7 +230,7 @@ class GenerateRecipeRequestValidationTest {
         @DisplayName("Null calories should fail validation")
         void nullCaloriesShouldFailValidation() {
             // Arrange
-            String validationMessage = "Calories must be specified";
+            String validationMessage = "Calories must be specified.";
 
             GenerateRecipeRequest request = buildValidRequest();
             request.setCalories(null);
@@ -248,7 +248,7 @@ class GenerateRecipeRequestValidationTest {
         @DisplayName("Low calories should fail validation")
         void lowCaloriesShouldFailValidation() {
             // Arrange
-            String validationMessage = "Calories must be at least 1";
+            String validationMessage = "Calories must be at least 1.";
 
             GenerateRecipeRequest request = buildValidRequest();
             request.setCalories(0);
@@ -266,7 +266,7 @@ class GenerateRecipeRequestValidationTest {
         @DisplayName("High calories should fail validation")
         void highCaloriesShouldFailValidation() {
             // Arrange
-            String validationMessage = "Calories must be at most 3500";
+            String validationMessage = "Calories must be at most 3500.";
 
             GenerateRecipeRequest request = buildValidRequest();
             request.setCalories(5000);

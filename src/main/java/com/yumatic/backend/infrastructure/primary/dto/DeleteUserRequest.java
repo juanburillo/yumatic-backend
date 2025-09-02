@@ -13,12 +13,12 @@ import lombok.NoArgsConstructor;
 public class DeleteUserRequest {
 
     @NotBlank(
-            message = "Password must be specified",
+            message = "Password must be specified.",
             groups = ValidationSequences.BasicValidation.class
     )
     @Size(
             max = 128,
-            message = "Password must not exceed 128 characters",
+            message = "Password must not exceed 128 characters.",
             groups = ValidationSequences.SizeValidation.class
     )
     private String password;

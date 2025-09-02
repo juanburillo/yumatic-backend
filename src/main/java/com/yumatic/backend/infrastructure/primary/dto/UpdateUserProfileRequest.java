@@ -15,32 +15,32 @@ import lombok.NoArgsConstructor;
 public class UpdateUserProfileRequest {
 
     @NotBlank(
-            message = "Email must be specified",
+            message = "Email must be specified.",
             groups = ValidationSequences.BasicValidation.class
     )
     @Size(
             max = 254,
-            message = "Email must not exceed 254 characters",
+            message = "Email must not exceed 254 characters.",
             groups = ValidationSequences.SizeValidation.class
     )
     @Email(
-            message = "Must provide a valid email",
+            message = "Must provide a valid email.",
             groups = ValidationSequences.FormatValidation.class
     )
     private String email;
 
     @NotBlank(
-            message = "Name must be specified",
+            message = "Name must be specified.",
             groups = ValidationSequences.BasicValidation.class
     )
     @Size(
             max = 32,
-            message = "Name must not exceed 32 characters",
+            message = "Name must not exceed 32 characters.",
             groups = ValidationSequences.SizeValidation.class
     )
     @Pattern(
             regexp = "^[a-zA-Z\\s'-]+$",
-            message = "Name must only contain letters, spaces, hyphens, and apostrophes",
+            message = "Name must only contain letters, spaces, hyphens, and apostrophes.",
             groups = ValidationSequences.PatternValidation.class
     )
     private String name;

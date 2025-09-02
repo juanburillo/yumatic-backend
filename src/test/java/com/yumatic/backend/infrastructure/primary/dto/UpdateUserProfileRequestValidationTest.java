@@ -71,10 +71,10 @@ public class UpdateUserProfileRequestValidationTest {
 
         static Stream<Arguments> provideInvalidEmails() {
             return Stream.of(
-                    Arguments.of(null, "Email must be specified"),
-                    Arguments.of(" ", "Email must be specified"),
-                    Arguments.of("invalid-email", "Must provide a valid email"),
-                    Arguments.of("a".repeat(243) + "@example.com", "Email must not exceed 254 characters")
+                    Arguments.of(null, "Email must be specified."),
+                    Arguments.of(" ", "Email must be specified."),
+                    Arguments.of("invalid-email", "Must provide a valid email."),
+                    Arguments.of("a".repeat(243) + "@example.com", "Email must not exceed 254 characters.")
             );
         }
     }
@@ -101,10 +101,10 @@ public class UpdateUserProfileRequestValidationTest {
 
         static Stream<Arguments> provideInvalidNames() {
             return Stream.of(
-                    Arguments.of(null, "Name must be specified"),
-                    Arguments.of(" ", "Name must be specified"),
-                    Arguments.of("Test123!", "Name must only contain letters, spaces, hyphens, and apostrophes"),
-                    Arguments.of("a".repeat(33), "Name must not exceed 32 characters")
+                    Arguments.of(null, "Name must be specified."),
+                    Arguments.of(" ", "Name must be specified."),
+                    Arguments.of("Test123!", "Name must only contain letters, spaces, hyphens, and apostrophes."),
+                    Arguments.of("a".repeat(33), "Name must not exceed 32 characters.")
             );
         }
     }

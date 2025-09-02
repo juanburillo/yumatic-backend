@@ -13,23 +13,23 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class RegisterUserRequest {
 
-    @NotBlank(message = "Email must be specified")
-    @Size(max = 254, message = "Email must not exceed 254 characters")
-    @Email(message = "Must provide a valid email")
+    @NotBlank(message = "Email must be specified.")
+    @Size(max = 254, message = "Email must not exceed 254 characters.")
+    @Email(message = "Must provide a valid email.")
     private String email;
 
-    @NotBlank(message = "Name must be specified")
-    @Size(max = 32, message = "Name must not exceed 32 characters")
+    @NotBlank(message = "Name must be specified.")
+    @Size(max = 32, message = "Name must not exceed 32 characters.")
     @Pattern(
             regexp = "^[a-zA-Z\\s'-]+$",
-            message = "Name must only contain letters, spaces, hyphens, and apostrophes")
+            message = "Name must only contain letters, spaces, hyphens, and apostrophes.")
     private String name;
 
-    @NotBlank(message = "Password must be specified")
-    @Size(min = 8, max = 128, message = "Password must be between 8 and 128 characters")
+    @NotBlank(message = "Password must be specified.")
+    @Size(min = 8, max = 128, message = "Password must be between 8 and 128 characters.")
     @Pattern(
             regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).+$",
-            message = "Password must contain at least one uppercase letter, one lowercase letter, and one number"
+            message = "Password must contain at least one uppercase letter, one lowercase letter, and one number."
     )
     private String password;
 

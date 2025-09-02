@@ -12,20 +12,20 @@ import java.util.List;
 @AllArgsConstructor
 public class GenerateRecipeRequest {
 
-    @NotEmpty(message = "Ingredients must be specified")
-    private List<@NotBlank(message = "Every ingredient must be specified") String> ingredients;
+    @NotEmpty(message = "Ingredients must be specified.")
+    private List<@NotBlank(message = "Every ingredient must be specified.") String> ingredients;
 
-    @NotBlank(message = "Meal type must be specified")
-    @Size(max = 32, message = "Meal type must not exceed 32 characters")
+    @NotBlank(message = "Meal type must be specified.")
+    @Size(max = 32, message = "Meal type must not exceed 32 characters.")
     private String mealType;
 
-    @NotBlank(message = "Diet type must be specified")
-    @Size(max = 32, message = "Diet type must not exceed 32 characters")
+    @NotBlank(message = "Diet type must be specified.")
+    @Size(max = 32, message = "Diet type must not exceed 32 characters.")
     private String dietType;
 
-    @NotNull(message = "Calories must be specified")
-    @Min(value = 1, message = "Calories must be at least 1")
-    @Max(value = 3500, message = "Calories must be at most 3500")
+    @NotNull(message = "Calories must be specified.")
+    @Min(value = 1, message = "Calories must be at least 1.")
+    @Max(value = 3500, message = "Calories must be at most 3500.")
     private Integer calories;
 
 }

@@ -67,8 +67,8 @@ public class UpdateUserPasswordRequestValidationTest {
 
     static Stream<Arguments> provideInvalidCurrentPasswords() {
         return Stream.of(
-                Arguments.of(null, "Current password must be specified"),
-                Arguments.of(" ", "Current password must be specified")
+                Arguments.of(null, "Current password must be specified."),
+                Arguments.of(" ", "Current password must be specified.")
         );
     }
 
@@ -91,13 +91,13 @@ public class UpdateUserPasswordRequestValidationTest {
 
     static Stream<Arguments> provideInvalidNewPasswords() {
         return Stream.of(
-                Arguments.of(null, "New password must be specified"),
-                Arguments.of(" ", "New password must be specified"),
-                Arguments.of("lowercase1", "New password must contain at least one uppercase letter, one lowercase letter, and one number"),
-                Arguments.of("UPPERCASE1", "New password must contain at least one uppercase letter, one lowercase letter, and one number"),
-                Arguments.of("NoDigitsHere", "New password must contain at least one uppercase letter, one lowercase letter, and one number"),
-                Arguments.of("Pass1", "New password must be between 8 and 128 characters"),
-                Arguments.of("Aa1".repeat(43), "New password must be between 8 and 128 characters") // 129 chars.
+                Arguments.of(null, "New password must be specified."),
+                Arguments.of(" ", "New password must be specified."),
+                Arguments.of("lowercase1", "New password must contain at least one uppercase letter, one lowercase letter, and one number."),
+                Arguments.of("UPPERCASE1", "New password must contain at least one uppercase letter, one lowercase letter, and one number."),
+                Arguments.of("NoDigitsHere", "New password must contain at least one uppercase letter, one lowercase letter, and one number."),
+                Arguments.of("Pass1", "New password must be between 8 and 128 characters."),
+                Arguments.of("Aa1".repeat(43), "New password must be between 8 and 128 characters.") // 129 chars.
         );
     }
     

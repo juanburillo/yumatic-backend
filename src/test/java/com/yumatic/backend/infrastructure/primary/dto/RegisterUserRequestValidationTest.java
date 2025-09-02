@@ -71,10 +71,10 @@ class RegisterUserRequestValidationTest {
 
         static Stream<Arguments> provideInvalidEmails() {
             return Stream.of(
-                    Arguments.of(null, "Email must be specified"),
-                    Arguments.of(" ", "Email must be specified"),
-                    Arguments.of("invalid-email", "Must provide a valid email"),
-                    Arguments.of("a".repeat(243) + "@example.com", "Email must not exceed 254 characters")
+                    Arguments.of(null, "Email must be specified."),
+                    Arguments.of(" ", "Email must be specified."),
+                    Arguments.of("invalid-email", "Must provide a valid email."),
+                    Arguments.of("a".repeat(243) + "@example.com", "Email must not exceed 254 characters.")
             );
         }
     }
@@ -101,10 +101,10 @@ class RegisterUserRequestValidationTest {
 
         static Stream<Arguments> provideInvalidNames() {
             return Stream.of(
-                    Arguments.of(null, "Name must be specified"),
-                    Arguments.of(" ", "Name must be specified"),
-                    Arguments.of("Test123!", "Name must only contain letters, spaces, hyphens, and apostrophes"),
-                    Arguments.of("a".repeat(33), "Name must not exceed 32 characters")
+                    Arguments.of(null, "Name must be specified."),
+                    Arguments.of(" ", "Name must be specified."),
+                    Arguments.of("Test123!", "Name must only contain letters, spaces, hyphens, and apostrophes."),
+                    Arguments.of("a".repeat(33), "Name must not exceed 32 characters.")
             );
         }
     }
@@ -131,13 +131,13 @@ class RegisterUserRequestValidationTest {
 
         static Stream<Arguments> provideInvalidPasswords() {
             return Stream.of(
-                    Arguments.of(null, "Password must be specified"),
-                    Arguments.of(" ", "Password must be specified"),
-                    Arguments.of("lowercase1", "Password must contain at least one uppercase letter, one lowercase letter, and one number"),
-                    Arguments.of("UPPERCASE1", "Password must contain at least one uppercase letter, one lowercase letter, and one number"),
-                    Arguments.of("NoDigitsHere", "Password must contain at least one uppercase letter, one lowercase letter, and one number"),
-                    Arguments.of("Pass1", "Password must be between 8 and 128 characters"),
-                    Arguments.of("Aa1".repeat(43), "Password must be between 8 and 128 characters") // 129 chars
+                    Arguments.of(null, "Password must be specified."),
+                    Arguments.of(" ", "Password must be specified."),
+                    Arguments.of("lowercase1", "Password must contain at least one uppercase letter, one lowercase letter, and one number."),
+                    Arguments.of("UPPERCASE1", "Password must contain at least one uppercase letter, one lowercase letter, and one number."),
+                    Arguments.of("NoDigitsHere", "Password must contain at least one uppercase letter, one lowercase letter, and one number."),
+                    Arguments.of("Pass1", "Password must be between 8 and 128 characters."),
+                    Arguments.of("Aa1".repeat(43), "Password must be between 8 and 128 characters.") // 129 chars
             );
         }
     }

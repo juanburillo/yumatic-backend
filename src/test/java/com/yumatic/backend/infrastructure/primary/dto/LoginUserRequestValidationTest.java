@@ -70,10 +70,10 @@ class LoginUserRequestValidationTest {
 
         static Stream<Arguments> provideInvalidEmails() {
             return Stream.of(
-                    Arguments.of(null, "Email must be specified"),
-                    Arguments.of(" ", "Email must be specified"),
-                    Arguments.of("invalid-email", "Must provide a valid email"),
-                    Arguments.of("a".repeat(243) + "@example.com", "Email must not exceed 254 characters")
+                    Arguments.of(null, "Email must be specified."),
+                    Arguments.of(" ", "Email must be specified."),
+                    Arguments.of("invalid-email", "Must provide a valid email."),
+                    Arguments.of("a".repeat(243) + "@example.com", "Email must not exceed 254 characters.")
             );
         }
     }
@@ -100,9 +100,9 @@ class LoginUserRequestValidationTest {
 
         static Stream<Arguments> provideInvalidPasswords() {
             return Stream.of(
-                    Arguments.of(null, "Password must be specified"),
-                    Arguments.of(" ", "Password must be specified"),
-                    Arguments.of("aA1".repeat(43), "Password must not exceed 128 characters")
+                    Arguments.of(null, "Password must be specified."),
+                    Arguments.of(" ", "Password must be specified."),
+                    Arguments.of("aA1".repeat(43), "Password must not exceed 128 characters.")
             );
         }
     }

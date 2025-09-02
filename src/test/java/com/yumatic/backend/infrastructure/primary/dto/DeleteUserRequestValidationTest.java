@@ -33,7 +33,7 @@ public class DeleteUserRequestValidationTest {
     }
 
     @Test
-    @DisplayName("Valid request should have no violations")
+    @DisplayName("Valid request should have no violations.")
     void validRequestShouldHaveNoViolations() {
         // Arrange
         DeleteUserRequest request = buildValidRequest();
@@ -64,8 +64,8 @@ public class DeleteUserRequestValidationTest {
 
     static Stream<Arguments> provideInvalidPasswords() {
         return Stream.of(
-                Arguments.of(null, "Password must be specified"),
-                Arguments.of(" ", "Password must be specified")
+                Arguments.of(null, "Password must be specified."),
+                Arguments.of(" ", "Password must be specified.")
         );
     }
 
