@@ -1,5 +1,6 @@
 package com.yumatic.backend.application.service;
 
+import com.yumatic.backend.domain.enums.Language;
 import com.yumatic.backend.domain.exception.IngredientNotFoundException;
 import com.yumatic.backend.domain.exception.NoGenerationTokensLeftException;
 import com.yumatic.backend.domain.exception.RecipeNotFoundException;
@@ -32,9 +33,9 @@ public class RecipeServiceImpl implements RecipeService {
     private final AuthenticatedUserProvider authUserProvider;
 
     @Override
-    public Recipe generate(Recipe recipe) {
+    public Recipe generate(Recipe recipe, Language lang) {
         if (userService.hasGenerationTokens()) {
-            return generationClient.generateRecipe(recipe);
+            return generationClient.generateRecipe(recipe, lang);
         } else {
             throw new NoGenerationTokensLeftException();
         }

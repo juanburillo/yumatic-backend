@@ -2,6 +2,7 @@ package com.yumatic.backend.application.service;
 
 import com.yumatic.backend.domain.enums.DietType;
 import com.yumatic.backend.domain.enums.IngredientCategory;
+import com.yumatic.backend.domain.enums.Language;
 import com.yumatic.backend.domain.enums.MealType;
 import com.yumatic.backend.domain.exception.NoGenerationTokensLeftException;
 import com.yumatic.backend.domain.exception.RecipeNotFoundException;
@@ -85,14 +86,14 @@ public class RecipeServiceImplTest {
             );
 
             when(userService.hasGenerationTokens()).thenReturn(true);
-            when(generationClient.generateRecipe(recipeRequest)).thenReturn(recipeResponse);
+            when(generationClient.generateRecipe(recipeRequest, Language.ENGLISH)).thenReturn(recipeResponse);
 
             // Act
-            Recipe result = underTest.generate(recipeRequest);
+            Recipe result = underTest.generate(recipeRequest, Language.ENGLISH);
 
             // Assert
             verify(userService).hasGenerationTokens();
-            verify(generationClient).generateRecipe(recipeRequest);
+            verify(generationClient).generateRecipe(recipeRequest, Language.ENGLISH);
 
             assertThat(result).isEqualTo(recipeResponse);
         }
@@ -104,7 +105,7 @@ public class RecipeServiceImplTest {
             when(userService.hasGenerationTokens()).thenReturn(false);
 
             // Act & Assert
-            assertThatThrownBy(() -> underTest.generate(new Recipe()))
+            assertThatThrownBy(() -> underTest.generate(new Recipe(), Language.ENGLISH))
                     .isInstanceOf(NoGenerationTokensLeftException.class)
                     .hasMessage("You used all your generation tokens for today. Try again tomorrow.");
         }

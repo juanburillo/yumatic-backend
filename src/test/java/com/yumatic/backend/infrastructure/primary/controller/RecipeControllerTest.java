@@ -2,6 +2,7 @@ package com.yumatic.backend.infrastructure.primary.controller;
 
 import com.yumatic.backend.domain.enums.DietType;
 import com.yumatic.backend.domain.enums.IngredientCategory;
+import com.yumatic.backend.domain.enums.Language;
 import com.yumatic.backend.domain.enums.MealType;
 import com.yumatic.backend.domain.model.Ingredient;
 import com.yumatic.backend.domain.model.Recipe;
@@ -63,13 +64,13 @@ class RecipeControllerTest {
                     "Serve hot."
             );
 
-            when(recipeService.generate(toDomain(request))).thenReturn(toDomain(response));
+            when(recipeService.generate(toDomain(request), Language.ENGLISH)).thenReturn(toDomain(response));
 
             // Act
-            GenerateRecipeResponse result = underTest.generate(request);
+            GenerateRecipeResponse result = underTest.generate(request, String.valueOf(Language.ENGLISH));
 
             // Assert
-            verify(recipeService).generate(toDomain(request));
+            verify(recipeService).generate(toDomain(request),Language.ENGLISH);
 
             assertThat(result)
                     .isNotNull()
@@ -91,7 +92,7 @@ class RecipeControllerTest {
             );
 
             // Act & Assert
-            assertThatThrownBy(() -> underTest.generate(request))
+            assertThatThrownBy(() -> underTest.generate(request, String.valueOf(Language.ENGLISH)))
                     .isInstanceOf(ResponseStatusException.class)
                     .hasMessage("400 BAD_REQUEST \"Invalid meal type: " + invalidMealType + "\"");
         }
@@ -110,7 +111,7 @@ class RecipeControllerTest {
             );
 
             // Act & Assert
-            assertThatThrownBy(() -> underTest.generate(request))
+            assertThatThrownBy(() -> underTest.generate(request, String.valueOf(Language.ENGLISH)))
                     .isInstanceOf(ResponseStatusException.class)
                     .hasMessage("400 BAD_REQUEST \"Invalid diet type: " + invalidDietType + "\"");
         }

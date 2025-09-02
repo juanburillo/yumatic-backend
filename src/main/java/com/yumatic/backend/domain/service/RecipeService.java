@@ -1,5 +1,6 @@
 package com.yumatic.backend.domain.service;
 
+import com.yumatic.backend.domain.enums.Language;
 import com.yumatic.backend.domain.model.Recipe;
 
 import java.util.List;
@@ -7,7 +8,7 @@ import java.util.UUID;
 
 public interface RecipeService {
 
-    Recipe generate(Recipe recipe);
+    Recipe generate(Recipe recipe, Language lang);
 
     Recipe findById(UUID id);
 

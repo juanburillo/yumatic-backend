@@ -2,6 +2,7 @@ package com.yumatic.backend.infrastructure.secondary.openai.client;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.yumatic.backend.domain.enums.Language;
 import com.yumatic.backend.domain.model.Recipe;
 import com.yumatic.backend.domain.service.GenerationClient;
 import com.yumatic.backend.infrastructure.primary.dto.GenerateRecipeRequest;
@@ -32,9 +33,9 @@ public class OpenAiClient implements GenerationClient {
 
     private static final Logger log = LoggerFactory.getLogger(OpenAiClient.class);
 
-    public Recipe generateRecipe(Recipe recipe) {
+    public Recipe generateRecipe(Recipe recipe, Language lang) {
         // Convert the RecipeRequest into a ChatRequest for OpenAI.
-        ChatRequest chatRequest = toChatRequest(toGenerateRequestDto(recipe));
+        ChatRequest chatRequest = toChatRequest(toGenerateRequestDto(recipe), lang);
 
         // Send the request to the OpenAI API.
         ChatResponse chatResponse = openAiWebClient.post()
@@ -62,12 +63,12 @@ public class OpenAiClient implements GenerationClient {
         }
     }
 
-    private ChatRequest toChatRequest(GenerateRecipeRequest generateRecipeRequest) {
+    private ChatRequest toChatRequest(GenerateRecipeRequest generateRecipeRequest, Language lang) {
         StringBuilder prompt = new StringBuilder("Generate a recipe in JSON format with the following structure: ");
 
         // Define the expected JSON structure for the recipe.
-        prompt.append("{ 'title': string, 'description': string, 'mealType': string, 'dietType': string, ");
-        prompt.append("'calories': integer, 'ingredients': [string], 'preparationGuide': string, 'finalTips': string }.");
+        prompt.append("{ \"title\": string, \"description\": string, \"mealType\": string, \"dietType\": string, ");
+        prompt.append("\"calories\": integer, \"ingredients\": [string], \"preparationGuide\": string, \"finalTips\": string }.");
 
         // Calories.
         prompt.append(" Target approximately ").append(generateRecipeRequest.getCalories()).append(" kcal");
@@ -84,7 +85,13 @@ public class OpenAiClient implements GenerationClient {
         prompt.append(ingredients);
 
         // Ensure the response is valid JSON.
-        prompt.append(". Ensure the response is valid JSON with 'dietType', 'mealType' and 'ingredients' fields matching the request. Separate the preparation guide steps in different lines.");
+        prompt.append(". Ensure the response is valid JSON with \"dietType\" and \"mealType\" fields matching the request. Separate the preparation guide steps in different lines and include the ingredient proportions in it.");
+
+        if (!lang.equals(Language.ENGLISH)) {
+            prompt.append("ONLY the \"title\", \"description\", \"ingredients\", \"preparationGuide\", and \"finalTips\" fields must be in ")
+                    .append(lang)
+                    .append(". The rest must be in ENGLISH.");
+        }
 
         return new ChatRequest(this.model, prompt.toString());
     }

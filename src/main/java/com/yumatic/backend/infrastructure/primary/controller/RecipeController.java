@@ -1,5 +1,6 @@
 package com.yumatic.backend.infrastructure.primary.controller;
 
+import com.yumatic.backend.domain.enums.Language;
 import com.yumatic.backend.domain.service.RecipeService;
 import com.yumatic.backend.infrastructure.mapper.RecipeMapper;
 import com.yumatic.backend.infrastructure.primary.dto.GenerateRecipeRequest;
@@ -24,8 +25,12 @@ public class RecipeController {
     private final RecipeService recipeService; // Persistence.
 
     @PostMapping("/generate")
-    public GenerateRecipeResponse generate(@Valid @RequestBody GenerateRecipeRequest request) {
-        return toGenerateResponseDto(recipeService.generate(toDomain(request)));
+    public GenerateRecipeResponse generate(
+            @Valid @RequestBody GenerateRecipeRequest request,
+            @RequestParam(required = true) String lang
+    ) {
+        validateLanguage(lang);
+        return toGenerateResponseDto(recipeService.generate(toDomain(request), Language.valueOf(lang)));
     }
 
     @GetMapping
@@ -59,6 +64,17 @@ public class RecipeController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@RequestParam UUID id) {
         recipeService.deleteById(id);
+    }
+
+    /**
+     * Validates the provided {@code lang} string by checking if it matches any {@link Language} enum.
+     */
+    private void validateLanguage(String lang) {
+        try {
+            Language.valueOf(lang.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid language: " + lang);
+        }
     }
 
 }
