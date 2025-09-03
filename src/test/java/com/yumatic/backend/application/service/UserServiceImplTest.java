@@ -63,7 +63,7 @@ class UserServiceImplTest {
                     email,
                     name,
                     rawPassword,
-                    null,
+                    (byte) 3,
                     null
             );
 
@@ -103,7 +103,7 @@ class UserServiceImplTest {
                     email,
                     "Test User",
                     "TestPassword123",
-                    null,
+                    (byte) 3,
                     null
             );
             User existingUser = new User(
@@ -111,7 +111,7 @@ class UserServiceImplTest {
                     email,
                     "Existing User",
                     "TestPassword456",
-                    null,
+                    (byte) 3,
                     null
             );
 
@@ -143,7 +143,7 @@ class UserServiceImplTest {
                     email,
                     "Test User",
                     password,
-                    null,
+                    (byte) 3,
                     null
             );
 
@@ -173,7 +173,7 @@ class UserServiceImplTest {
                     email,
                     "Test User",
                     password,
-                    null,
+                    (byte) 3,
                     null
             );
 

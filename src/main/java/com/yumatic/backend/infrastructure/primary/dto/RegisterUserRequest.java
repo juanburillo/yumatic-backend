@@ -21,8 +21,9 @@ public class RegisterUserRequest {
     @NotBlank(message = "Name must be specified.")
     @Size(max = 32, message = "Name must not exceed 32 characters.")
     @Pattern(
-            regexp = "^[a-zA-Z\\s'-]+$",
-            message = "Name must only contain letters, spaces, hyphens, and apostrophes.")
+            regexp = "^[\\p{L}\\p{M}\\s'-]+$",
+            message = "Name must only contain letters, spaces, hyphens, and apostrophes."
+    )
     private String name;
 
     @NotBlank(message = "Password must be specified.")

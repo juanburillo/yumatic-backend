@@ -39,7 +39,7 @@ public class UpdateUserProfileRequest {
             groups = ValidationSequences.SizeValidation.class
     )
     @Pattern(
-            regexp = "^[a-zA-Z\\s'-]+$",
+            regexp = "^[\\p{L}\\p{M}\\s'-]+$",
             message = "Name must only contain letters, spaces, hyphens, and apostrophes.",
             groups = ValidationSequences.PatternValidation.class
     )

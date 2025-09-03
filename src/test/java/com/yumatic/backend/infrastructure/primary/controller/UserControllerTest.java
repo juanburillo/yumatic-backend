@@ -167,7 +167,7 @@ class UserControllerTest {
                     email,
                     name,
                     null,
-                    null,
+                    (byte) 3,
                     null
             );
 
