@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.time.LocalDate;
 import java.util.UUID;
@@ -29,7 +30,8 @@ public class UserEntity {
     private String password;
 
     @Column(nullable = false, name = "generation_tokens", columnDefinition = "TINYINT UNSIGNED")
-    private Byte generationTokens;
+    @ColumnDefault("3")
+    private byte generationTokens;
 
     @Column(name = "last_generation_date", columnDefinition = "DATE")
     private LocalDate lastGenerationDate;
