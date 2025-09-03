@@ -20,7 +20,7 @@ public class User {
 
     private String password;
 
-    private Byte generationTokens;
+    private byte generationTokens;
 
     private LocalDate lastGenerationDate;
 

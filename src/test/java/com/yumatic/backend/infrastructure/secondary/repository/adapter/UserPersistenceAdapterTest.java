@@ -40,7 +40,7 @@ class UserPersistenceAdapterTest {
             String email = "user@example.com";
             String name = "Test User";
             String password = "TestPassword123";
-            Byte generationTokens = 3;
+            byte generationTokens = 3;
             UserEntity entity = new UserEntity(
                     id,
                     email,
@@ -93,7 +93,7 @@ class UserPersistenceAdapterTest {
             String email = "user@example.com";
             String name = "Test User";
             String password = "TestPassword123";
-            Byte generationTokens = 3;
+            byte generationTokens = 3;
 
             User user = new User(
                     id,

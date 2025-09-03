@@ -18,7 +18,7 @@ public class GetUserResponse {
 
     private String name;
 
-    private Byte generationTokens;
+    private byte generationTokens;
 
     private LocalDate lastGenerationDate;
 

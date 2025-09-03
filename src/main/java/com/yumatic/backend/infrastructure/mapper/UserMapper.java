@@ -14,7 +14,7 @@ public class UserMapper {
                 dto.getEmail(),
                 dto.getName(),
                 dto.getPassword(),
-                null,
+                (byte) 3,
                 null
         );
     }
@@ -25,7 +25,7 @@ public class UserMapper {
                 dto.getEmail(),
                 null,
                 dto.getPassword(),
-                null,
+                (byte) 3,
                 null
         );
     }
