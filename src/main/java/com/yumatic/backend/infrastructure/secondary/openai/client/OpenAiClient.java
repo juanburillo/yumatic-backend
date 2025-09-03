@@ -83,14 +83,15 @@ public class OpenAiClient implements GenerationClient {
         prompt.append(". Only use these ingredients (no need to use all): ");
         String ingredients = String.join(", ", generateRecipeRequest.getIngredients());
         prompt.append(ingredients);
+        prompt.append(". Include the ingredient proportions.");
 
         // Ensure the response is valid JSON.
-        prompt.append(". Ensure the response is valid JSON with \"dietType\" and \"mealType\" fields matching the request. Separate the preparation guide steps in different lines and include the ingredient proportions in it.");
+        prompt.append("Ensure the response is valid JSON with \"dietType\" and \"mealType\" fields matching the request. Separate the preparation guide steps with line breaks.");
 
         if (!lang.equals(Language.ENGLISH)) {
-            prompt.append("ONLY the \"title\", \"description\", \"ingredients\", \"preparationGuide\", and \"finalTips\" fields must be in ")
+            prompt.append("The \"title\", \"description\", \"ingredients\", \"preparationGuide\", and \"finalTips\" fields must be in ")
                     .append(lang)
-                    .append(". The rest must be in ENGLISH.");
+                    .append(". Translate the ingredients if needed. The rest must be in ENGLISH.");
         }
 
         return new ChatRequest(this.model, prompt.toString());
