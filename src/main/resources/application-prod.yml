@@ -6,6 +6,11 @@ spring:
 cors:
   allowed-origins:
     - https://yumatic.app
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
 openai:
   api:
     key: ${OPENAI_API_KEY}
