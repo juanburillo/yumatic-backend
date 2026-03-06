@@ -25,16 +25,16 @@ class TokenGeneratorServiceImplTest {
     @DisplayName("Should generate token")
     void shouldGenerateToken() {
         // Arrange
-        String email = "user@example.com";
+        String userId = "550e8400-e29b-41d4-a716-446655440000";
         String expectedToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...";
 
-        when(jwtService.generateToken(email)).thenReturn(expectedToken);
+        when(jwtService.generateToken(userId)).thenReturn(expectedToken);
 
         // Act
-        String result = underTest.generateToken(email);
+        String result = underTest.generateToken(userId);
 
         // Assert
-        verify(jwtService).generateToken(email);
+        verify(jwtService).generateToken(userId);
 
         assertThat(result).isEqualTo(expectedToken);
     }

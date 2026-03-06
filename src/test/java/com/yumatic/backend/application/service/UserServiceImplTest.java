@@ -135,11 +135,12 @@ class UserServiceImplTest {
         @DisplayName("Should return JWT token when credentials are valid")
         void shouldReturnJwtTokenWhenCredentialsAreValid() {
             // Arrange
+            UUID id = UUID.randomUUID();
             String email = "user@example.com";
             String password = "TestPassword123";
             String expectedToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...";
             User user = new User(
-                    null,
+                    id,
                     email,
                     "Test User",
                     password,
@@ -148,14 +149,16 @@ class UserServiceImplTest {
             );
 
             doNothing().when(authenticationService).authenticate(email, password);
-            when(tokenGenerator.generateToken(email)).thenReturn(expectedToken);
+            when(userRepository.findByEmail(email)).thenReturn(Optional.of(user));
+            when(tokenGenerator.generateToken(id.toString())).thenReturn(expectedToken);
 
             // Act
             String result = underTest.login(user);
 
             // Assert
             verify(authenticationService).authenticate(email, password);
-            verify(tokenGenerator).generateToken(email);
+            verify(userRepository).findByEmail(email);
+            verify(tokenGenerator).generateToken(id.toString());
 
             assertThat(result)
                     .isNotNull()
@@ -185,6 +188,7 @@ class UserServiceImplTest {
                     .hasMessage("Invalid credentials");
 
             verify(authenticationService).authenticate(email, password);
+            verify(userRepository, never()).findByEmail(anyString());
             verify(tokenGenerator, never()).generateToken(anyString());
         }
     }

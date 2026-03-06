@@ -7,15 +7,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Base64;
 import java.util.Date;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("JwtService")
@@ -32,45 +30,40 @@ class JwtServiceTest {
     }
 
     @Test
-    @DisplayName("Should generate token and extract email")
-    void shouldGenerateTokenAndExtractEmail() {
+    @DisplayName("Should generate token and extract subject")
+    void shouldGenerateTokenAndExtractSubject() {
         // Arrange
-        String email = "user@example.com";
+        String userId = UUID.randomUUID().toString();
 
         // Act
-        String token = underTest.generateToken(email);
-        String extractedEmail = underTest.extractEmail(token);
+        String token = underTest.generateToken(userId);
+        String extractedSubject = underTest.extractSubject(token);
 
         // Assert
         assertThat(token).isNotNull();
-        assertThat(extractedEmail).isEqualTo(email);
+        assertThat(extractedSubject).isEqualTo(userId);
     }
 
     @Test
     @DisplayName("Should validate token with correct user")
     void shouldValidateTokenCorrectly() {
         // Arrange
-        String email = "user@example.com";
-        String token = underTest.generateToken(email);
-
-        UserDetails userDetails = mock(UserDetails.class);
-        when(userDetails.getUsername()).thenReturn(email);
+        String userId = UUID.randomUUID().toString();
+        String token = underTest.generateToken(userId);
 
         // Act & Assert
-        assertThat(underTest.validateToken(token, userDetails)).isTrue();
+        assertThat(underTest.validateToken(token, userId)).isTrue();
     }
 
     @Test
-    @DisplayName("Should fail validation with wrong email")
-    void shouldFailValidationWithWrongEmail() {
+    @DisplayName("Should fail validation with wrong userId")
+    void shouldFailValidationWithWrongUserId() {
         // Arrange
-        String token = underTest.generateToken("valid@example.com");
-
-        UserDetails userDetails = mock(UserDetails.class);
-        when(userDetails.getUsername()).thenReturn("not-valid@example.com");
+        String token = underTest.generateToken(UUID.randomUUID().toString());
+        String differentUserId = UUID.randomUUID().toString();
 
         // Act & Assert
-        assertThat(underTest.validateToken(token, userDetails)).isFalse();
+        assertThat(underTest.validateToken(token, differentUserId)).isFalse();
     }
 
     @Test
@@ -80,19 +73,17 @@ class JwtServiceTest {
         Date issuedAt = new Date(System.currentTimeMillis() - TimeUnit.HOURS.toMillis(2)); // 2h ago.
         Date expiredAt = new Date(System.currentTimeMillis() - TimeUnit.HOURS.toMillis(1)); // 1h ago.
 
-        String email = "user@example.com";
+        String userId = UUID.randomUUID().toString();
 
         String expiredToken = Jwts.builder()
-                .subject(email)
+                .subject(userId)
                 .issuedAt(issuedAt)
                 .expiration(expiredAt)
                 .signWith(Keys.hmacShaKeyFor(Base64.getDecoder().decode(secret)))
                 .compact();
 
-        UserDetails userDetails = mock(UserDetails.class);
-
         // Act & Assert
-        assertThat(underTest.validateToken(expiredToken, userDetails)).isFalse();
+        assertThat(underTest.validateToken(expiredToken, userId)).isFalse();
     }
 
 }

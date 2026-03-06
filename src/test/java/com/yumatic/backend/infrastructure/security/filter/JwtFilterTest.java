@@ -53,15 +53,15 @@ class JwtFilterTest {
     void shouldAuthenticateUserWhenTokenIsValid() throws ServletException, IOException {
         // Arrange
         String token = "valid.jwt.token";
-        String email = "user@example.com";
+        String userId = "550e8400-e29b-41d4-a716-446655440000";
 
         request.addHeader("Authorization", "Bearer " + token);
 
         UserDetails userDetails = mock(UserDetails.class);
 
-        when(jwtService.extractEmail(token)).thenReturn(email);
-        when(userDetailsService.loadUserByUsername(email)).thenReturn(userDetails);
-        when(jwtService.validateToken(token, userDetails)).thenReturn(true);
+        when(jwtService.extractSubject(token)).thenReturn(userId);
+        when(userDetailsService.loadUserByUsername(userId)).thenReturn(userDetails);
+        when(jwtService.validateToken(token, userId)).thenReturn(true);
         when(userDetails.getAuthorities()).thenReturn(List.of());
 
         // Act
@@ -93,15 +93,15 @@ class JwtFilterTest {
     void shouldNotAuthenticateWithInvalidToken() throws ServletException, IOException {
         // Arrange
         String invalidToken = "invalid.jwt.token";
-        String email = "user@example.com";
+        String userId = "550e8400-e29b-41d4-a716-446655440000";
 
         request.addHeader("Authorization", "Bearer " + invalidToken);
 
         UserDetails userDetails = mock(UserDetails.class);
 
-        when(jwtService.extractEmail(invalidToken)).thenReturn(email);
-        when(userDetailsService.loadUserByUsername(email)).thenReturn(userDetails);
-        when(jwtService.validateToken(invalidToken, userDetails)).thenReturn(false);
+        when(jwtService.extractSubject(invalidToken)).thenReturn(userId);
+        when(userDetailsService.loadUserByUsername(userId)).thenReturn(userDetails);
+        when(jwtService.validateToken(invalidToken, userId)).thenReturn(false);
 
         // Act
         underTest.doFilterInternal(request, response, filterChain);
