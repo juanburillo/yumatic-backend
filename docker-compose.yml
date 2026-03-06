@@ -5,6 +5,8 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQLPASSWORD}
       MYSQL_DATABASE: ${MYSQLDATABASE}
+    volumes:
+      - db-data:/var/lib/mysql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQLPASSWORD}"]
       interval: 10s
@@ -26,7 +28,7 @@ services:
       database:
         condition: service_healthy
     environment:
-      SPRING_PROFILES_ACTIVE: prod
+      SPRING_PROFILES_ACTIVE: prodi don
       MYSQLHOST: database
       MYSQLPORT: ${MYSQLPORT}
       MYSQLDATABASE: ${MYSQLDATABASE}
@@ -41,3 +43,6 @@ services:
 networks:
   app-network:
     driver: bridge
+
+volumes:
+  db-data:
