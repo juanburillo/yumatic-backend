@@ -2,8 +2,6 @@ services:
   database:
     image: mysql:8.1
     container_name: database
-    ports:
-      - "3306:3306"
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQLPASSWORD}
       MYSQL_DATABASE: ${MYSQLDATABASE}
@@ -13,17 +11,6 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
-    restart: unless-stopped
-    networks:
-      - app-network
-
-  sonarqube:
-    image: sonarqube:9.9.8-community
-    container_name: sonarqube
-    ports:
-      - "9000:9000"
-    environment:
-      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: true
     restart: unless-stopped
     networks:
       - app-network
@@ -39,10 +26,11 @@ services:
       database:
         condition: service_healthy
     environment:
-      DATABASE_URL: jdbc:mysql://${MYSQLHOST}:${MYSQLPORT}/${MYSQLDATABASE}
-      DATABASE_USERNAME: ${MYSQLUSER}
-      DATABASE_PASSWORD: ${MYSQLPASSWORD}
-      DATABASE_NAME: ${MYSQLDATABASE}
+      MYSQLHOST: database
+      MYSQLPORT: ${MYSQLPORT}
+      MYSQLDATABASE: ${MYSQLDATABASE}
+      MYSQLUSER: ${MYSQLUSER}
+      MYSQLPASSWORD: ${MYSQLPASSWORD}
       OPENAI_API_KEY: ${OPENAI_API_KEY}
       JWT_SECRET: ${JWT_SECRET}
     restart: unless-stopped
