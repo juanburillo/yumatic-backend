@@ -41,6 +41,9 @@ spring:
     url: jdbc:mysql://localhost:3306/YOUR_DATABASE
     username: #
     password: YOUR_PASSWORD
+cors:
+  allowed-origins:
+    - http://localhost:5173
 server:
   error:
     include-message: always

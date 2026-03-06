@@ -3,6 +3,9 @@ spring:
     url: jdbc:mysql://${MYSQLHOST}:${MYSQLPORT}/${MYSQLDATABASE}
     username: ${MYSQLUSER}
     password: ${MYSQLPASSWORD}
+cors:
+  allowed-origins:
+    - https://yumatic.app
 openai:
   api:
     key: ${OPENAI_API_KEY}
