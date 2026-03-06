@@ -1,8 +1,0 @@
-services:
-  app:
-    environment:
-      SPRING_PROFILES_ACTIVE: dev
-
-  database:
-    ports:
-      - "3306:3306"
