@@ -28,7 +28,7 @@ services:
       database:
         condition: service_healthy
     environment:
-      SPRING_PROFILES_ACTIVE: prodi don
+      SPRING_PROFILES_ACTIVE: prod
       MYSQLHOST: database
       MYSQLPORT: ${MYSQLPORT}
       MYSQLDATABASE: ${MYSQLDATABASE}
