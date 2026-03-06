@@ -37,8 +37,10 @@ public class UserServiceImpl implements UserService {
         // Validate user credentials.
         authenticationService.authenticate(user.getEmail(), user.getPassword());
 
-        // Generate an authentication token with the user's email as a subject.
-        return tokenGenerator.generateToken(user.getEmail());
+        // Generate an authentication token with the user's userId as the subject.
+        User savedUser = userRepository.findByEmail(user.getEmail())
+                .orElseThrow(() -> new BadCredentialsException("Invalid credentials"));
+        return tokenGenerator.generateToken(savedUser.getId().toString());
     }
 
     @Override

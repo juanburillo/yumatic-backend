@@ -52,12 +52,12 @@ public class JwtFilter extends OncePerRequestFilter {
      * Validates the JWT and authenticates the user if token is valid.
      */
     private void authenticateUser(String token, HttpServletRequest request) {
-        String email = jwtService.extractEmail(token);
+        String userId = jwtService.extractSubject(token);
 
-        if (email != null) {
-            UserDetails userDetails = userDetailsService.loadUserByUsername(email);
+        if (userId != null) {
+            UserDetails userDetails = userDetailsService.loadUserByUsername(userId);
 
-            if (jwtService.validateToken(token, userDetails)) {
+            if (jwtService.validateToken(token, userId)) {
                 setAuthenticationContext(userDetails, request);
             }
         }
