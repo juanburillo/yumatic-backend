@@ -1,7 +1,5 @@
 package com.yumatic.backend.application.service;
 
-import com.yumatic.backend.domain.enums.IngredientCategory;
-import com.yumatic.backend.domain.exception.IngredientNotFoundException;
 import com.yumatic.backend.domain.model.Ingredient;
 import com.yumatic.backend.domain.repository.IngredientRepository;
 import com.yumatic.backend.domain.service.IngredientService;
@@ -19,17 +17,6 @@ public class IngredientServiceImpl implements IngredientService {
     @Override
     public List<Ingredient> findAll() {
         return repository.findAll();
-    }
-
-    @Override
-    public List<Ingredient> findByCategory(IngredientCategory category) {
-        return repository.findByCategory(category);
-    }
-
-    @Override
-    public Ingredient findByName(String name) {
-        return repository.findByName(name)
-                .orElseThrow(() -> new IngredientNotFoundException(name));
     }
 
 }
