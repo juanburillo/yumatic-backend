@@ -13,6 +13,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
@@ -75,6 +76,95 @@ class IngredientPersistenceAdapterTest {
             verify(jpaRepository).findAll();
 
             assertThat(result).isEmpty();
+        }
+    }
+
+    @Nested
+    @DisplayName("findByCategory()")
+    class FindByCategoryTests {
+        @Test
+        @DisplayName("Should return ingredients for the given category")
+        void shouldReturnIngredientsForTheGivenCategory() {
+            // Arrange
+            IngredientCategory category = IngredientCategory.MEATS;
+            List<IngredientEntity> entities = List.of(
+                    new IngredientEntity(1L, "Steak", category),
+                    new IngredientEntity(2L, "Bacon", category)
+            );
+
+            when(jpaRepository.findByCategory(category)).thenReturn(entities);
+
+            // Act
+            List<Ingredient> result = underTest.findByCategory(category);
+
+            // Assert
+            verify(jpaRepository).findByCategory(category);
+
+            assertThat(result)
+                    .hasSize(2)
+                    .allSatisfy(ingredient -> {
+                        assertThat(ingredient.getCategory()).isEqualTo(category);
+                    });
+        }
+
+        @Test
+        @DisplayName("Should return empty list if no ingredients match category")
+        void shouldReturnEmptyListIfNoIngredientsMatchCategory() {
+            // Arrange
+            IngredientCategory category = IngredientCategory.VEGETABLES;
+
+            when(jpaRepository.findByCategory(category)).thenReturn(List.of());
+
+            // Act
+            List<Ingredient> result = underTest.findByCategory(category);
+
+            // Assert
+            verify(jpaRepository).findByCategory(category);
+
+            assertThat(result).isEmpty();
+        }
+    }
+
+    @Nested
+    @DisplayName("findByName()")
+    class FindByNameTests {
+        @Test
+        @DisplayName("Should return ingredient by name")
+        void shouldReturnIngredientByName() {
+            // Arrange
+            Long id = 1L;
+            String name = "Steak";
+            IngredientEntity entity = new IngredientEntity(id, name, IngredientCategory.MEATS);
+
+            when(jpaRepository.findByName(name)).thenReturn(Optional.of(entity));
+
+            // Act
+            Optional<Ingredient> result = underTest.findByName(name);
+
+            // Assert
+            verify(jpaRepository).findByName(name);
+
+            assertThat(result).isPresent();
+            assertThat(result.get().getId()).isEqualTo(id);
+            assertThat(result.get().getName()).isEqualTo(name);
+            assertThat(result.get().getCategory()).isEqualTo(IngredientCategory.MEATS);
+        }
+
+        @Test
+        @DisplayName("Should return empty optional when ingredient is not found")
+        void shouldReturnEmptyOptionalWhenIngredientIsNotFound() {
+            // Arrange
+            String name = "Unknown";
+
+            when(jpaRepository.findByName(name)).thenReturn(Optional.empty());
+
+            // Act
+            Optional<Ingredient> result = underTest.findByName(name);
+
+            // Assert
+            verify(jpaRepository).findByName(name);
+
+            assertThat(result).isNotPresent();
         }
     }
 
