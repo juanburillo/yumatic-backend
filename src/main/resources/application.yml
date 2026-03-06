@@ -1,28 +1,18 @@
 spring:
+  profiles:
+    active: dev
   application:
     name: yumatic-backend
-  datasource:
-    url: jdbc:mysql://${MYSQLHOST}:${MYSQLPORT}/${MYSQLDATABASE}
-    username: ${MYSQLUSER}
-    password: ${MYSQLPASSWORD}
   jpa:
     hibernate:
       ddl-auto: validate
     properties:
       dialect: org.hibernate.dialect.MySQL8Dialect
-    show-sql: false # Development only.
     open-in-view: false
   flyway:
     enabled: true
     baseline-on-migrate: true
     validate-on-migrate: false
-server:
-  error:
-    include-message: always
 openai:
   api:
     url: https://api.openai.com/v1/chat/completions
-    key: ${OPENAI_API_KEY}
-    model: gpt-4o-mini
-jwt:
-  secret: ${JWT_SECRET}
