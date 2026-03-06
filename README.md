@@ -60,6 +60,12 @@ Generate a JWT secret with:
 openssl rand -base64 32
 ```
 
+If you don't have `openssl` installed, use the following command:
+
+```bash
+choco install openssl
+```
+
 ---
 
 ### 3. Run the application
