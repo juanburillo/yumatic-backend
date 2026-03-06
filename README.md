@@ -1,49 +1,108 @@
-# Docker Compose Instructions
+# Yumatic Backend
 
-To spin up all necessary services using Docker:
+## Running Locally
 
-### 1. Start Docker
+### Prerequisites
 
-Ensure Docker Desktop is running.
-
-### 2. Build and Start Containers
-
-```bash
-docker-compose up --build -d
-```
-
-This command will build the images (if necessary) and start all defined containers in detached mode.
+- Java 17
+- Maven
+- Docker Desktop
 
 ---
 
-# SonarQube Setup & Usage
-
-To generate a successful SonarQube report, follow these steps:
-
-### 1. Build and Analyze the Project
+### 1. Start the MySQL container
 
 ```bash
-mvn clean install
-mvn clean verify sonar:sonar -Dsonar.token=<YOUR_SONAR_TOKEN>
+docker run -d \
+  --name mysql-dev \
+  -e MYSQL_ROOT_PASSWORD=YOUR_PASSWORD \
+  -e MYSQL_DATABASE=YOUR_DATABASE \
+  -p 3306:3306 \
+  mysql:8.1
 ```
 
-Replace `<YOUR_SONAR_TOKEN>` with your personal SonarQube token.
-
-### 2. View the Report
-
-Open your browser and navigate to: [http://localhost:9000](http://localhost:9000).
+Where `YOUR_PASSWORD` and `YOUR_DATABASE` must have the exact same values as in the `application-dev.yml` file, which will
+be covered next.
 
 ---
 
-### 🔐 Generating a SonarQube Token
+### 2. Create `application-dev.yml`
 
-1. Go to [http://localhost:9000](http://localhost:9000).
-2. Log in with the default credentials:
+Create the file at `src/main/resources/application-dev.yml`. It is ignored by Git, so each developer
+maintains their own local copy.
 
-   * **Username:** `admin`
-   * **Password:** `Admin123987@`
-   
-     > ⚠️ **Important:** This default password must be changed in production environments.
-3. Click your profile icon and go to **My Account**.
-4. Open the **Security** tab.
-5. Generate a new token with the type: **Global Analysis Token**.
+Values and keys must be hardcoded.
+
+```yaml
+spring:
+  jpa:
+    show-sql: true
+  datasource:
+    url: jdbc:mysql://localhost:3306/YOUR_DATABASE
+    username: #
+    password: YOUR_PASSWORD
+server:
+  error:
+    include-message: always
+openai:
+  api:
+    key: #
+    model: #
+jwt:
+  secret: #
+```
+
+Values indicated with `#` must be filled with the appropriate data.
+
+Generate a JWT secret with:
+
+```bash
+openssl rand -base64 32
+```
+
+---
+
+### 3. Run the application
+
+```bash
+mvn spring-boot:run
+```
+
+The app will start on `http://localhost:8080` with the `dev` profile active.
+
+---
+
+## Running in Production (Docker)
+
+### Prerequisites
+
+- Docker Desktop
+- `.env.prod` file (see `.env.template`)
+
+### 1. Create `.env.prod`
+
+Copy `.env.template` and fill in the values:
+
+```bash
+cp .env.template .env.prod
+```
+
+### 2. Start all containers
+
+```bash
+docker-compose --env-file .env.prod up -d
+```
+
+This starts the MySQL database and the Spring Boot app. The app will be available on `http://localhost:8080`.
+
+### 3. Stop containers
+
+```bash
+docker-compose down
+```
+
+To also delete the database volume:
+
+```bash
+docker-compose down -v
+```
