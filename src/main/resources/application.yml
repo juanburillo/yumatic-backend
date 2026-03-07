@@ -13,6 +13,6 @@ spring:
     enabled: true
     baseline-on-migrate: true
     validate-on-migrate: false
-openai:
+ai:
   api:
     url: https://api.openai.com/v1/chat/completions

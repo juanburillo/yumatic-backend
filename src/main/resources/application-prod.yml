@@ -11,7 +11,7 @@ management:
     web:
       exposure:
         include: health
-openai:
+ai:
   api:
     key: ${OPENAI_API_KEY}
     model: gpt-4o-mini

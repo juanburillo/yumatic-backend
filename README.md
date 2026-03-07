@@ -47,7 +47,7 @@ cors:
 server:
   error:
     include-message: always
-openai:
+ai:
   api:
     key: #
     model: #
