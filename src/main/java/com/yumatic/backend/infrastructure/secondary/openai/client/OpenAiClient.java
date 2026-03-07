@@ -9,12 +9,16 @@ import com.yumatic.backend.infrastructure.primary.dto.GenerateRecipeRequest;
 import com.yumatic.backend.infrastructure.primary.dto.GenerateRecipeResponse;
 import com.yumatic.backend.infrastructure.secondary.openai.dto.ChatRequest;
 import com.yumatic.backend.infrastructure.secondary.openai.dto.ChatResponse;
+import com.yumatic.backend.infrastructure.secondary.openai.dto.Message;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
+
+import java.util.List;
+import java.util.Map;
 
 import static com.yumatic.backend.infrastructure.mapper.RecipeMapper.toDomain;
 import static com.yumatic.backend.infrastructure.mapper.RecipeMapper.toGenerateRequestDto;
@@ -25,10 +29,10 @@ public class OpenAiClient implements GenerationClient {
 
     private final WebClient openAiWebClient;
 
-    @Value("${openai.api.url}")
+    @Value("${ai.api.url}")
     private String apiUrl;
 
-    @Value("${openai.api.model}")
+    @Value("${ai.api.model}")
     private String model;
 
     private static final Logger log = LoggerFactory.getLogger(OpenAiClient.class);
@@ -51,7 +55,7 @@ public class OpenAiClient implements GenerationClient {
         }
 
         // Extract the JSON response content from the first choice.
-        String jsonResponse = chatResponse.getChoices().get(0).getMessage().getContent().replaceAll("```json|```", "").trim();
+        String jsonResponse = chatResponse.getChoices().get(0).getMessage().getContent().trim();
 
         // Attempt to parse JSON response.
         try {
@@ -64,37 +68,36 @@ public class OpenAiClient implements GenerationClient {
     }
 
     private ChatRequest toChatRequest(GenerateRecipeRequest generateRecipeRequest, Language lang) {
-        StringBuilder prompt = new StringBuilder("Generate a recipe in JSON format with the following structure: ");
+        String systemPrompt = """
+                You are a recipe generator. Return ONLY valid JSON with this exact schema:
+                {"title":string,"description":string,"mealType":string,"dietType":string,"calories":integer,"ingredients":[string],"preparationGuide":string,"finalTips":string}
+                Rules:
+                - mealType and dietType must exactly match the requested values.
+                - Include proportions in each ingredient.
+                - Separate preparationGuide steps with newlines.""";
 
-        // Define the expected JSON structure for the recipe.
-        prompt.append("{ \"title\": string, \"description\": string, \"mealType\": string, \"dietType\": string, ");
-        prompt.append("\"calories\": integer, \"ingredients\": [string], \"preparationGuide\": string, \"finalTips\": string }.");
-
-        // Calories.
-        prompt.append(" Target approximately ").append(generateRecipeRequest.getCalories()).append(" kcal");
-
-        // Diet type.
-        prompt.append(" for a ").append(generateRecipeRequest.getDietType()).append(" diet");
-
-        // Meal type.
-        prompt.append(" as a ").append(generateRecipeRequest.getMealType()).append(" meal");
-
-        // Ingredients.
-        prompt.append(". Only use these ingredients (no need to use all): ");
-        String ingredients = String.join(", ", generateRecipeRequest.getIngredients());
-        prompt.append(ingredients);
-        prompt.append(". Include the ingredient proportions.");
-
-        // Ensure the response is valid JSON.
-        prompt.append("Ensure the response is valid JSON with \"dietType\" and \"mealType\" fields matching the request. Separate the preparation guide steps with line breaks.");
+        StringBuilder userPrompt = new StringBuilder();
+        userPrompt.append(generateRecipeRequest.getMealType()).append(" recipe, ")
+                .append(generateRecipeRequest.getDietType()).append(" diet, ~")
+                .append(generateRecipeRequest.getCalories()).append(" kcal. ")
+                .append("Ingredients (use any, not necessarily all): ")
+                .append(String.join(", ", generateRecipeRequest.getIngredients())).append(".");
 
         if (!lang.equals(Language.ENGLISH)) {
-            prompt.append("The \"title\", \"description\", \"ingredients\", \"preparationGuide\", and \"finalTips\" fields must be in ")
-                    .append(lang)
-                    .append(". Translate the ingredients if needed. The rest must be in ENGLISH.");
+            userPrompt.append(" Translate title, description, ingredients, preparationGuide, and finalTips to ")
+                    .append(lang).append(". All other fields in ENGLISH.");
         }
 
-        return new ChatRequest(this.model, prompt.toString());
+        ChatRequest chatRequest = new ChatRequest();
+        chatRequest.setModel(this.model);
+        chatRequest.setMessages(List.of(
+                new Message("system", systemPrompt),
+                new Message("user", userPrompt.toString())
+        ));
+        chatRequest.setN(1);
+        chatRequest.setTemperature(0.5);
+        chatRequest.setResponseFormat(Map.of("type", "json_object"));
+        return chatRequest;
     }
 
 }

@@ -1,31 +1,27 @@
 package com.yumatic.backend.infrastructure.secondary.openai.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+import java.util.Map;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class ChatRequest {
 
-    private String model; // e.g., "gpt-4o-mini".
+    private String model;
 
-    private List<Message> messages; // A list of messages for the chat context.
+    private List<Message> messages;
 
     private int n; // The number of responses to generate.
 
     private double temperature; // Controls the randomness of the output (higher values mean more random).
 
-    public ChatRequest(String model, String prompt) {
-        this.model = model;
-        this.messages = List.of(
-                new Message("user", prompt)
-        );
-        this.n = 1;
-        this.temperature = 0.5;
-    }
+    @JsonProperty("response_format")
+    private Map<String, String> responseFormat;
 
 }
