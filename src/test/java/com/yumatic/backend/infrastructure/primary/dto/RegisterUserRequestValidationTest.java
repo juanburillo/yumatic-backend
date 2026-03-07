@@ -1,5 +1,6 @@
 package com.yumatic.backend.infrastructure.primary.dto;
 
+import com.yumatic.backend.infrastructure.primary.validation.ValidationSequences;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
@@ -43,7 +44,7 @@ class RegisterUserRequestValidationTest {
         RegisterUserRequest request = buildValidRequest();
 
         // Act
-        Set<ConstraintViolation<RegisterUserRequest>> violations = validator.validate(request);
+        Set<ConstraintViolation<RegisterUserRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
 
         // Assert
         assertThat(violations).isEmpty();
@@ -61,7 +62,7 @@ class RegisterUserRequestValidationTest {
             request.setEmail(email);
 
             // Act
-            Set<ConstraintViolation<RegisterUserRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<RegisterUserRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
 
             // Assert
             assertThat(violations)
@@ -91,7 +92,7 @@ class RegisterUserRequestValidationTest {
             request.setName(name);
 
             // Act
-            Set<ConstraintViolation<RegisterUserRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<RegisterUserRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
 
             // Assert
             assertThat(violations)
@@ -121,7 +122,7 @@ class RegisterUserRequestValidationTest {
             request.setPassword(password);
 
             // Act
-            Set<ConstraintViolation<RegisterUserRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<RegisterUserRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
 
             // Assert
             assertThat(violations)

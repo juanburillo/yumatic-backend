@@ -1,5 +1,6 @@
 package com.yumatic.backend.infrastructure.primary.dto;
 
+import com.yumatic.backend.infrastructure.primary.validation.ValidationSequences;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -12,34 +13,86 @@ import java.util.List;
 @AllArgsConstructor
 public class SaveRecipeRequest {
 
-    @NotBlank(message = "Title must be specified.")
-    @Size(max = 255, message = "Title must not exceed 255 characters.")
+    @NotBlank(
+            message = "Title must be specified.",
+            groups = ValidationSequences.BasicValidation.class
+    )
+    @Size(
+            max = 255,
+            message = "Title must not exceed 255 characters.",
+            groups = ValidationSequences.SizeValidation.class
+    )
     private String title;
 
-    @NotBlank(message = "Description must be specified.")
-    @Size(max = 255, message = "Description must not exceed 255 characters.")
+    @NotBlank(
+            message = "Description must be specified.",
+            groups = ValidationSequences.BasicValidation.class
+    )
+    @Size(
+            max = 255,
+            message = "Description must not exceed 255 characters.",
+            groups = ValidationSequences.SizeValidation.class
+    )
     private String description;
 
-    @NotBlank(message = "Meal type must be specified.")
-    @Size(max = 32, message = "Meal type must not exceed 32 characters.")
+    @NotBlank(
+            message = "Meal type must be specified.",
+            groups = ValidationSequences.BasicValidation.class
+    )
+    @Size(
+            max = 32,
+            message = "Meal type must not exceed 32 characters.",
+            groups = ValidationSequences.SizeValidation.class
+    )
     private String mealType;
 
-    @NotBlank(message = "Diet type must be specified.")
-    @Size(max = 32, message = "Diet type must not exceed 32 characters.")
+    @NotBlank(
+            message = "Diet type must be specified.",
+            groups = ValidationSequences.BasicValidation.class
+    )
+    @Size(
+            max = 32,
+            message = "Diet type must not exceed 32 characters.",
+            groups = ValidationSequences.SizeValidation.class
+    )
     private String dietType;
 
-    @NotNull(message = "Calories must be specified.")
-    @Min(value = 1, message = "Calories must be at least 1.")
-    @Max(value = 3500, message = "Calories must be at most 3500.")
+    @NotNull(
+            message = "Calories must be specified.",
+            groups = ValidationSequences.BasicValidation.class
+    )
+    @Min(
+            value = 1,
+            message = "Calories must be at least 1.",
+            groups = ValidationSequences.SizeValidation.class
+    )
+    @Max(
+            value = 3500,
+            message = "Calories must be at most 3500.",
+            groups = ValidationSequences.SizeValidation.class
+    )
     private Integer calories;
 
-    @NotEmpty(message = "Ingredients must be specified.")
-    private List<@NotBlank(message = "Every ingredient must be specified.") String> ingredients;
+    @NotEmpty(
+            message = "Ingredients must be specified.",
+            groups = ValidationSequences.BasicValidation.class
+    )
+    private List<@NotBlank(
+            message = "Every ingredient must be specified.",
+            groups = ValidationSequences.BasicValidation.class
+    ) String> ingredients;
 
-    @NotBlank(message = "Preparation guide must be specified.")
+    @NotBlank(
+            message = "Preparation guide must be specified.",
+            groups = ValidationSequences.BasicValidation.class
+    )
     private String preparationGuide;
 
-    @Size(max = 255, message = "Final tips must not exceed 255 characters.")
+    @Size(
+            max = 255,
+            message = "Final tips must not exceed 255 characters.",
+            groups = ValidationSequences.SizeValidation.class
+    )
     private String finalTips;
 
 }

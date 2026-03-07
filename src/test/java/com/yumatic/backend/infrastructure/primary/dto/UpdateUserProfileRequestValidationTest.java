@@ -43,7 +43,7 @@ public class UpdateUserProfileRequestValidationTest {
         UpdateUserProfileRequest request = buildValidRequest();
 
         // Act
-        Set<ConstraintViolation<UpdateUserProfileRequest>> violations = validator.validate(request);
+        Set<ConstraintViolation<UpdateUserProfileRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
 
         // Assert
         assertThat(violations).isEmpty();

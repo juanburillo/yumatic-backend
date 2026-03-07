@@ -42,7 +42,7 @@ public class UpdateUserPasswordRequestValidationTest {
         UpdateUserPasswordRequest request = buildValidRequest();
 
         // Act
-        Set<ConstraintViolation<UpdateUserPasswordRequest>> violations = validator.validate(request);
+        Set<ConstraintViolation<UpdateUserPasswordRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
 
         // Assert
         assertThat(violations).isEmpty();

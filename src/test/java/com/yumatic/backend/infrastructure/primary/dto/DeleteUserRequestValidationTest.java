@@ -39,7 +39,7 @@ public class DeleteUserRequestValidationTest {
         DeleteUserRequest request = buildValidRequest();
 
         // Act
-        Set<ConstraintViolation<DeleteUserRequest>> violations = validator.validate(request);
+        Set<ConstraintViolation<DeleteUserRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
 
         // Assert
         assertThat(violations).isEmpty();

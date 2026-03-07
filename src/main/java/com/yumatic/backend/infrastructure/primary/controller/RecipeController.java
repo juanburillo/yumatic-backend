@@ -7,9 +7,10 @@ import com.yumatic.backend.infrastructure.primary.dto.GenerateRecipeRequest;
 import com.yumatic.backend.infrastructure.primary.dto.GenerateRecipeResponse;
 import com.yumatic.backend.infrastructure.primary.dto.SaveRecipeRequest;
 import com.yumatic.backend.infrastructure.primary.dto.SaveRecipeResponse;
-import jakarta.validation.Valid;
+import com.yumatic.backend.infrastructure.primary.validation.ValidationSequences;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -26,7 +27,7 @@ public class RecipeController {
 
     @PostMapping("/generate")
     public GenerateRecipeResponse generate(
-            @Valid @RequestBody GenerateRecipeRequest request,
+            @Validated(ValidationSequences.Complete.class) @RequestBody GenerateRecipeRequest request,
             @RequestParam(required = true) String lang
     ) {
         validateLanguage(lang);
@@ -56,7 +57,9 @@ public class RecipeController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public SaveRecipeResponse save(@Valid @RequestBody SaveRecipeRequest recipe) {
+    public SaveRecipeResponse save(
+            @Validated(ValidationSequences.Complete.class) @RequestBody SaveRecipeRequest recipe
+    ) {
         return toSaveDto(recipeService.save(toDomain(recipe)));
     }
 

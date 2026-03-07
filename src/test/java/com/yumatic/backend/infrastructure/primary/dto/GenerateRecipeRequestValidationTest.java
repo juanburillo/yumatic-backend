@@ -2,6 +2,7 @@ package com.yumatic.backend.infrastructure.primary.dto;
 
 import com.yumatic.backend.domain.enums.DietType;
 import com.yumatic.backend.domain.enums.MealType;
+import com.yumatic.backend.infrastructure.primary.validation.ValidationSequences;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
@@ -43,7 +44,7 @@ class GenerateRecipeRequestValidationTest {
         GenerateRecipeRequest request = buildValidRequest();
 
         // Act
-        Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
+        Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
 
         // Assert
         assertThat(violations).isEmpty();
@@ -62,7 +63,7 @@ class GenerateRecipeRequestValidationTest {
             request.setIngredients(null);
 
             // Act
-            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
 
             // Assert
             assertThat(violations)
@@ -80,7 +81,7 @@ class GenerateRecipeRequestValidationTest {
             request.setIngredients(List.of());
 
             // Act
-            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
 
             // Assert
             assertThat(violations)
@@ -98,7 +99,7 @@ class GenerateRecipeRequestValidationTest {
             request.setIngredients(List.of("Steak", " "));
 
             // Act
-            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
 
             // Assert
             assertThat(violations)
@@ -120,7 +121,7 @@ class GenerateRecipeRequestValidationTest {
             request.setMealType(null);
 
             // Act
-            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
 
             // Assert
             assertThat(violations)
@@ -138,7 +139,7 @@ class GenerateRecipeRequestValidationTest {
             request.setMealType(" ");
 
             // Act
-            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
 
             // Assert
             assertThat(violations)
@@ -156,7 +157,7 @@ class GenerateRecipeRequestValidationTest {
             request.setMealType("a".repeat(33));
 
             // Act
-            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
 
             // Assert
             assertThat(violations)
@@ -178,7 +179,7 @@ class GenerateRecipeRequestValidationTest {
             request.setDietType(null);
 
             // Act
-            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
 
             // Assert
             assertThat(violations)
@@ -196,7 +197,7 @@ class GenerateRecipeRequestValidationTest {
             request.setDietType(" ");
 
             // Act
-            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
 
             // Assert
             assertThat(violations)
@@ -214,7 +215,7 @@ class GenerateRecipeRequestValidationTest {
             request.setDietType("a".repeat(33));
 
             // Act
-            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
 
             // Assert
             assertThat(violations)
@@ -236,7 +237,7 @@ class GenerateRecipeRequestValidationTest {
             request.setCalories(null);
 
             // Act
-            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
 
             // Assert
             assertThat(violations)
@@ -254,7 +255,7 @@ class GenerateRecipeRequestValidationTest {
             request.setCalories(0);
 
             // Act
-            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
 
             // Assert
             assertThat(violations)
@@ -272,7 +273,7 @@ class GenerateRecipeRequestValidationTest {
             request.setCalories(5000);
 
             // Act
-            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request);
+            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
 
             // Assert
             assertThat(violations)

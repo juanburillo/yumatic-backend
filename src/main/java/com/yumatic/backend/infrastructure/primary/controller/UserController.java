@@ -3,7 +3,6 @@ package com.yumatic.backend.infrastructure.primary.controller;
 import com.yumatic.backend.domain.service.UserService;
 import com.yumatic.backend.infrastructure.primary.dto.*;
 import com.yumatic.backend.infrastructure.primary.validation.ValidationSequences;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -19,12 +18,16 @@ public class UserController {
 
     @PostMapping("/auth/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public RegisterUserResponse register(@Valid @RequestBody RegisterUserRequest request) {
+    public RegisterUserResponse register(
+            @Validated(ValidationSequences.Complete.class) @RequestBody RegisterUserRequest request
+    ) {
         return toRegisterDto(userService.register(toDomain(request)));
     }
 
     @PostMapping("/auth/login")
-    public String login(@Valid @RequestBody LoginUserRequest request) {
+    public String login(
+            @Validated(ValidationSequences.Complete.class) @RequestBody LoginUserRequest request
+    ) {
         return userService.login(toDomain(request));
     }
 
