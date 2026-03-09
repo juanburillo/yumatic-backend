@@ -17,10 +17,17 @@ public class GenerateRecipeRequest {
             message = "Ingredients must be specified.",
             groups = ValidationSequences.BasicValidation.class
     )
-    private List<@NotBlank(
-            message = "Every ingredient must be specified.",
-            groups = ValidationSequences.BasicValidation.class
-    ) String> ingredients;
+    private List<
+            @NotBlank(
+                    message = "Every ingredient must be specified.",
+                    groups = ValidationSequences.BasicValidation.class
+            )
+            @Size(
+                    max = 255,
+                    message = "Every ingredient must not exceed 255 characters.",
+                    groups = ValidationSequences.SizeValidation.class
+            )
+            String> ingredients;
 
     @NotBlank(
             message = "Meal type must be specified.",

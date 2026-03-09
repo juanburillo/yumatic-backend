@@ -398,6 +398,24 @@ class SaveRecipeRequestValidationTest {
                     .isNotEmpty()
                     .anyMatch(v -> v.getMessage().equals(validationMessage));
         }
+
+        @Test
+        @DisplayName("Long ingredient should fail validation")
+        void longIngredientShouldFailValidation() {
+            // Arrange
+            String validationMessage = "Every ingredient must not exceed 255 characters.";
+
+            SaveRecipeRequest request = buildValidRequest();
+            request.setIngredients(List.of("Steak", "a".repeat(256)));
+
+            // Act
+            Set<ConstraintViolation<SaveRecipeRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
+
+            // Assert
+            assertThat(violations)
+                    .isNotEmpty()
+                    .anyMatch(v -> v.getMessage().equals(validationMessage));
+        }
     }
 
     @Nested
