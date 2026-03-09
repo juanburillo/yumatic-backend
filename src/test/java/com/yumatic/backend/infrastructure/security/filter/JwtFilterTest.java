@@ -1,5 +1,8 @@
 package com.yumatic.backend.infrastructure.security.filter;
 
+import com.yumatic.backend.domain.model.User;
+import com.yumatic.backend.domain.repository.UserRepository;
+import com.yumatic.backend.infrastructure.security.model.UserPrincipal;
 import com.yumatic.backend.infrastructure.security.service.JwtService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -15,11 +18,10 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 
 import java.io.IOException;
-import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
@@ -36,7 +38,7 @@ class JwtFilterTest {
     private JwtService jwtService;
 
     @Mock
-    private UserDetailsService userDetailsService;
+    private UserRepository userRepository;
 
     @InjectMocks
     private JwtFilter underTest;
@@ -53,16 +55,15 @@ class JwtFilterTest {
     void shouldAuthenticateUserWhenTokenIsValid() throws ServletException, IOException {
         // Arrange
         String token = "valid.jwt.token";
-        String userId = "550e8400-e29b-41d4-a716-446655440000";
+        UUID userId = UUID.fromString("550e8400-e29b-41d4-a716-446655440000");
 
         request.addHeader("Authorization", "Bearer " + token);
 
-        UserDetails userDetails = mock(UserDetails.class);
+        User user = new User(userId, "user@example.com", "Test User", "encodedPassword", (byte) 3, null);
 
-        when(jwtService.extractSubject(token)).thenReturn(userId);
-        when(userDetailsService.loadUserByUsername(userId)).thenReturn(userDetails);
-        when(jwtService.validateToken(token, userId)).thenReturn(true);
-        when(userDetails.getAuthorities()).thenReturn(List.of());
+        when(jwtService.extractSubject(token)).thenReturn(userId.toString());
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(jwtService.validateToken(token, userId.toString())).thenReturn(true);
 
         // Act
         underTest.doFilterInternal(request, response, filterChain);
@@ -73,7 +74,10 @@ class JwtFilterTest {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
         assertThat(auth).isNotNull();
-        assertThat(auth.getPrincipal()).isEqualTo(userDetails);
+        assertThat(auth.getPrincipal())
+                .isInstanceOf(UserPrincipal.class)
+                .extracting(p -> ((UserPrincipal) p).getUsername())
+                .isEqualTo("user@example.com");
     }
 
     @Test
@@ -93,15 +97,15 @@ class JwtFilterTest {
     void shouldNotAuthenticateWithInvalidToken() throws ServletException, IOException {
         // Arrange
         String invalidToken = "invalid.jwt.token";
-        String userId = "550e8400-e29b-41d4-a716-446655440000";
+        UUID userId = UUID.fromString("550e8400-e29b-41d4-a716-446655440000");
 
         request.addHeader("Authorization", "Bearer " + invalidToken);
 
-        UserDetails userDetails = mock(UserDetails.class);
+        User user = new User(userId, "user@example.com", "Test User", "encodedPassword", (byte) 3, null);
 
-        when(jwtService.extractSubject(invalidToken)).thenReturn(userId);
-        when(userDetailsService.loadUserByUsername(userId)).thenReturn(userDetails);
-        when(jwtService.validateToken(invalidToken, userId)).thenReturn(false);
+        when(jwtService.extractSubject(invalidToken)).thenReturn(userId.toString());
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(jwtService.validateToken(invalidToken, userId.toString())).thenReturn(false);
 
         // Act
         underTest.doFilterInternal(request, response, filterChain);

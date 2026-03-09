@@ -34,11 +34,10 @@ class UserDetailsServiceImplTest {
     @DisplayName("Should load UserDetails when user exists")
     void shouldLoadUserDetailsWhenUserExists() {
         // Arrange
-        UUID id = UUID.randomUUID();
         String email = "user@example.com";
         String password = "TestPassword123";
         User user = new User(
-                id,
+                UUID.randomUUID(),
                 email,
                 "Test User",
                 password,
@@ -46,13 +45,13 @@ class UserDetailsServiceImplTest {
                 null
         );
 
-        when(userRepository.findById(id)).thenReturn(Optional.of(user));
+        when(userRepository.findByEmail(email)).thenReturn(Optional.of(user));
 
         // Act
-        UserDetails result = underTest.loadUserByUsername(id.toString());
+        UserDetails result = underTest.loadUserByUsername(email);
 
         // Assert
-        verify(userRepository).findById(id);
+        verify(userRepository).findByEmail(email);
 
         assertThat(result)
                 .isNotNull()
@@ -65,11 +64,11 @@ class UserDetailsServiceImplTest {
     @DisplayName("Should throw UsernameNotFoundException when user does not exist")
     void shouldThrowUsernameNotFoundExceptionWhenUserDoesNotExist() {
         // Arrange
-        UUID id = UUID.randomUUID();
-        when(userRepository.findById(id)).thenReturn(Optional.empty());
+        String email = "unknown@example.com";
+        when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThatThrownBy(() -> underTest.loadUserByUsername(id.toString()))
+        assertThatThrownBy(() -> underTest.loadUserByUsername(email))
                 .isInstanceOf(UsernameNotFoundException.class);
     }
 
