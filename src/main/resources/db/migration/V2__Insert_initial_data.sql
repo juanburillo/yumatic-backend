@@ -187,6 +187,13 @@ INSERT INTO ingredients (name, category) VALUES ('Whipping Cream', 'DAIRY');
 INSERT INTO ingredients (name, category) VALUES ('Condensed Milk', 'DAIRY');
 INSERT INTO ingredients (name, category) VALUES ('Evaporated Milk', 'DAIRY');
 
+-- Eggs
+INSERT INTO ingredients (name, category) VALUES ('Egg', 'EGGS');
+INSERT INTO ingredients (name, category) VALUES ('Egg White', 'EGGS');
+INSERT INTO ingredients (name, category) VALUES ('Egg Yolk', 'EGGS');
+INSERT INTO ingredients (name, category) VALUES ('Quail Egg', 'EGGS');
+INSERT INTO ingredients (name, category) VALUES ('Duck Egg', 'EGGS');
+
 -- Fats & Oils
 INSERT INTO ingredients (name, category) VALUES ('Olive Oil', 'FATS_AND_OILS');
 INSERT INTO ingredients (name, category) VALUES ('Vegetable Oil', 'FATS_AND_OILS');
@@ -288,6 +295,3 @@ INSERT INTO ingredients (name, category) VALUES ('Soy Milk', 'PLANT_BASED');
 INSERT INTO ingredients (name, category) VALUES ('Tempeh', 'PLANT_BASED');
 INSERT INTO ingredients (name, category) VALUES ('Seitan', 'PLANT_BASED');
 INSERT INTO ingredients (name, category) VALUES ('Nutritional Yeast', 'PLANT_BASED');
-
--- Other
-INSERT INTO ingredients (name, category) VALUES ('Egg', 'OTHER');
