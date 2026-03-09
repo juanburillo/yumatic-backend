@@ -1,18 +1,18 @@
 package com.yumatic.backend.domain.enums;
 
 public enum IngredientCategory {
-    VEGETABLES,
-    FRUITS,
-    GRAINS,
-    LEGUMES,
     MEATS,
-    SEAFOOD,
+    VEGETABLES,
+    GRAINS,
     DAIRY,
     EGGS,
-    FATS_AND_OILS,
+    SEAFOOD,
+    FRUITS,
+    LEGUMES,
     HERBS_AND_SPICES,
-    SWEETENERS,
+    FATS_AND_OILS,
     CONDIMENTS_AND_SAUCES,
     NUTS_AND_SEEDS,
+    SWEETENERS,
     PLANT_BASED,
 }

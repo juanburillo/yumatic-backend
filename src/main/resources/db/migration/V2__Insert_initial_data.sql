@@ -1,6 +1,25 @@
 -- User
 INSERT INTO users (id, email, name, password) VALUES (UUID_TO_BIN('e2c23cc6-b52c-484a-9ab7-a877dc92fb37'), 'hello@yumatic.app', 'Yumatic', '$2a$12$kqwANjHJItvVIEdyKYy7e.DmwyHk3xYx2mLihZVtQ/qunNIci28by');
 
+-- Meats
+INSERT INTO ingredients (name, category) VALUES ('Chicken Breast', 'MEATS');
+INSERT INTO ingredients (name, category) VALUES ('Ground Beef', 'MEATS');
+INSERT INTO ingredients (name, category) VALUES ('Chicken Thigh', 'MEATS');
+INSERT INTO ingredients (name, category) VALUES ('Bacon', 'MEATS');
+INSERT INTO ingredients (name, category) VALUES ('Pork Loin', 'MEATS');
+INSERT INTO ingredients (name, category) VALUES ('Ham', 'MEATS');
+INSERT INTO ingredients (name, category) VALUES ('Beef Steak', 'MEATS');
+INSERT INTO ingredients (name, category) VALUES ('Sausage', 'MEATS');
+INSERT INTO ingredients (name, category) VALUES ('Ground Pork', 'MEATS');
+INSERT INTO ingredients (name, category) VALUES ('Turkey Breast', 'MEATS');
+INSERT INTO ingredients (name, category) VALUES ('Chorizo', 'MEATS');
+INSERT INTO ingredients (name, category) VALUES ('Pork Belly', 'MEATS');
+INSERT INTO ingredients (name, category) VALUES ('Lamb Chop', 'MEATS');
+INSERT INTO ingredients (name, category) VALUES ('Veal', 'MEATS');
+INSERT INTO ingredients (name, category) VALUES ('Duck Breast', 'MEATS');
+INSERT INTO ingredients (name, category) VALUES ('Rabbit', 'MEATS');
+INSERT INTO ingredients (name, category) VALUES ('Lamb Shoulder', 'MEATS');
+
 -- Vegetables
 INSERT INTO ingredients (name, category) VALUES ('Onion', 'VEGETABLES');
 INSERT INTO ingredients (name, category) VALUES ('Garlic', 'VEGETABLES');
@@ -40,6 +59,86 @@ INSERT INTO ingredients (name, category) VALUES ('Endive', 'VEGETABLES');
 INSERT INTO ingredients (name, category) VALUES ('Watercress', 'VEGETABLES');
 INSERT INTO ingredients (name, category) VALUES ('Okra', 'VEGETABLES');
 
+-- Grains
+INSERT INTO ingredients (name, category) VALUES ('White Rice', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('Spaghetti', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('All-Purpose Flour', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('Oats', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('Penne', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('Breadcrumbs', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('Macaroni', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('Noodles', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('Basmati Rice', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('Brown Rice', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('Couscous', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('Whole Wheat Flour', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('Quinoa', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('Lasagne Sheets', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('Orzo', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('Jasmine Rice', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('Bulgur', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('Barley', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('Corn Flour', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('Semolina', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('Buckwheat', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('Rye', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('Bomba Rice', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('Rice Flour', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('Chickpea Flour', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('Farro', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('Millet', 'GRAINS');
+INSERT INTO ingredients (name, category) VALUES ('Spelt', 'GRAINS');
+
+-- Dairy
+INSERT INTO ingredients (name, category) VALUES ('Milk', 'DAIRY');
+INSERT INTO ingredients (name, category) VALUES ('Butter', 'DAIRY');
+INSERT INTO ingredients (name, category) VALUES ('Heavy Cream', 'DAIRY');
+INSERT INTO ingredients (name, category) VALUES ('Yogurt', 'DAIRY');
+INSERT INTO ingredients (name, category) VALUES ('Mozzarella', 'DAIRY');
+INSERT INTO ingredients (name, category) VALUES ('Parmesan', 'DAIRY');
+INSERT INTO ingredients (name, category) VALUES ('Cheddar', 'DAIRY');
+INSERT INTO ingredients (name, category) VALUES ('Cream Cheese', 'DAIRY');
+INSERT INTO ingredients (name, category) VALUES ('Sour Cream', 'DAIRY');
+INSERT INTO ingredients (name, category) VALUES ('Greek Yogurt', 'DAIRY');
+INSERT INTO ingredients (name, category) VALUES ('Ricotta', 'DAIRY');
+INSERT INTO ingredients (name, category) VALUES ('Feta', 'DAIRY');
+INSERT INTO ingredients (name, category) VALUES ('Goat Cheese', 'DAIRY');
+INSERT INTO ingredients (name, category) VALUES ('Brie', 'DAIRY');
+INSERT INTO ingredients (name, category) VALUES ('Gouda', 'DAIRY');
+INSERT INTO ingredients (name, category) VALUES ('Gruyère', 'DAIRY');
+INSERT INTO ingredients (name, category) VALUES ('Whipping Cream', 'DAIRY');
+INSERT INTO ingredients (name, category) VALUES ('Condensed Milk', 'DAIRY');
+INSERT INTO ingredients (name, category) VALUES ('Evaporated Milk', 'DAIRY');
+
+-- Eggs
+INSERT INTO ingredients (name, category) VALUES ('Egg', 'EGGS');
+INSERT INTO ingredients (name, category) VALUES ('Egg White', 'EGGS');
+INSERT INTO ingredients (name, category) VALUES ('Egg Yolk', 'EGGS');
+INSERT INTO ingredients (name, category) VALUES ('Quail Egg', 'EGGS');
+INSERT INTO ingredients (name, category) VALUES ('Duck Egg', 'EGGS');
+
+-- Seafood
+INSERT INTO ingredients (name, category) VALUES ('Salmon', 'SEAFOOD');
+INSERT INTO ingredients (name, category) VALUES ('Tuna', 'SEAFOOD');
+INSERT INTO ingredients (name, category) VALUES ('Shrimp', 'SEAFOOD');
+INSERT INTO ingredients (name, category) VALUES ('Cod', 'SEAFOOD');
+INSERT INTO ingredients (name, category) VALUES ('Sardines', 'SEAFOOD');
+INSERT INTO ingredients (name, category) VALUES ('Tilapia', 'SEAFOOD');
+INSERT INTO ingredients (name, category) VALUES ('Trout', 'SEAFOOD');
+INSERT INTO ingredients (name, category) VALUES ('Hake', 'SEAFOOD');
+INSERT INTO ingredients (name, category) VALUES ('Sea Bass', 'SEAFOOD');
+INSERT INTO ingredients (name, category) VALUES ('Mussels', 'SEAFOOD');
+INSERT INTO ingredients (name, category) VALUES ('Squid', 'SEAFOOD');
+INSERT INTO ingredients (name, category) VALUES ('Clams', 'SEAFOOD');
+INSERT INTO ingredients (name, category) VALUES ('Anchovies', 'SEAFOOD');
+INSERT INTO ingredients (name, category) VALUES ('Mackerel', 'SEAFOOD');
+INSERT INTO ingredients (name, category) VALUES ('Octopus', 'SEAFOOD');
+INSERT INTO ingredients (name, category) VALUES ('Scallops', 'SEAFOOD');
+INSERT INTO ingredients (name, category) VALUES ('Halibut', 'SEAFOOD');
+INSERT INTO ingredients (name, category) VALUES ('Crab', 'SEAFOOD');
+INSERT INTO ingredients (name, category) VALUES ('Oysters', 'SEAFOOD');
+INSERT INTO ingredients (name, category) VALUES ('Lobster', 'SEAFOOD');
+
 -- Fruits
 INSERT INTO ingredients (name, category) VALUES ('Banana', 'FRUITS');
 INSERT INTO ingredients (name, category) VALUES ('Apple', 'FRUITS');
@@ -73,36 +172,6 @@ INSERT INTO ingredients (name, category) VALUES ('Date', 'FRUITS');
 INSERT INTO ingredients (name, category) VALUES ('Papaya', 'FRUITS');
 INSERT INTO ingredients (name, category) VALUES ('Passion Fruit', 'FRUITS');
 
--- Grains
-INSERT INTO ingredients (name, category) VALUES ('White Rice', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('Spaghetti', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('All-Purpose Flour', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('Oats', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('Penne', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('Breadcrumbs', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('Macaroni', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('Noodles', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('Basmati Rice', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('Brown Rice', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('Couscous', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('Whole Wheat Flour', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('Quinoa', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('Lasagne Sheets', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('Orzo', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('Jasmine Rice', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('Bulgur', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('Barley', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('Corn Flour', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('Semolina', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('Buckwheat', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('Rye', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('Bomba Rice', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('Rice Flour', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('Chickpea Flour', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('Farro', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('Millet', 'GRAINS');
-INSERT INTO ingredients (name, category) VALUES ('Spelt', 'GRAINS');
-
 -- Legumes
 INSERT INTO ingredients (name, category) VALUES ('Chickpeas', 'LEGUMES');
 INSERT INTO ingredients (name, category) VALUES ('Red Lentils', 'LEGUMES');
@@ -124,85 +193,6 @@ INSERT INTO ingredients (name, category) VALUES ('Mung Beans', 'LEGUMES');
 INSERT INTO ingredients (name, category) VALUES ('Black Lentils', 'LEGUMES');
 INSERT INTO ingredients (name, category) VALUES ('Adzuki Beans', 'LEGUMES');
 INSERT INTO ingredients (name, category) VALUES ('Soybeans', 'LEGUMES');
-
--- Meats
-INSERT INTO ingredients (name, category) VALUES ('Chicken Breast', 'MEATS');
-INSERT INTO ingredients (name, category) VALUES ('Ground Beef', 'MEATS');
-INSERT INTO ingredients (name, category) VALUES ('Chicken Thigh', 'MEATS');
-INSERT INTO ingredients (name, category) VALUES ('Bacon', 'MEATS');
-INSERT INTO ingredients (name, category) VALUES ('Pork Loin', 'MEATS');
-INSERT INTO ingredients (name, category) VALUES ('Ham', 'MEATS');
-INSERT INTO ingredients (name, category) VALUES ('Beef Steak', 'MEATS');
-INSERT INTO ingredients (name, category) VALUES ('Sausage', 'MEATS');
-INSERT INTO ingredients (name, category) VALUES ('Ground Pork', 'MEATS');
-INSERT INTO ingredients (name, category) VALUES ('Turkey Breast', 'MEATS');
-INSERT INTO ingredients (name, category) VALUES ('Chorizo', 'MEATS');
-INSERT INTO ingredients (name, category) VALUES ('Pork Belly', 'MEATS');
-INSERT INTO ingredients (name, category) VALUES ('Lamb Chop', 'MEATS');
-INSERT INTO ingredients (name, category) VALUES ('Veal', 'MEATS');
-INSERT INTO ingredients (name, category) VALUES ('Duck Breast', 'MEATS');
-INSERT INTO ingredients (name, category) VALUES ('Rabbit', 'MEATS');
-INSERT INTO ingredients (name, category) VALUES ('Lamb Shoulder', 'MEATS');
-
--- Seafood
-INSERT INTO ingredients (name, category) VALUES ('Salmon', 'SEAFOOD');
-INSERT INTO ingredients (name, category) VALUES ('Tuna', 'SEAFOOD');
-INSERT INTO ingredients (name, category) VALUES ('Shrimp', 'SEAFOOD');
-INSERT INTO ingredients (name, category) VALUES ('Cod', 'SEAFOOD');
-INSERT INTO ingredients (name, category) VALUES ('Sardines', 'SEAFOOD');
-INSERT INTO ingredients (name, category) VALUES ('Tilapia', 'SEAFOOD');
-INSERT INTO ingredients (name, category) VALUES ('Trout', 'SEAFOOD');
-INSERT INTO ingredients (name, category) VALUES ('Hake', 'SEAFOOD');
-INSERT INTO ingredients (name, category) VALUES ('Sea Bass', 'SEAFOOD');
-INSERT INTO ingredients (name, category) VALUES ('Mussels', 'SEAFOOD');
-INSERT INTO ingredients (name, category) VALUES ('Squid', 'SEAFOOD');
-INSERT INTO ingredients (name, category) VALUES ('Clams', 'SEAFOOD');
-INSERT INTO ingredients (name, category) VALUES ('Anchovies', 'SEAFOOD');
-INSERT INTO ingredients (name, category) VALUES ('Mackerel', 'SEAFOOD');
-INSERT INTO ingredients (name, category) VALUES ('Octopus', 'SEAFOOD');
-INSERT INTO ingredients (name, category) VALUES ('Scallops', 'SEAFOOD');
-INSERT INTO ingredients (name, category) VALUES ('Halibut', 'SEAFOOD');
-INSERT INTO ingredients (name, category) VALUES ('Crab', 'SEAFOOD');
-INSERT INTO ingredients (name, category) VALUES ('Oysters', 'SEAFOOD');
-INSERT INTO ingredients (name, category) VALUES ('Lobster', 'SEAFOOD');
-
--- Dairy
-INSERT INTO ingredients (name, category) VALUES ('Milk', 'DAIRY');
-INSERT INTO ingredients (name, category) VALUES ('Butter', 'DAIRY');
-INSERT INTO ingredients (name, category) VALUES ('Heavy Cream', 'DAIRY');
-INSERT INTO ingredients (name, category) VALUES ('Yogurt', 'DAIRY');
-INSERT INTO ingredients (name, category) VALUES ('Mozzarella', 'DAIRY');
-INSERT INTO ingredients (name, category) VALUES ('Parmesan', 'DAIRY');
-INSERT INTO ingredients (name, category) VALUES ('Cheddar', 'DAIRY');
-INSERT INTO ingredients (name, category) VALUES ('Cream Cheese', 'DAIRY');
-INSERT INTO ingredients (name, category) VALUES ('Sour Cream', 'DAIRY');
-INSERT INTO ingredients (name, category) VALUES ('Greek Yogurt', 'DAIRY');
-INSERT INTO ingredients (name, category) VALUES ('Ricotta', 'DAIRY');
-INSERT INTO ingredients (name, category) VALUES ('Feta', 'DAIRY');
-INSERT INTO ingredients (name, category) VALUES ('Goat Cheese', 'DAIRY');
-INSERT INTO ingredients (name, category) VALUES ('Brie', 'DAIRY');
-INSERT INTO ingredients (name, category) VALUES ('Gouda', 'DAIRY');
-INSERT INTO ingredients (name, category) VALUES ('Gruyère', 'DAIRY');
-INSERT INTO ingredients (name, category) VALUES ('Whipping Cream', 'DAIRY');
-INSERT INTO ingredients (name, category) VALUES ('Condensed Milk', 'DAIRY');
-INSERT INTO ingredients (name, category) VALUES ('Evaporated Milk', 'DAIRY');
-
--- Eggs
-INSERT INTO ingredients (name, category) VALUES ('Egg', 'EGGS');
-INSERT INTO ingredients (name, category) VALUES ('Egg White', 'EGGS');
-INSERT INTO ingredients (name, category) VALUES ('Egg Yolk', 'EGGS');
-INSERT INTO ingredients (name, category) VALUES ('Quail Egg', 'EGGS');
-INSERT INTO ingredients (name, category) VALUES ('Duck Egg', 'EGGS');
-
--- Fats & Oils
-INSERT INTO ingredients (name, category) VALUES ('Olive Oil', 'FATS_AND_OILS');
-INSERT INTO ingredients (name, category) VALUES ('Vegetable Oil', 'FATS_AND_OILS');
-INSERT INTO ingredients (name, category) VALUES ('Sunflower Oil', 'FATS_AND_OILS');
-INSERT INTO ingredients (name, category) VALUES ('Coconut Oil', 'FATS_AND_OILS');
-INSERT INTO ingredients (name, category) VALUES ('Sesame Oil', 'FATS_AND_OILS');
-INSERT INTO ingredients (name, category) VALUES ('Lard', 'FATS_AND_OILS');
-INSERT INTO ingredients (name, category) VALUES ('Avocado Oil', 'FATS_AND_OILS');
-INSERT INTO ingredients (name, category) VALUES ('Margarine', 'FATS_AND_OILS');
 
 -- Herbs & Spices
 INSERT INTO ingredients (name, category) VALUES ('Salt', 'HERBS_AND_SPICES');
@@ -236,15 +226,15 @@ INSERT INTO ingredients (name, category) VALUES ('Cardamom', 'HERBS_AND_SPICES')
 INSERT INTO ingredients (name, category) VALUES ('Clove', 'HERBS_AND_SPICES');
 INSERT INTO ingredients (name, category) VALUES ('Saffron', 'HERBS_AND_SPICES');
 
--- Sweeteners
-INSERT INTO ingredients (name, category) VALUES ('White Sugar', 'SWEETENERS');
-INSERT INTO ingredients (name, category) VALUES ('Brown Sugar', 'SWEETENERS');
-INSERT INTO ingredients (name, category) VALUES ('Honey', 'SWEETENERS');
-INSERT INTO ingredients (name, category) VALUES ('Maple Syrup', 'SWEETENERS');
-INSERT INTO ingredients (name, category) VALUES ('Powdered Sugar', 'SWEETENERS');
-INSERT INTO ingredients (name, category) VALUES ('Agave Syrup', 'SWEETENERS');
-INSERT INTO ingredients (name, category) VALUES ('Molasses', 'SWEETENERS');
-INSERT INTO ingredients (name, category) VALUES ('Stevia', 'SWEETENERS');
+-- Fats & Oils
+INSERT INTO ingredients (name, category) VALUES ('Olive Oil', 'FATS_AND_OILS');
+INSERT INTO ingredients (name, category) VALUES ('Vegetable Oil', 'FATS_AND_OILS');
+INSERT INTO ingredients (name, category) VALUES ('Sunflower Oil', 'FATS_AND_OILS');
+INSERT INTO ingredients (name, category) VALUES ('Coconut Oil', 'FATS_AND_OILS');
+INSERT INTO ingredients (name, category) VALUES ('Sesame Oil', 'FATS_AND_OILS');
+INSERT INTO ingredients (name, category) VALUES ('Lard', 'FATS_AND_OILS');
+INSERT INTO ingredients (name, category) VALUES ('Avocado Oil', 'FATS_AND_OILS');
+INSERT INTO ingredients (name, category) VALUES ('Margarine', 'FATS_AND_OILS');
 
 -- Condiments & Sauces
 INSERT INTO ingredients (name, category) VALUES ('Mayonnaise', 'CONDIMENTS_AND_SAUCES');
@@ -285,6 +275,16 @@ INSERT INTO ingredients (name, category) VALUES ('Poppy Seed', 'NUTS_AND_SEEDS')
 INSERT INTO ingredients (name, category) VALUES ('Brazil Nut', 'NUTS_AND_SEEDS');
 INSERT INTO ingredients (name, category) VALUES ('Macadamia Nut', 'NUTS_AND_SEEDS');
 INSERT INTO ingredients (name, category) VALUES ('Hemp Seed', 'NUTS_AND_SEEDS');
+
+-- Sweeteners
+INSERT INTO ingredients (name, category) VALUES ('White Sugar', 'SWEETENERS');
+INSERT INTO ingredients (name, category) VALUES ('Brown Sugar', 'SWEETENERS');
+INSERT INTO ingredients (name, category) VALUES ('Honey', 'SWEETENERS');
+INSERT INTO ingredients (name, category) VALUES ('Maple Syrup', 'SWEETENERS');
+INSERT INTO ingredients (name, category) VALUES ('Powdered Sugar', 'SWEETENERS');
+INSERT INTO ingredients (name, category) VALUES ('Agave Syrup', 'SWEETENERS');
+INSERT INTO ingredients (name, category) VALUES ('Molasses', 'SWEETENERS');
+INSERT INTO ingredients (name, category) VALUES ('Stevia', 'SWEETENERS');
 
 -- Plant Based
 INSERT INTO ingredients (name, category) VALUES ('Tofu', 'PLANT_BASED');
