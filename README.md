@@ -24,6 +24,12 @@ docker run -d \
 Where `YOUR_PASSWORD` and `YOUR_DATABASE` must have the exact same values as in the `application-dev.yml` file, which will
 be covered next.
 
+If you need to reset the database volume, execute the following command:
+
+```bash
+docker-compose down -v
+```
+
 ---
 
 ### 2. Create `application-dev.yml`
