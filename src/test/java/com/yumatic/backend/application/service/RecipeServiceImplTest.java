@@ -213,6 +213,38 @@ public class RecipeServiceImplTest {
 
             assertThat(result).isEmpty();
         }
+
+        @Test
+        @DisplayName("Should return list of recipes from auth user if no user ID is provided")
+        void shouldReturnListOfRecipesFromAuthUserIfNoUserIdIsProvided() {
+            // Arrange
+            UUID authUserId = UUID.randomUUID();
+            User authUser = new User(authUserId, "user@example.com", "Test User", "TestPassword123", (byte) 3, null);
+
+            List<Recipe> recipes = List.of(
+                    new Recipe(
+                        UUID.randomUUID(), authUser,
+                        "Recipe 1", "Description 1",
+                        MealType.LUNCH, DietType.OMNIVORE, 500,
+                        List.of("200g Chicken Breast, grilled"),
+                        "Preparation Guide", "Final Tips"
+                    )
+            );
+
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
+            when(recipeRepository.findByUserId(authUser.getId())).thenReturn(recipes);
+
+            // Act
+            List<Recipe> result = underTest.findByUserId(null);
+
+            // Assert
+            verify(authUserProvider).getAuthenticatedUser();
+            verify(recipeRepository).findByUserId(authUserId);
+
+            assertThat(result)
+                    .hasSize(1)
+                    .isEqualTo(recipes);
+        }
     }
 
     @Nested

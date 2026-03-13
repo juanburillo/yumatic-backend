@@ -42,7 +42,7 @@ public class RecipeEntity {
     @Column(nullable = false)
     private Integer calories;
 
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "recipe_ingredients", joinColumns = @JoinColumn(name = "recipe_id"))
     @Column(name = "ingredient", nullable = false)
     private List<String> ingredients;

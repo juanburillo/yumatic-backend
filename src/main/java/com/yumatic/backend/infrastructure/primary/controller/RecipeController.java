@@ -44,15 +44,10 @@ public class RecipeController {
             return toGetDto(recipeService.findById(id));
         }
 
-        // If userId parameter is provided.
-        if (userId != null) {
-            return recipeService.findByUserId(userId)
-                    .stream()
-                    .map(RecipeMapper::toGetDto)
-                    .toList();
-        }
-
-        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A parameter must be specified");
+        return recipeService.findByUserId(userId)
+                .stream()
+                .map(RecipeMapper::toGetDto)
+                .toList();
     }
 
     @PostMapping

@@ -175,14 +175,6 @@ class RecipeControllerTest {
                         assertThat(recipe).isInstanceOf(GetRecipeResponse.class);
                     });
         }
-
-        @Test
-        @DisplayName("Should throw exception when no params are provided")
-        void shouldThrowExceptionWhenNoParamsAreProvided() {
-            assertThatThrownBy(() -> underTest.findRecipes(null, null))
-                    .isInstanceOf(ResponseStatusException.class)
-                    .hasMessage("400 BAD_REQUEST \"A parameter must be specified\"");
-        }
     }
 
     @Nested
