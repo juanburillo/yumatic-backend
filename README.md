@@ -13,12 +13,7 @@
 ### 1. Start the MySQL container
 
 ```bash
-docker run -d \
-  --name mysql-dev \
-  -e MYSQL_ROOT_PASSWORD=YOUR_PASSWORD \
-  -e MYSQL_DATABASE=YOUR_DATABASE \
-  -p 3306:3306 \
-  mysql:8.1
+docker run -d --name mysql-dev -e MYSQL_ROOT_PASSWORD=YOUR_PASSWORD -e MYSQL_DATABASE=YOUR_DATABASE -p 3306:3306 mysql:8.1
 ```
 
 Where `YOUR_PASSWORD` and `YOUR_DATABASE` must have the exact same values as in the `application-dev.yml` file, which will
