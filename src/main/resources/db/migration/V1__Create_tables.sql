@@ -25,5 +25,6 @@ CREATE TABLE recipes (
 CREATE TABLE recipe_ingredients (
     recipe_id BINARY(16) NOT NULL,
     ingredient VARCHAR(32) NOT NULL,
-    FOREIGN KEY (recipe_id) REFERENCES recipes(id) ON DELETE CASCADE,
+    PRIMARY KEY (recipe_id, ingredient),
+    FOREIGN KEY (recipe_id) REFERENCES recipes(id) ON DELETE CASCADE
 );
