@@ -8,13 +8,6 @@ CREATE TABLE users (
     PRIMARY KEY (id)
 );
 
-CREATE TABLE ingredients (
-    id BIGINT AUTO_INCREMENT,
-    name VARCHAR(32) NOT NULL UNIQUE,
-    category VARCHAR(32) NOT NULL,
-    PRIMARY KEY (id)
-);
-
 CREATE TABLE recipes (
     id BINARY(16),
     user_id BINARY(16) NOT NULL,
@@ -31,8 +24,6 @@ CREATE TABLE recipes (
 
 CREATE TABLE recipe_ingredients (
     recipe_id BINARY(16) NOT NULL,
-    ingredient_id BIGINT NOT NULL,
-    PRIMARY KEY (recipe_id, ingredient_id),
+    ingredient VARCHAR(32) NOT NULL,
     FOREIGN KEY (recipe_id) REFERENCES recipes(id) ON DELETE CASCADE,
-    FOREIGN KEY (ingredient_id) REFERENCES ingredients(id) ON DELETE CASCADE
 );
