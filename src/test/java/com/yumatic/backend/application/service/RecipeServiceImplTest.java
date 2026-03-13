@@ -1,15 +1,12 @@
 package com.yumatic.backend.application.service;
 
 import com.yumatic.backend.domain.enums.DietType;
-import com.yumatic.backend.domain.enums.IngredientCategory;
 import com.yumatic.backend.domain.enums.Language;
 import com.yumatic.backend.domain.enums.MealType;
 import com.yumatic.backend.domain.exception.NoGenerationTokensLeftException;
 import com.yumatic.backend.domain.exception.RecipeNotFoundException;
-import com.yumatic.backend.domain.model.Ingredient;
 import com.yumatic.backend.domain.model.Recipe;
 import com.yumatic.backend.domain.model.User;
-import com.yumatic.backend.domain.repository.IngredientRepository;
 import com.yumatic.backend.domain.repository.RecipeRepository;
 import com.yumatic.backend.domain.service.AuthenticatedUserProvider;
 import com.yumatic.backend.domain.service.GenerationClient;
@@ -44,9 +41,6 @@ public class RecipeServiceImplTest {
     private UserService userService;
 
     @Mock
-    private IngredientRepository ingredientRepository;
-
-    @Mock
     private AuthenticatedUserProvider authUserProvider;
 
     @InjectMocks
@@ -60,29 +54,17 @@ public class RecipeServiceImplTest {
         void shouldReturnGeneratedRecipeIfUserHasEnoughTokens() {
             // Arrange
             Recipe recipeRequest = new Recipe(
-                    null,
-                    null,
-                    null,
-                    null,
-                    MealType.LUNCH,
-                    DietType.OMNIVORE,
-                    500,
-                    List.of(new Ingredient(1L, "Steak", IngredientCategory.MEATS)),
-                    null,
-                    null
+                    null, null, null, null,
+                    MealType.LUNCH, DietType.OMNIVORE, 500,
+                    List.of("Steak"),
+                    null, null
             );
 
             Recipe recipeResponse = new Recipe(
-                    null,
-                    null,
-                    "Steak",
-                    "Description",
-                    MealType.LUNCH,
-                    DietType.OMNIVORE,
-                    500,
-                    List.of(new Ingredient(1L, "Steak", IngredientCategory.MEATS)),
-                    "Preparation",
-                    "Serve Hot"
+                    null, null, "Steak", "Description",
+                    MealType.LUNCH, DietType.OMNIVORE, 500,
+                    List.of("200g Steak, seasoned"),
+                    "Preparation", "Serve Hot"
             );
 
             when(userService.hasGenerationTokens()).thenReturn(true);
@@ -127,19 +109,13 @@ public class RecipeServiceImplTest {
                     (byte) 3,
                     null
             );
-            List<Ingredient> ingredients = List.of(
-                    new Ingredient(1L, "Steak", IngredientCategory.MEATS),
-                    new Ingredient(2L, "Rice", IngredientCategory.GRAINS)
-            );
+            List<String> ingredients = List.of("200g Steak, grilled", "1 cup White Rice");
 
             Recipe expectedRecipe = new Recipe(
-                    id,
-                    user,
+                    id, user,
                     "Grilled Steak & Rice",
                     "A healthy, high-protein meal.",
-                    MealType.LUNCH,
-                    DietType.OMNIVORE,
-                    500,
+                    MealType.LUNCH, DietType.OMNIVORE, 500,
                     ingredients,
                     "Step 1... Step 2...",
                     "Serve hot."
@@ -193,28 +169,18 @@ public class RecipeServiceImplTest {
 
             List<Recipe> recipes = List.of(
                     new Recipe(
-                            UUID.randomUUID(),
-                            user,
-                            "Recipe 1",
-                            "Description 1",
-                            MealType.LUNCH,
-                            DietType.OMNIVORE,
-                            500,
-                            List.of(new Ingredient(1L, "Ingredient 1", IngredientCategory.MEATS)),
-                            "Preparation Guide",
-                            "Final Tips"
+                            UUID.randomUUID(), user,
+                            "Recipe 1", "Description 1",
+                            MealType.LUNCH, DietType.OMNIVORE, 500,
+                            List.of("200g Chicken Breast, grilled"),
+                            "Preparation Guide", "Final Tips"
                     ),
                     new Recipe(
-                            UUID.randomUUID(),
-                            user,
-                            "Recipe 2",
-                            "Description 2",
-                            MealType.DINNER,
-                            DietType.VEGAN,
-                            500,
-                            List.of(new Ingredient(2L, "Ingredient 2", IngredientCategory.GRAINS)),
-                            "Preparation Guide",
-                            "Final Tips"
+                            UUID.randomUUID(), user,
+                            "Recipe 2", "Description 2",
+                            MealType.DINNER, DietType.VEGAN, 500,
+                            List.of("1 cup White Rice, cooked"),
+                            "Preparation Guide", "Final Tips"
                     )
             );
 
@@ -267,25 +233,21 @@ public class RecipeServiceImplTest {
                     null
             );
 
-            List<Ingredient> inputIngredients = List.of(
-                    new Ingredient(null, "Ingredient 1", null)
-            );
-            List<Ingredient> persistedIngredients = List.of(
-                    new Ingredient(1L, "Ingredient 1", IngredientCategory.MEATS)
-            );
+            List<String> ingredients = List.of("200g Ground Beef, browned");
 
             Recipe recipeToSave = new Recipe(
-                    null, null, "Recipe", "Description", MealType.LUNCH, DietType.OMNIVORE,
-                    500, inputIngredients, "Preparation Guide", "Final Tips"
+                    null, null, "Recipe", "Description",
+                    MealType.LUNCH, DietType.OMNIVORE, 500,
+                    ingredients, "Preparation Guide", "Final Tips"
             );
 
             Recipe expectedRecipe = new Recipe(
-                    id, user, "Recipe", "Description", MealType.LUNCH, DietType.OMNIVORE,
-                    500, persistedIngredients, "Preparation Guide", "Final Tips"
+                    id, user, "Recipe", "Description",
+                    MealType.LUNCH, DietType.OMNIVORE, 500,
+                    ingredients, "Preparation Guide", "Final Tips"
             );
 
             when(authUserProvider.getAuthenticatedUser()).thenReturn(user);
-            when(ingredientRepository.findByName("Ingredient 1")).thenReturn(Optional.of(persistedIngredients.get(0)));
             when(recipeRepository.save(recipeToSave)).thenReturn(expectedRecipe);
 
             // Act
@@ -293,12 +255,11 @@ public class RecipeServiceImplTest {
 
             // Assert
             verify(authUserProvider).getAuthenticatedUser();
-            verify(ingredientRepository).findByName("Ingredient 1");
             verify(recipeRepository).save(recipeToSave);
 
             assertThat(result)
                     .extracting(Recipe::getId, Recipe::getUser, Recipe::getIngredients)
-                    .containsExactly(id, user, persistedIngredients);
+                    .containsExactly(id, user, ingredients);
         }
     }
 
@@ -314,14 +275,10 @@ public class RecipeServiceImplTest {
             Recipe recipe = new Recipe(
                     id,
                     new User(UUID.randomUUID(), "test@example.com", "Test User", "TestPassword123", (byte) 3, null),
-                    "Recipe",
-                    "Description",
-                    MealType.LUNCH,
-                    DietType.OMNIVORE,
-                    500,
-                    List.of(new Ingredient(1L, "Ingredient", IngredientCategory.MEATS)),
-                    "Preparation Guide",
-                    "Final Tips"
+                    "Recipe", "Description",
+                    MealType.LUNCH, DietType.OMNIVORE, 500,
+                    List.of("200g Ground Beef, browned"),
+                    "Preparation Guide", "Final Tips"
             );
 
             when(recipeRepository.findById(id)).thenReturn(Optional.of(recipe));

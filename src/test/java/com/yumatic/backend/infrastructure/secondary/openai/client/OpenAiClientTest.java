@@ -3,7 +3,6 @@ package com.yumatic.backend.infrastructure.secondary.openai.client;
 import com.yumatic.backend.domain.enums.DietType;
 import com.yumatic.backend.domain.enums.Language;
 import com.yumatic.backend.domain.enums.MealType;
-import com.yumatic.backend.domain.model.Ingredient;
 import com.yumatic.backend.domain.model.Recipe;
 import com.yumatic.backend.infrastructure.secondary.openai.dto.ChatResponse;
 import com.yumatic.backend.infrastructure.secondary.openai.dto.Message;
@@ -65,7 +64,7 @@ class OpenAiClientTest {
         return new Recipe(
                 null, null, null, null,
                 MealType.LUNCH, DietType.OMNIVORE, 500,
-                List.of(new Ingredient(null, "Steak", null), new Ingredient(null, "Rice", null)),
+                List.of("Steak", "Rice"),
                 null, null
         );
     }
@@ -81,7 +80,7 @@ class OpenAiClientTest {
                     "mealType": "LUNCH",
                     "dietType": "OMNIVORE",
                     "calories": 500,
-                    "ingredients": ["200g Steak", "1 cup Rice"],
+                    "ingredients": ["200g Steak, seasoned", "1 cup White Rice, cooked"],
                     "preparationGuide": "Step 1\\nStep 2",
                     "finalTips": "Serve hot."
                 }

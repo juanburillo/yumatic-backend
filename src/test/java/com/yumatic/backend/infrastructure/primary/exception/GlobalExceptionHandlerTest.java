@@ -1,7 +1,6 @@
 package com.yumatic.backend.infrastructure.primary.exception;
 
 import com.yumatic.backend.domain.exception.EmailAlreadyExistsException;
-import com.yumatic.backend.domain.exception.IngredientNotFoundException;
 import com.yumatic.backend.domain.exception.NoGenerationTokensLeftException;
 import com.yumatic.backend.domain.exception.RecipeNotFoundException;
 import org.junit.jupiter.api.DisplayName;
@@ -56,30 +55,6 @@ class GlobalExceptionHandlerTest {
                 .containsEntry("status", 400)
                 .containsEntry("error", "Bad Request")
                 .containsEntry("message", "Email is already in use: " + email);
-        assertThat(body.get("timestamp"))
-                .isNotNull()
-                .isInstanceOf(LocalDateTime.class);
-    }
-
-    @Test
-    @DisplayName("Should return correct response when handling IngredientNotFoundException")
-    void shouldReturnCorrectResponseWhenHandlingIngredientNotFoundException() {
-        // Arrange
-        String ingredientName = "Rotten Carrot";
-        IngredientNotFoundException exception = new IngredientNotFoundException(ingredientName);
-
-        // Act
-        ResponseEntity<Object> response = underTest.handleIngredientNotFound(exception);
-
-        // Assert
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
-        assertThat(response.getBody()).isNotNull();
-
-        Map<String, Object> body = (Map<String, Object>) response.getBody();
-        assertThat(body)
-                .containsEntry("status", 404)
-                .containsEntry("error", "Not Found")
-                .containsEntry("message", "Ingredient not found: " + ingredientName);
         assertThat(body.get("timestamp"))
                 .isNotNull()
                 .isInstanceOf(LocalDateTime.class);
@@ -208,11 +183,6 @@ class GlobalExceptionHandlerTest {
                 new EmailAlreadyExistsException("user@example.com")
         );
         validateResponseStructure(emailAlreadyExistsResponse);
-
-        ResponseEntity<Object> ingredientNotFoundResponse = underTest.handleIngredientNotFound(
-                new IngredientNotFoundException("Rotten Carrot")
-        );
-        validateResponseStructure(ingredientNotFoundResponse);
 
         ResponseEntity<Object> noGenerationTokensLeftResponse = underTest.handleNoGenerationTokensLeft(
                 new NoGenerationTokensLeftException()

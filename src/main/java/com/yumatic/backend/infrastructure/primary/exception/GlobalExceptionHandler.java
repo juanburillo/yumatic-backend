@@ -1,7 +1,6 @@
 package com.yumatic.backend.infrastructure.primary.exception;
 
 import com.yumatic.backend.domain.exception.EmailAlreadyExistsException;
-import com.yumatic.backend.domain.exception.IngredientNotFoundException;
 import com.yumatic.backend.domain.exception.NoGenerationTokensLeftException;
 import com.yumatic.backend.domain.exception.RecipeNotFoundException;
 import org.springframework.http.HttpStatus;
@@ -20,11 +19,6 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(EmailAlreadyExistsException.class)
     public ResponseEntity<Object> handleEmailAlreadyExists(EmailAlreadyExistsException e) {
         return buildResponse(HttpStatus.BAD_REQUEST, e.getMessage());
-    }
-
-    @ExceptionHandler(IngredientNotFoundException.class)
-    public ResponseEntity<Object> handleIngredientNotFound(IngredientNotFoundException e) {
-        return buildResponse(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
     @ExceptionHandler(NoGenerationTokensLeftException.class)

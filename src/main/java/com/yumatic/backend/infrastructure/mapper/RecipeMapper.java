@@ -2,7 +2,6 @@ package com.yumatic.backend.infrastructure.mapper;
 
 import com.yumatic.backend.domain.enums.DietType;
 import com.yumatic.backend.domain.enums.MealType;
-import com.yumatic.backend.domain.model.Ingredient;
 import com.yumatic.backend.domain.model.Recipe;
 import com.yumatic.backend.infrastructure.primary.dto.*;
 import com.yumatic.backend.infrastructure.secondary.entity.RecipeEntity;
@@ -24,9 +23,7 @@ public class RecipeMapper {
                 MealType.valueOf(dto.getMealType()),
                 DietType.valueOf(dto.getDietType()),
                 dto.getCalories(),
-                dto.getIngredients().stream().map(
-                        ingredient -> new Ingredient(null, ingredient, null)
-                ).toList(), // Will be improved.
+                dto.getIngredients(),
                 null,
                 null
         );
@@ -41,9 +38,7 @@ public class RecipeMapper {
                 dto.getMealType(),
                 dto.getDietType(),
                 dto.getCalories(),
-                dto.getIngredients().stream().map(
-                        ingredient -> new Ingredient(null, ingredient, null)
-                ).toList(), // Will be improved.
+                dto.getIngredients(),
                 dto.getPreparationGuide(),
                 dto.getFinalTips()
         );
@@ -60,9 +55,7 @@ public class RecipeMapper {
                 MealType.valueOf(dto.getMealType()), // Will be improved.
                 DietType.valueOf(dto.getDietType()), // Will be improved.
                 dto.getCalories(),
-                dto.getIngredients().stream().map(
-                        ingredient -> new Ingredient(null, ingredient, null)
-                ).toList(), // Will be improved.
+                dto.getIngredients(),
                 dto.getPreparationGuide(),
                 dto.getFinalTips()
         );
@@ -77,7 +70,7 @@ public class RecipeMapper {
                 entity.getMealType(),
                 entity.getDietType(),
                 entity.getCalories(),
-                entity.getIngredients().stream().map(IngredientMapper::toDomain).toList(),
+                entity.getIngredients(),
                 entity.getPreparationGuide(),
                 entity.getFinalTips()
         );
@@ -85,7 +78,7 @@ public class RecipeMapper {
 
     public static GenerateRecipeRequest toGenerateRequestDto(Recipe domain) {
         return new GenerateRecipeRequest(
-                domain.getIngredients().stream().map(Ingredient::getName).toList(),
+                domain.getIngredients(),
                 String.valueOf(domain.getMealType()),
                 String.valueOf(domain.getDietType()),
                 domain.getCalories()
@@ -99,7 +92,7 @@ public class RecipeMapper {
                 domain.getMealType(),
                 domain.getDietType(),
                 domain.getCalories(),
-                domain.getIngredients().stream().map(Ingredient::getName).toList(),
+                domain.getIngredients(),
                 domain.getPreparationGuide(),
                 domain.getFinalTips()
         );
@@ -114,7 +107,7 @@ public class RecipeMapper {
                 domain.getMealType(),
                 domain.getDietType(),
                 domain.getCalories(),
-                domain.getIngredients().stream().map(Ingredient::getName).toList(),
+                domain.getIngredients(),
                 domain.getPreparationGuide(),
                 domain.getFinalTips()
         );
@@ -129,7 +122,7 @@ public class RecipeMapper {
                 domain.getMealType(),
                 domain.getDietType(),
                 domain.getCalories(),
-                domain.getIngredients().stream().map(Ingredient::getName).toList(),
+                domain.getIngredients(),
                 domain.getPreparationGuide(),
                 domain.getFinalTips()
         );
@@ -144,7 +137,7 @@ public class RecipeMapper {
                 domain.getMealType(),
                 domain.getDietType(),
                 domain.getCalories(),
-                domain.getIngredients().stream().map(IngredientMapper::toEntity).toList(),
+                domain.getIngredients(),
                 domain.getPreparationGuide(),
                 domain.getFinalTips()
         );

@@ -28,7 +28,7 @@ public class Recipe {
 
     private Integer calories;
 
-    private List<Ingredient> ingredients;
+    private List<String> ingredients;
 
     private String preparationGuide;
 

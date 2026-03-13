@@ -42,13 +42,10 @@ public class RecipeEntity {
     @Column(nullable = false)
     private Integer calories;
 
-    @ManyToMany
-    @JoinTable(
-            name = "recipe_ingredients",
-            joinColumns = @JoinColumn(name = "recipe_id"),
-            inverseJoinColumns = @JoinColumn(name = "ingredient_id")
-    )
-    private List<IngredientEntity> ingredients;
+    @ElementCollection
+    @CollectionTable(name = "recipe_ingredients", joinColumns = @JoinColumn(name = "recipe_id"))
+    @Column(name = "ingredient", nullable = false)
+    private List<String> ingredients;
 
     @Lob
     @Column(name = "preparation_guide", nullable = false, columnDefinition = "TEXT")

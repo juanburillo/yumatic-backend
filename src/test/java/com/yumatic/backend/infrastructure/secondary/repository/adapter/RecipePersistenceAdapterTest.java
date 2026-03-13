@@ -1,12 +1,9 @@
 package com.yumatic.backend.infrastructure.secondary.repository.adapter;
 
 import com.yumatic.backend.domain.enums.DietType;
-import com.yumatic.backend.domain.enums.IngredientCategory;
 import com.yumatic.backend.domain.enums.MealType;
-import com.yumatic.backend.domain.model.Ingredient;
 import com.yumatic.backend.domain.model.Recipe;
 import com.yumatic.backend.domain.model.User;
-import com.yumatic.backend.infrastructure.secondary.entity.IngredientEntity;
 import com.yumatic.backend.infrastructure.secondary.entity.RecipeEntity;
 import com.yumatic.backend.infrastructure.secondary.entity.UserEntity;
 import com.yumatic.backend.infrastructure.secondary.repository.JpaRecipeRepository;
@@ -46,7 +43,7 @@ class RecipePersistenceAdapterTest {
                 MealType.LUNCH,
                 DietType.OMNIVORE,
                 500,
-                List.of(new IngredientEntity(1L, "Ingredient", IngredientCategory.MEATS)),
+                List.of("200g Chicken Breast, grilled"),
                 "Preparation Guide",
                 "Final Tips"
         );
@@ -147,16 +144,11 @@ class RecipePersistenceAdapterTest {
 
             User user = new User(UUID.randomUUID(), "test@example.com", "Test User", "TestPassword123", (byte) 3, null);
             Recipe recipe = new Recipe(
-                    id,
-                    user,
-                    "Recipe",
-                    "Description",
-                    MealType.LUNCH,
-                    DietType.OMNIVORE,
-                    500,
-                    List.of(new Ingredient(1L, "Ingredient", IngredientCategory.MEATS)),
-                    "Preparation Guide",
-                    "Final Tips"
+                    id, user,
+                    "Recipe", "Description",
+                    MealType.LUNCH, DietType.OMNIVORE, 500,
+                    List.of("200g Chicken Breast, grilled"),
+                    "Preparation Guide", "Final Tips"
             );
 
             when(jpaRepository.save(any(RecipeEntity.class))).thenReturn(entity);
