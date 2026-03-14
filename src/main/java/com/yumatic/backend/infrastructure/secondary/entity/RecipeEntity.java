@@ -47,7 +47,6 @@ public class RecipeEntity {
     @Column(name = "ingredient", nullable = false)
     private List<String> ingredients;
 
-    @Lob
     @Column(name = "preparation_guide", nullable = false, columnDefinition = "TEXT")
     private String preparationGuide;
 

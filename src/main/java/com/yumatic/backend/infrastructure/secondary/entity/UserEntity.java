@@ -29,7 +29,7 @@ public class UserEntity {
     @Column(nullable = false, length = 128)
     private String password;
 
-    @Column(nullable = false, name = "generation_tokens", columnDefinition = "TINYINT UNSIGNED")
+    @Column(nullable = false, name = "generation_tokens", columnDefinition = "SMALLINT")
     @ColumnDefault("3")
     private byte generationTokens;
 
