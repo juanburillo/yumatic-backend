@@ -22,4 +22,6 @@ public class GetUserResponse {
 
     private LocalDate lastGenerationDate;
 
+    private boolean isPro;
+
 }

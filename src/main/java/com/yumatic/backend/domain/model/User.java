@@ -24,4 +24,8 @@ public class User {
 
     private LocalDate lastGenerationDate;
 
+    private boolean isPro;
+
+    private String customerId;
+
 }

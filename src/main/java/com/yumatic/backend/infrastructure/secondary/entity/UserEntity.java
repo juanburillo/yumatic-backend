@@ -36,4 +36,10 @@ public class UserEntity {
     @Column(name = "last_generation_date", columnDefinition = "DATE")
     private LocalDate lastGenerationDate;
 
+    @Column(nullable = false, name = "is_pro")
+    private boolean isPro;
+
+    @Column(name = "customer_id")
+    private String customerId;
+
 }
