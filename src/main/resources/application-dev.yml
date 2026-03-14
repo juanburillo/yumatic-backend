@@ -3,10 +3,8 @@ spring:
     show-sql: true
   config:
     import: optional:file:.env.dev[.properties]
-  datasource:
-    url: jdbc:postgresql://${PGHOST}:${PGPORT}/${PGDATABASE}
-    username: ${PGUSER}
-    password: ${PGPASSWORD}
+  flyway:
+    validate-on-migrate: false
 cors:
   allowed-origins:
     - http://localhost:3000
@@ -16,7 +14,4 @@ server:
     include-message: always
 ai:
   api:
-    key: ${OPENAI_API_KEY}
     model: gpt-3.5-turbo
-jwt:
-  secret: ${JWT_SECRET}

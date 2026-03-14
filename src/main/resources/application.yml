@@ -1,16 +1,19 @@
 spring:
-  profiles:
-    active: dev
   application:
     name: yumatic-backend
+  datasource:
+    url: jdbc:postgresql://${PGHOST}:${PGPORT}/${PGDATABASE}
+    username: ${PGUSER}
+    password: ${PGPASSWORD}
   jpa:
     hibernate:
       ddl-auto: validate
     open-in-view: false
   flyway:
-    enabled: true
     baseline-on-migrate: true
-    validate-on-migrate: false
 ai:
   api:
     url: https://api.openai.com/v1/chat/completions
+    key: ${OPENAI_API_KEY}
+jwt:
+  secret: ${JWT_SECRET}

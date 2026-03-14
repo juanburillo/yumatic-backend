@@ -55,6 +55,18 @@ choco install openssl
 
 ---
 
+### 4. Set `dev` as the active profile
+
+**IntelliJ:** Go to `Run > Edit Configurations`, select your Spring Boot run config, and set the `Active profiles` field to `dev`.
+
+**Maven (terminal):**
+
+```bash
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+---
+
 ### 3. Run the application
 
 ```bash
