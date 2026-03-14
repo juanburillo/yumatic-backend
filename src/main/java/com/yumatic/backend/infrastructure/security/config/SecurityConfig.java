@@ -37,7 +37,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(request -> request
                         .requestMatchers(
                                 "/api/auth/**",
-                                "/api/stripe/webhook"
+                                "/api/stripe/**"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )

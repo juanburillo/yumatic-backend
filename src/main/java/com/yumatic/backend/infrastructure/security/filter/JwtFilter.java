@@ -85,7 +85,8 @@ public class JwtFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getServletPath();
-        return path.startsWith("/api/auth") || path.startsWith("/api/stripe/webhook");
+        return path.startsWith("/api/auth")
+                || path.startsWith("/api/stripe");
     }
 
 }
