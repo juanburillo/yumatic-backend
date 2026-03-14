@@ -16,48 +16,30 @@
 docker run -d --name postgres-dev -e POSTGRES_USER=YOUR_USER -e POSTGRES_PASSWORD=YOUR_PASSWORD -e POSTGRES_DB=YOUR_DATABASE -p 5432:5432 postgres:16-alpine
 ```
 
-Where `YOUR_USER`, `YOUR_PASSWORD` and `YOUR_DATABASE` must have the exact same values as
-in the `application-dev.yml` file, which will be covered next.
+Where `YOUR_USER`, `YOUR_PASSWORD` and `YOUR_DATABASE` must have the exact same values as in the `.env.dev` file, which will be covered next.
 
-If you need to reset the database volume, execute the following command:
+If you ever need to reset the database volume:
 
 ```bash
-docker-compose down -v
+docker rm -f postgres-dev && docker volume prune
 ```
 
 ---
 
-### 2. Create `application-dev.yml`
+### 2. Create `.env.dev`
 
-Create the file at `src/main/resources/application-dev.yml`. It is ignored by Git, so each developer
-maintains their own local copy.
+Create the file at the root of the project using the `.env.template` file.
+It is ignored by Git, so each developer maintains their own local copy.
 
-Values and keys must be hardcoded.
-
-```yaml
-spring:
-  jpa:
-    show-sql: true
-  datasource:
-    url: jdbc:postgresql://localhost:5432/YOUR_DATABASE
-    username: YOUR_USER
-    password: YOUR_PASSWORD
-cors:
-  allowed-origins:
-    - http://localhost:3000
-    - http://localhost:5173
-server:
-  error:
-    include-message: always
-ai:
-  api:
-    key: #
-    model: #
-jwt:
-  secret: #
+```properties
+PGHOST=localhost
+PGPORT=5432
+PGDATABASE=YOUR_DATABASE
+PGUSER=YOUR_USER
+PGPASSWORD=YOUR_PASSWORD
+OPENAI_API_KEY=
+JWT_SECRET=
 ```
-
-Values indicated with `#` must be filled with the appropriate data.
 
 Generate a JWT secret with:
 
@@ -65,7 +47,7 @@ Generate a JWT secret with:
 openssl rand -base64 32
 ```
 
-If you don't have `openssl` installed, use the following command:
+If you don't have `openssl` installed:
 
 ```bash
 choco install openssl
@@ -80,40 +62,3 @@ mvn spring-boot:run
 ```
 
 The app will start on `http://localhost:8080` with the `dev` profile active.
-
----
-
-## Running in Production (Docker)
-
-### Prerequisites
-
-- Docker Desktop
-- `.env.prod` file (see `.env.template`)
-
-### 1. Create `.env.prod`
-
-Copy `.env.template` and fill in the values:
-
-```bash
-cp .env.template .env.prod
-```
-
-### 2. Start all containers
-
-```bash
-docker-compose --env-file .env.prod up -d
-```
-
-This starts the PostgreSQL database and the Spring Boot app. The app will be available on `http://localhost:8080`.
-
-### 3. Stop containers
-
-```bash
-docker-compose down
-```
-
-To also delete the database volume:
-
-```bash
-docker-compose down -v
-```

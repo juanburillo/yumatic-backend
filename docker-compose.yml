@@ -3,9 +3,9 @@ services:
     image: postgres:16-alpine
     container_name: database
     environment:
+      POSTGRES_DB: ${PGDATABASE}
       POSTGRES_USER: ${PGUSER}
       POSTGRES_PASSWORD: ${PGPASSWORD}
-      POSTGRES_DB: ${PGDATABASE}
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
@@ -32,9 +32,9 @@ services:
       SPRING_PROFILES_ACTIVE: prod
       PGHOST: ${PGHOST}
       PGPORT: ${PGPORT}
+      PGDATABASE: ${PGDATABASE}
       PGUSER: ${PGUSER}
       PGPASSWORD: ${PGPASSWORD}
-      PGDATABASE: ${PGDATABASE}
       OPENAI_API_KEY: ${OPENAI_API_KEY}
       JWT_SECRET: ${JWT_SECRET}
     restart: unless-stopped
