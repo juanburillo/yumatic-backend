@@ -54,6 +54,8 @@ class UserControllerTest {
                     name,
                     encodedPassword,
                     (byte) 3,
+                    null,
+                    false,
                     null
             );
 
@@ -134,6 +136,8 @@ class UserControllerTest {
                     "Test User",
                     "TestPassword123",
                     (byte) 3,
+                    null,
+                    false,
                     null
             );
 
@@ -168,6 +172,8 @@ class UserControllerTest {
                     name,
                     null,
                     (byte) 3,
+                    null,
+                    false,
                     null
             );
 

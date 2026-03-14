@@ -59,7 +59,7 @@ class JwtFilterTest {
 
         request.addHeader("Authorization", "Bearer " + token);
 
-        User user = new User(userId, "user@example.com", "Test User", "encodedPassword", (byte) 3, null);
+        User user = new User(userId, "user@example.com", "Test User", "encodedPassword", (byte) 3, null, false, null);
 
         when(jwtService.extractSubject(token)).thenReturn(userId.toString());
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
@@ -101,7 +101,7 @@ class JwtFilterTest {
 
         request.addHeader("Authorization", "Bearer " + invalidToken);
 
-        User user = new User(userId, "user@example.com", "Test User", "encodedPassword", (byte) 3, null);
+        User user = new User(userId, "user@example.com", "Test User", "encodedPassword", (byte) 3, null, false, null);
 
         when(jwtService.extractSubject(invalidToken)).thenReturn(userId.toString());
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));

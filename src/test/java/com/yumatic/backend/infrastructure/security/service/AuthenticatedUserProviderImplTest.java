@@ -33,6 +33,8 @@ class AuthenticatedUserProviderImplTest {
                 "Test User",
                 "TestPassword123",
                 (byte) 3,
+                null,
+                false,
                 null
         );
 

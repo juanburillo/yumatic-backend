@@ -64,6 +64,8 @@ class UserServiceImplTest {
                     name,
                     rawPassword,
                     (byte) 3,
+                    null,
+                    false,
                     null
             );
 
@@ -104,6 +106,8 @@ class UserServiceImplTest {
                     "Test User",
                     "TestPassword123",
                     (byte) 3,
+                    null,
+                    false,
                     null
             );
             User existingUser = new User(
@@ -112,6 +116,8 @@ class UserServiceImplTest {
                     "Existing User",
                     "TestPassword456",
                     (byte) 3,
+                    null,
+                    false,
                     null
             );
 
@@ -145,6 +151,8 @@ class UserServiceImplTest {
                     "Test User",
                     password,
                     (byte) 3,
+                    null,
+                    false,
                     null
             );
 
@@ -177,6 +185,8 @@ class UserServiceImplTest {
                     "Test User",
                     password,
                     (byte) 3,
+                    null,
+                    false,
                     null
             );
 
@@ -206,6 +216,8 @@ class UserServiceImplTest {
                     "Test User",
                     "TestPassword123",
                     (byte) 3,
+                    null,
+                    false,
                     null
             );
 
@@ -237,6 +249,8 @@ class UserServiceImplTest {
                     name,
                     "TestPassword123",
                     (byte) 3,
+                    null,
+                    false,
                     null
             );
 
@@ -270,6 +284,8 @@ class UserServiceImplTest {
                     currentName,
                     "TestPassword123",
                     (byte) 3,
+                    null,
+                    false,
                     null
             );
 
@@ -302,6 +318,8 @@ class UserServiceImplTest {
                     currentName,
                     "TestPassword123",
                     (byte) 3,
+                    null,
+                    false,
                     null
             );
 
@@ -334,6 +352,8 @@ class UserServiceImplTest {
                     name,
                     "TestPassword123",
                     (byte) 3,
+                    null,
+                    false,
                     null
             );
 
@@ -361,6 +381,8 @@ class UserServiceImplTest {
                     name,
                     "TestPassword123",
                     (byte) 3,
+                    null,
+                    false,
                     null
             );
             User existingUser = new User(
@@ -369,6 +391,8 @@ class UserServiceImplTest {
                     "Test User",
                     "TestPassword123",
                     (byte) 3,
+                    null,
+                    false,
                     null
             );
 
@@ -401,6 +425,8 @@ class UserServiceImplTest {
                     "Test User",
                     currentPassword,
                     (byte) 3,
+                    null,
+                    false,
                     null
             );
 
@@ -430,6 +456,8 @@ class UserServiceImplTest {
                     "Test User",
                     currentPassword,
                     (byte) 3,
+                    null,
+                    false,
                     null
             );
 
@@ -458,6 +486,8 @@ class UserServiceImplTest {
                     "Test User",
                     "TestPassword123",
                     (byte) 3,
+                    null,
+                    false,
                     null
             );
 
@@ -485,6 +515,8 @@ class UserServiceImplTest {
                     "Test User",
                     "TestPassword123",
                     (byte) 3,
+                    null,
+                    false,
                     null
             );
 
@@ -511,6 +543,8 @@ class UserServiceImplTest {
                     "Test User",
                     "TestPassword123",
                     (byte) 3,
+                    null,
+                    false,
                     null
             );
 
@@ -535,6 +569,8 @@ class UserServiceImplTest {
                     "Test User",
                     "TestPassword123",
                     (byte) 0,
+                    null,
+                    false,
                     null
             );
 
@@ -559,7 +595,9 @@ class UserServiceImplTest {
                     "Test User",
                     "TestPassword123",
                     (byte) 0,
-                    LocalDate.of(2000, 1, 1)
+                    LocalDate.of(2000, 1, 1),
+                    false,
+                    null
             );
 
             when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
@@ -585,7 +623,9 @@ class UserServiceImplTest {
                     "Test User",
                     "TestPassword123",
                     (byte) 3,
-                    lastGenerationDate
+                    lastGenerationDate,
+                    false,
+                    null
             );
 
             when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);

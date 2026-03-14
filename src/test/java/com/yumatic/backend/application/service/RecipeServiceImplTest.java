@@ -107,6 +107,8 @@ public class RecipeServiceImplTest {
                     "Test User",
                     "TestPassword123",
                     (byte) 3,
+                    null,
+                    false,
                     null
             );
             List<String> ingredients = List.of("200g Steak, grilled", "1 cup White Rice");
@@ -165,7 +167,7 @@ public class RecipeServiceImplTest {
         void shouldReturnListOfRecipesForGivenUserId() {
             // Arrange
             UUID userId = UUID.randomUUID();
-            User user = new User(userId, "user@example.com", "Test User", "TestPassword123", (byte) 3, null);
+            User user = new User(userId, "user@example.com", "Test User", "TestPassword123", (byte) 3, null, false, null);
 
             List<Recipe> recipes = List.of(
                     new Recipe(
@@ -219,7 +221,7 @@ public class RecipeServiceImplTest {
         void shouldReturnListOfRecipesFromAuthUserIfNoUserIdIsProvided() {
             // Arrange
             UUID authUserId = UUID.randomUUID();
-            User authUser = new User(authUserId, "user@example.com", "Test User", "TestPassword123", (byte) 3, null);
+            User authUser = new User(authUserId, "user@example.com", "Test User", "TestPassword123", (byte) 3, null, false, null);
 
             List<Recipe> recipes = List.of(
                     new Recipe(
@@ -262,6 +264,8 @@ public class RecipeServiceImplTest {
                     "Test User",
                     "TestPassword123",
                     (byte) 3,
+                    null,
+                    false,
                     null
             );
 
@@ -306,7 +310,7 @@ public class RecipeServiceImplTest {
 
             Recipe recipe = new Recipe(
                     id,
-                    new User(UUID.randomUUID(), "test@example.com", "Test User", "TestPassword123", (byte) 3, null),
+                    new User(UUID.randomUUID(), "test@example.com", "Test User", "TestPassword123", (byte) 3, null, false, null),
                     "Recipe", "Description",
                     MealType.LUNCH, DietType.OMNIVORE, 500,
                     List.of("200g Ground Beef, browned"),

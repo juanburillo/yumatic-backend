@@ -47,6 +47,8 @@ class UserPersistenceAdapterTest {
                     name,
                     password,
                     generationTokens,
+                    null,
+                    false,
                     null
             );
 
@@ -101,6 +103,8 @@ class UserPersistenceAdapterTest {
                     name,
                     password,
                     generationTokens,
+                    null,
+                    false,
                     null
             );
 
@@ -110,6 +114,8 @@ class UserPersistenceAdapterTest {
                     name,
                     password,
                     generationTokens,
+                    null,
+                    false,
                     null
             );
 

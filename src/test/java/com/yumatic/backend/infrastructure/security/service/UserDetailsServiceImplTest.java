@@ -42,6 +42,8 @@ class UserDetailsServiceImplTest {
                 "Test User",
                 password,
                 (byte) 3,
+                null,
+                false,
                 null
         );
 
