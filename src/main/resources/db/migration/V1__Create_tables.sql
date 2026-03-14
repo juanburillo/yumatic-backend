@@ -1,16 +1,16 @@
 CREATE TABLE users (
-    id BINARY(16),
+    id UUID,
     email VARCHAR(254) NOT NULL UNIQUE,
     name VARCHAR(32) NOT NULL,
     password VARCHAR(128) NOT NULL,
-    generation_tokens TINYINT UNSIGNED NOT NULL DEFAULT 3,
+    generation_tokens SMALLINT NOT NULL DEFAULT 3,
     last_generation_date DATE NULL,
     PRIMARY KEY (id)
 );
 
 CREATE TABLE recipes (
-    id BINARY(16),
-    user_id BINARY(16) NOT NULL,
+    id UUID,
+    user_id UUID NOT NULL,
     title VARCHAR(255) NOT NULL,
     description VARCHAR(255) NOT NULL,
     meal_type VARCHAR(32) NOT NULL,
@@ -23,7 +23,7 @@ CREATE TABLE recipes (
 );
 
 CREATE TABLE recipe_ingredients (
-    recipe_id BINARY(16) NOT NULL,
+    recipe_id UUID NOT NULL,
     ingredient VARCHAR(255) NOT NULL,
     PRIMARY KEY (recipe_id, ingredient),
     FOREIGN KEY (recipe_id) REFERENCES recipes(id) ON DELETE CASCADE
