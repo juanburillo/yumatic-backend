@@ -89,6 +89,13 @@
 			<artifactId>flyway-database-postgresql</artifactId>
 		</dependency>
 
+		<!-- Payments -->
+		<dependency>
+			<groupId>com.stripe</groupId>
+			<artifactId>stripe-java</artifactId>
+			<version>31.4.1</version>
+		</dependency>
+
 		<!-- WebClient for OpenAI API requests -->
 		<dependency>
 			<groupId>org.springframework</groupId>
