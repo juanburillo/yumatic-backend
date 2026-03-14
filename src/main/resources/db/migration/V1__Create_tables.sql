@@ -4,7 +4,9 @@ CREATE TABLE users (
     name VARCHAR(32) NOT NULL,
     password VARCHAR(128) NOT NULL,
     generation_tokens SMALLINT NOT NULL DEFAULT 3,
-    last_generation_date DATE NULL,
+    last_generation_date DATE,
+    is_pro BOOLEAN NOT NULL DEFAULT FALSE,
+    customer_id VARCHAR(255) UNIQUE,
     PRIMARY KEY (id)
 );
 
@@ -17,7 +19,7 @@ CREATE TABLE recipes (
     diet_type VARCHAR(32) NOT NULL,
     calories INTEGER NOT NULL,
     preparation_guide TEXT NOT NULL,
-    final_tips VARCHAR(255),
+    final_tips VARCHAR(255) NOT NULL,
     PRIMARY KEY (id),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
