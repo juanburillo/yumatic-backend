@@ -50,7 +50,7 @@ public class RecipeEntity {
     @Column(name = "preparation_guide", nullable = false, columnDefinition = "TEXT")
     private String preparationGuide;
 
-    @Column(name = "final_tips")
+    @Column(name = "final_tips", nullable = false)
     private String finalTips;
 
 }

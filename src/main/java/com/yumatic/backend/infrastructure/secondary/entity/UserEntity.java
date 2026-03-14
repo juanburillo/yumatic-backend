@@ -29,14 +29,14 @@ public class UserEntity {
     @Column(nullable = false, length = 128)
     private String password;
 
-    @Column(nullable = false, name = "generation_tokens", columnDefinition = "SMALLINT")
+    @Column(name = "generation_tokens", nullable = false, columnDefinition = "SMALLINT")
     @ColumnDefault("3")
     private byte generationTokens;
 
     @Column(name = "last_generation_date", columnDefinition = "DATE")
     private LocalDate lastGenerationDate;
 
-    @Column(nullable = false, name = "is_pro")
+    @Column(name = "is_pro", nullable = false)
     private boolean isPro;
 
     @Column(name = "customer_id")
