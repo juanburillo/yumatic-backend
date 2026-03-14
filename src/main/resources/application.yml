@@ -6,8 +6,6 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate
-    properties:
-      dialect: org.hibernate.dialect.MySQL8Dialect
     open-in-view: false
   flyway:
     enabled: true
