@@ -2,6 +2,8 @@ package com.yumatic.backend.domain.service;
 
 import com.yumatic.backend.domain.model.User;
 
+import java.util.UUID;
+
 public interface UserService {
 
     User register(User user);
@@ -17,5 +19,7 @@ public interface UserService {
     void deleteAccount(String password);
 
     boolean hasGenerationTokens();
+
+    void upgradeToPro(UUID userId, String customerId);
 
 }

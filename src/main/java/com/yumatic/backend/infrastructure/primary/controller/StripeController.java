@@ -79,8 +79,8 @@ public class StripeController {
         if ("checkout.session.completed".equals(event.getType())) {
             Session session = (Session) event.getDataObjectDeserializer().getObject().orElseThrow();
             UUID userId = UUID.fromString(session.getClientReferenceId());
-            String stripeCustomerId = session.getCustomer();
-            userService.upgradeToPro(userId, stripeCustomerId);
+            String customerId = session.getCustomer();
+            userService.upgradeToPro(userId, customerId);
         }
 
         return ResponseEntity.ok("OK");
