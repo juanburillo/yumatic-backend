@@ -15,5 +15,10 @@ ai:
   api:
     url: https://api.openai.com/v1/chat/completions
     key: ${OPENAI_API_KEY}
+stripe:
+  secret-key: ${STRIPE_SECRET_KEY}
+  price-id-monthly: ${STRIPE_PRICE_ID_MONTHLY}
+  price-id-yearly: ${STRIPE_PRICE_ID_YEARLY}
+  webhook-secret: ${STRIPE_WEBHOOK_SECRET}
 jwt:
   secret: ${JWT_SECRET}
