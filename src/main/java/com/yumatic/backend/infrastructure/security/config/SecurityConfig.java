@@ -35,7 +35,10 @@ public class SecurityConfig {
                 .httpBasic(Customizer.withDefaults()) // For Postman testing.
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(request -> request
-                        .requestMatchers("/api/auth/**", "/api/ingredients").permitAll()
+                        .requestMatchers(
+                                "/api/auth/**",
+                                "/api/stripe/webhook"
+                        ).permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
