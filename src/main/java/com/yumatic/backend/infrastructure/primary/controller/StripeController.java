@@ -34,10 +34,10 @@ public class StripeController {
     @Value("${stripe.webhook-secret}")
     private String webhookSecret;
 
-    @Value("stripe.success-url")
+    @Value("${stripe.success-url}")
     private String successUrl;
 
-    @Value("stripe.cancel-url")
+    @Value("${stripe.cancel-url}")
     private String cancelUrl;
 
     private final UserService userService;
