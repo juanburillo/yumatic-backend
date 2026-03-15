@@ -15,3 +15,6 @@ server:
 ai:
   api:
     model: gpt-3.5-turbo
+stripe:
+  success-url: http://localhost:3000/pricing?success=true
+  cancel-url: http://localhost:3000/pricing

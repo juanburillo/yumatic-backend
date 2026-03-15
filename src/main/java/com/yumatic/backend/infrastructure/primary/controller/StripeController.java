@@ -34,6 +34,12 @@ public class StripeController {
     @Value("${stripe.webhook-secret}")
     private String webhookSecret;
 
+    @Value("stripe.success-url")
+    private String successUrl;
+
+    @Value("stripe.cancel-url")
+    private String cancelUrl;
+
     private final UserService userService;
 
     @PostMapping("/create-checkout-session")
@@ -48,8 +54,8 @@ public class StripeController {
 
         SessionCreateParams params = SessionCreateParams.builder()
                 .setMode(SessionCreateParams.Mode.SUBSCRIPTION)
-                .setSuccessUrl("https://yumatic.app/pricing")
-                .setCancelUrl("https://yumatic.app/pricing")
+                .setSuccessUrl(successUrl)
+                .setCancelUrl(cancelUrl)
                 .setClientReferenceId(currentUser.getId().toString())
                 .addLineItem(
                         SessionCreateParams.LineItem.builder()

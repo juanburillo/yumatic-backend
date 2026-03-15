@@ -9,3 +9,6 @@ management:
 ai:
   api:
     model: gpt-4o-mini
+stripe: # TODO: change urls for production.
+  success-url: https://yumatic.app/pricing?success=true
+  cancel-url: https://yumatic.app/pricing
