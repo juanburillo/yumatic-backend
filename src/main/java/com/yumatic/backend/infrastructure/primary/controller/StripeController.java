@@ -9,8 +9,10 @@ import com.stripe.net.Webhook;
 import com.stripe.param.checkout.SessionCreateParams;
 import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.domain.service.UserService;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -42,14 +44,26 @@ public class StripeController {
 
     private final UserService userService;
 
+    @PostConstruct
+    public void init() {
+        Stripe.apiKey = secretKey;
+    }
+
     @PostMapping("/create-checkout-session")
     public ResponseEntity<Map<String, String>> createCheckoutSession(
             @RequestBody Map<String, String> body
     ) throws StripeException {
-        Stripe.apiKey = secretKey;
-
         User currentUser = userService.getAuthenticatedUser();
+        // Check if user is already subscribed.
+        if (currentUser.isPro()) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
+
         String plan = body.get("plan"); // "monthly" or "yearly".
+        // Validate plan.
+        if (!"monthly".equals(plan) && !"yearly".equals(plan)) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
         String priceId = plan.equals("monthly") ? monthlyPriceId : yearlyPriceId;
 
         SessionCreateParams params = SessionCreateParams.builder()
