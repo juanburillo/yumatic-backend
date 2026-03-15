@@ -640,4 +640,50 @@ class UserServiceImplTest {
         }
     }
 
+    @Nested
+    @DisplayName("upgradeToPro()")
+    class UpgradeToProTests {
+
+        @Test
+        @DisplayName("Should upgrade user to pro and set customer ID")
+        void shouldUpgradeUserToProAndSetCustomerId() {
+            UUID userId = UUID.randomUUID();
+            String customerId = "cus_test_123";
+            User user = new User(
+                    userId,
+                    "user@example.com",
+                    "Test User",
+                    "TestPassword123",
+                    (byte) 3,
+                    null,
+                    false,
+                    null
+            );
+
+            when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+            underTest.upgradeToPro(userId, customerId);
+
+            verify(userRepository).findById(userId);
+            verify(userRepository).save(user);
+
+            assertThat(user.isPro()).isTrue();
+            assertThat(user.getCustomerId()).isEqualTo(customerId);
+        }
+
+        @Test
+        @DisplayName("Should throw IllegalArgumentException when user is not found")
+        void shouldThrowIllegalArgumentExceptionWhenUserIsNotFound() {
+            UUID userId = UUID.randomUUID();
+
+            when(userRepository.findById(userId)).thenReturn(Optional.empty());
+
+            assertThatThrownBy(() -> underTest.upgradeToPro(userId, "cus_test_123"))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("User not found: " + userId);
+
+            verify(userRepository, never()).save(any());
+        }
+    }
+
 }
