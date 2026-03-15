@@ -11,6 +11,8 @@ public interface UserRepository {
 
     Optional<User> findById(UUID id);
 
+    Optional<User> findByCustomerId(String customerId);
+
     User save(User user);
 
     void deleteById(UUID id);

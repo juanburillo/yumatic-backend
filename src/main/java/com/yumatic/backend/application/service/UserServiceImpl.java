@@ -132,4 +132,14 @@ public class UserServiceImpl implements UserService {
         userRepository.save(user);
     }
 
+    @Override
+    public void downgradeFromPro(String customerId) {
+        User user = userRepository.findByCustomerId(customerId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found for customerId: " + customerId));
+
+        user.setPro(false);
+
+        userRepository.save(user);
+    }
+
 }

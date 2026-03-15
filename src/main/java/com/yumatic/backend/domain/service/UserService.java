@@ -22,4 +22,6 @@ public interface UserService {
 
     void upgradeToPro(UUID userId, String customerId);
 
+    void downgradeFromPro(String customerId);
+
 }

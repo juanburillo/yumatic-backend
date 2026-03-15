@@ -4,6 +4,7 @@ import com.stripe.Stripe;
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.exception.StripeException;
 import com.stripe.model.Event;
+import com.stripe.model.Subscription;
 import com.stripe.model.checkout.Session;
 import com.stripe.net.Webhook;
 import com.stripe.param.checkout.SessionCreateParams;
@@ -41,6 +42,9 @@ public class StripeController {
 
     @Value("${stripe.cancel-url}")
     private String cancelUrl;
+
+    @Value("${stripe.portal-return-url}")
+    private String portalReturnUrl;
 
     private final UserService userService;
 
@@ -84,6 +88,26 @@ public class StripeController {
         return ResponseEntity.ok(Map.of("url", session.getUrl()));
     }
 
+    @PostMapping("/create-portal-session")
+    public ResponseEntity<Map<String, String>> createPortalSession() throws StripeException {
+        User currentUser = userService.getAuthenticatedUser();
+        // Only subscribed users should access the Costumer Portal.
+        if (!currentUser.isPro()) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        com.stripe.param.billingportal.SessionCreateParams params =
+                com.stripe.param.billingportal.SessionCreateParams.builder()
+                        .setCustomer(currentUser.getCustomerId())
+                        .setReturnUrl(portalReturnUrl)
+                        .build();
+
+        com.stripe.model.billingportal.Session portalSession =
+                com.stripe.model.billingportal.Session.create(params);
+
+        return ResponseEntity.ok(Map.of("url", portalSession.getUrl()));
+    }
+
     @PostMapping("/webhook")
     public ResponseEntity<String> handleWebhook(
             @RequestBody String payload,
@@ -96,11 +120,17 @@ public class StripeController {
             return ResponseEntity.badRequest().body("Invalid signature");
         }
 
-        if ("checkout.session.completed".equals(event.getType())) {
-            Session session = (Session) event.getDataObjectDeserializer().getObject().orElseThrow();
-            UUID userId = UUID.fromString(session.getClientReferenceId());
-            String customerId = session.getCustomer();
-            userService.upgradeToPro(userId, customerId);
+        switch (event.getType()) {
+            case "checkout.session.completed": // User subscribed correctly.
+                Session session = (Session) event.getDataObjectDeserializer().getObject().orElseThrow();
+                UUID userId = UUID.fromString(session.getClientReferenceId());
+                String customerId = session.getCustomer();
+                userService.upgradeToPro(userId, customerId);
+                break;
+            case "customer.subscription.deleted": // User cancelled or subscription lapsed.
+                Subscription subscription = (Subscription) event.getDataObjectDeserializer().getObject().orElseThrow();
+                userService.downgradeFromPro(subscription.getCustomer());
+                break;
         }
 
         return ResponseEntity.ok("OK");

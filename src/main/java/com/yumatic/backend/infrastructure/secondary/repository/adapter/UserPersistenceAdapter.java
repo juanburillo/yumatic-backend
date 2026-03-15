@@ -30,6 +30,11 @@ public class UserPersistenceAdapter implements UserRepository {
     }
 
     @Override
+    public Optional<User> findByCustomerId(String customerId) {
+        return jpaRepository.findByCustomerId(customerId).map(UserMapper::toDomain);
+    }
+
+    @Override
     public User save(User user) {
         return toDomain(jpaRepository.save(toEntity(user)));
     }
