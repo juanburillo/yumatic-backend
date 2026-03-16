@@ -3,6 +3,7 @@ package com.yumatic.backend.infrastructure.primary.controller;
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.model.Event;
 import com.stripe.model.EventDataObjectDeserializer;
+import com.stripe.model.Subscription;
 import com.stripe.model.checkout.Session;
 import com.stripe.net.Webhook;
 import com.stripe.param.checkout.SessionCreateParams;
@@ -122,7 +123,7 @@ class StripeControllerTest {
 
         @Test
         @DisplayName("Should call upgradeToPro when checkout.session.completed event is received")
-        void shouldCallUpgradeToProWhenCheckoutSessionCompletedEventIsReceived() throws SignatureVerificationException {
+        void shouldCallUpgradeToProWhenCheckoutSessionCompletedEventIsReceived() {
             UUID userId = UUID.randomUUID();
             String customerId = "cus_test_123";
 
@@ -148,10 +149,35 @@ class StripeControllerTest {
         }
 
         @Test
-        @DisplayName("Should not call upgradeToPro for unhandled event types")
-        void shouldNotCallUpgradeToProForUnhandledEventTypes() {
+        @DisplayName("Should call downgradeFromPro when customer.subscription.deleted event is received")
+        void shouldCallDowngradeFromProWhenSubscriptionDeletedEventIsReceived() {
+            String customerId = "cus_test_123";
+
             Event mockEvent = mock(Event.class);
+            EventDataObjectDeserializer mockDeserializer = mock(EventDataObjectDeserializer.class);
+            Subscription mockSubscription = mock(Subscription.class);
+
             when(mockEvent.getType()).thenReturn("customer.subscription.deleted");
+            when(mockEvent.getDataObjectDeserializer()).thenReturn(mockDeserializer);
+            when(mockDeserializer.getObject()).thenReturn(Optional.of(mockSubscription));
+            when(mockSubscription.getCustomer()).thenReturn(customerId);
+
+            try (MockedStatic<Webhook> webhookStatic = mockStatic(Webhook.class)) {
+                webhookStatic.when(() -> Webhook.constructEvent(any(), any(), any())).thenReturn(mockEvent);
+
+                ResponseEntity<String> result = underTest.handleWebhook("payload", "valid-sig");
+
+                assertThat(result.getStatusCode().value()).isEqualTo(200);
+                assertThat(result.getBody()).isEqualTo("OK");
+                verify(userService).downgradeFromPro(customerId);
+            }
+        }
+
+        @Test
+        @DisplayName("Should not handle unrecognized event types")
+        void shouldNotHandleUnrecognizedEventTypes() {
+            Event mockEvent = mock(Event.class);
+            when(mockEvent.getType()).thenReturn("payment_intent.succeeded");
 
             try (MockedStatic<Webhook> webhookStatic = mockStatic(Webhook.class)) {
                 webhookStatic.when(() -> Webhook.constructEvent(any(), any(), any())).thenReturn(mockEvent);
@@ -161,6 +187,7 @@ class StripeControllerTest {
                 assertThat(result.getStatusCode().value()).isEqualTo(200);
                 assertThat(result.getBody()).isEqualTo("OK");
                 verify(userService, never()).upgradeToPro(any(), any());
+                verify(userService, never()).downgradeFromPro(any());
             }
         }
     }
