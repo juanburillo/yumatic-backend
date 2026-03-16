@@ -5,6 +5,7 @@ import com.yumatic.backend.domain.enums.Language;
 import com.yumatic.backend.domain.enums.MealType;
 import com.yumatic.backend.domain.exception.NoGenerationTokensLeftException;
 import com.yumatic.backend.domain.exception.RecipeNotFoundException;
+import com.yumatic.backend.domain.exception.SavedRecipesLimitReachedException;
 import com.yumatic.backend.domain.model.Recipe;
 import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.domain.repository.RecipeRepository;
@@ -265,7 +266,7 @@ public class RecipeServiceImplTest {
                     "TestPassword123",
                     (byte) 3,
                     null,
-                    false,
+                    true,
                     null
             );
 
@@ -296,6 +297,38 @@ public class RecipeServiceImplTest {
             assertThat(result)
                     .extracting(Recipe::getId, Recipe::getUser, Recipe::getIngredients)
                     .containsExactly(id, user, ingredients);
+        }
+
+        @Test
+        @DisplayName("Should throw SavedRecipesLimitReachedException when free-plan user tries to save a recipe having reached the limit")
+        void shouldThrowSavedRecipesLimitReachedExceptionWhenFreePlanUserTriesToSaveRecipeHavingReachedTheLimit() {
+            // Arrange
+            User user = new User(
+                    UUID.randomUUID(),
+                    "test@example.com",
+                    "Test User",
+                    "TestPassword123",
+                    (byte) 3,
+                    null,
+                    false,
+                    null
+            );
+
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(user);
+            when(recipeRepository.findByUserId(user.getId())).thenReturn(List.of(
+                    new Recipe(), new Recipe(), new Recipe(), new Recipe(),
+                    new Recipe(), new Recipe(), new Recipe(), new Recipe(),
+                    new Recipe(), new Recipe()
+            ));
+
+            // Act & Assert
+            assertThatThrownBy(() -> underTest.save(new Recipe()))
+                    .isInstanceOf(SavedRecipesLimitReachedException.class)
+                    .hasMessage("You cannot save more recipes. The limit was reached.");
+
+            verify(authUserProvider).getAuthenticatedUser();
+            verify(recipeRepository).findByUserId(user.getId());
+            verify(recipeRepository, never()).save(any(Recipe.class));
         }
     }
 

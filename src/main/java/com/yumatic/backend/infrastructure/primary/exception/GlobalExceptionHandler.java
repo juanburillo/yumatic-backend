@@ -3,6 +3,7 @@ package com.yumatic.backend.infrastructure.primary.exception;
 import com.yumatic.backend.domain.exception.EmailAlreadyExistsException;
 import com.yumatic.backend.domain.exception.NoGenerationTokensLeftException;
 import com.yumatic.backend.domain.exception.RecipeNotFoundException;
+import com.yumatic.backend.domain.exception.SavedRecipesLimitReachedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -29,6 +30,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(RecipeNotFoundException.class)
     public ResponseEntity<Object> handleRecipeNotFound(RecipeNotFoundException e) {
         return buildResponse(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+
+    @ExceptionHandler(SavedRecipesLimitReachedException.class)
+    public ResponseEntity<Object> handleSavedRecipesLimitReached(SavedRecipesLimitReachedException e) {
+        return buildResponse(HttpStatus.TOO_MANY_REQUESTS, e.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

@@ -3,6 +3,7 @@ package com.yumatic.backend.infrastructure.primary.exception;
 import com.yumatic.backend.domain.exception.EmailAlreadyExistsException;
 import com.yumatic.backend.domain.exception.NoGenerationTokensLeftException;
 import com.yumatic.backend.domain.exception.RecipeNotFoundException;
+import com.yumatic.backend.domain.exception.SavedRecipesLimitReachedException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -108,6 +109,30 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    @DisplayName("Should return correct response when handling SavedRecipesLimitReachedException")
+    void shouldReturnCorrectResponseWhenHandlingSavedRecipesLimitReachedException() {
+        // Arrange
+        UUID recipeId = UUID.randomUUID();
+        SavedRecipesLimitReachedException exception = new SavedRecipesLimitReachedException();
+
+        // Act
+        ResponseEntity<Object> response = underTest.handleSavedRecipesLimitReached(exception);
+
+        // Assert
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
+        assertThat(response.getBody()).isNotNull();
+
+        Map<String, Object> body = (Map<String, Object>) response.getBody();
+        assertThat(body)
+                .containsEntry("status", 429)
+                .containsEntry("error", "Too Many Requests")
+                .containsEntry("message", "You cannot save more recipes. The limit was reached.");
+        assertThat(body.get("timestamp"))
+                .isNotNull()
+                .isInstanceOf(LocalDateTime.class);
+    }
+
+    @Test
     @DisplayName("Should return correct response when handling MethodArgumentNotValidException with single field error")
     void shouldReturnCorrectResponseWhenHandlingMethodArgumentNotValidExceptionWithSingleFieldError() {
         // Arrange
@@ -193,6 +218,11 @@ class GlobalExceptionHandlerTest {
                 new RecipeNotFoundException(UUID.randomUUID())
         );
         validateResponseStructure(recipeNotFoundResponse);
+
+        ResponseEntity<Object> savedRecipesLimitReachedResponse = underTest.handleSavedRecipesLimitReached(
+                new SavedRecipesLimitReachedException()
+        );
+        validateResponseStructure(savedRecipesLimitReachedResponse);
 
         ResponseEntity<Object> methodArgumentNotValidResponse = underTest.handleMethodArgumentNotValid(
                 methodArgumentNotValidException

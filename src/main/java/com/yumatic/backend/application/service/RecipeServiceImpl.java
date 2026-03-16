@@ -3,7 +3,9 @@ package com.yumatic.backend.application.service;
 import com.yumatic.backend.domain.enums.Language;
 import com.yumatic.backend.domain.exception.NoGenerationTokensLeftException;
 import com.yumatic.backend.domain.exception.RecipeNotFoundException;
+import com.yumatic.backend.domain.exception.SavedRecipesLimitReachedException;
 import com.yumatic.backend.domain.model.Recipe;
+import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.domain.repository.RecipeRepository;
 import com.yumatic.backend.domain.service.AuthenticatedUserProvider;
 import com.yumatic.backend.domain.service.GenerationClient;
@@ -51,7 +53,11 @@ public class RecipeServiceImpl implements RecipeService {
 
     @Override
     public Recipe save(Recipe recipe) {
-        recipe.setUser(authUserProvider.getAuthenticatedUser());
+        User user = authUserProvider.getAuthenticatedUser();
+        if (!user.isPro() && recipeRepository.findByUserId(user.getId()).size() == 10) {
+            throw new SavedRecipesLimitReachedException();
+        }
+        recipe.setUser(user);
         return recipeRepository.save(recipe);
     }
 
