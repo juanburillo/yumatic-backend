@@ -1,10 +1,10 @@
 package com.yumatic.backend.infrastructure.primary.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDate;
 import java.util.UUID;
 
 @Data
@@ -18,10 +18,7 @@ public class GetUserResponse {
 
     private String name;
 
-    private byte generationTokens;
-
-    private LocalDate lastGenerationDate;
-
+    @JsonProperty("isPro")
     private boolean isPro;
 
 }

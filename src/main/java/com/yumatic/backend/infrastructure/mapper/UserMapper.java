@@ -61,8 +61,6 @@ public class UserMapper {
                 domain.getId(),
                 domain.getEmail(),
                 domain.getName(),
-                domain.getGenerationTokens(),
-                domain.getLastGenerationDate(),
                 domain.isPro()
         );
     }
