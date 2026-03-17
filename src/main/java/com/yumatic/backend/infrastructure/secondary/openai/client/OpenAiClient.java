@@ -70,15 +70,15 @@ public class OpenAiClient implements GenerationClient {
     private ChatRequest toChatRequest(GenerateRecipeRequest generateRecipeRequest, Language lang) {
         String systemPrompt = """
                 You are a recipe generator. Return ONLY valid JSON with this exact schema:
-                {"title":string,"description":string,"mealType":string,"dietType":string,"calories":integer,"ingredients":[string],"preparationGuide":string,"finalTips":string}
+                {"title":string,"description":string,"mealTypes":[string],"dietType":string,"calories":integer,"ingredients":[string],"preparationGuide":string,"finalTips":string}
                 Rules:
-                - mealType and dietType must exactly match the requested values.
+                - mealType and dietTypes must exactly match the requested values.
                 - Include proportions in each ingredient.
                 - Separate preparationGuide steps with newlines.""";
 
         StringBuilder userPrompt = new StringBuilder();
         userPrompt.append(generateRecipeRequest.getMealType()).append(" recipe, ")
-                .append(generateRecipeRequest.getDietType()).append(" diet, ~")
+                .append(String.join(", ", generateRecipeRequest.getDietTypes())).append(" diet, ~")
                 .append(generateRecipeRequest.getCalories()).append(" kcal. ")
                 .append("Ingredients (use any, not necessarily all): ")
                 .append(String.join(", ", generateRecipeRequest.getIngredients())).append(".");
@@ -97,6 +97,7 @@ public class OpenAiClient implements GenerationClient {
         chatRequest.setN(1);
         chatRequest.setTemperature(0.5);
         chatRequest.setResponseFormat(Map.of("type", "json_object"));
+        System.out.println("PROMPT: " + userPrompt);
         return chatRequest;
     }
 
