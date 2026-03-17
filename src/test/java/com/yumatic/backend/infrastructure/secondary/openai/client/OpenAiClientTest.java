@@ -63,7 +63,7 @@ class OpenAiClientTest {
     private Recipe buildValidRecipe() {
         return new Recipe(
                 null, null, null, null,
-                MealType.LUNCH, DietType.OMNIVORE, 500,
+                MealType.LUNCH, List.of(DietType.OMNIVORE), 500,
                 List.of("Steak", "Rice"),
                 null, null
         );
@@ -78,7 +78,7 @@ class OpenAiClientTest {
                     "title": "Grilled Steak & Rice",
                     "description": "A healthy, high-protein meal.",
                     "mealType": "LUNCH",
-                    "dietType": "OMNIVORE",
+                    "dietTypes": ["OMNIVORE"],
                     "calories": 500,
                     "ingredients": ["200g Steak, seasoned", "1 cup White Rice, cooked"],
                     "preparationGuide": "Step 1\\nStep 2",

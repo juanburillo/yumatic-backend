@@ -41,7 +41,7 @@ class RecipePersistenceAdapterTest {
                 "Recipe",
                 "Description",
                 MealType.LUNCH,
-                DietType.OMNIVORE,
+                List.of(DietType.OMNIVORE),
                 500,
                 List.of("200g Chicken Breast, grilled"),
                 "Preparation Guide",
@@ -146,7 +146,7 @@ class RecipePersistenceAdapterTest {
             Recipe recipe = new Recipe(
                     id, user,
                     "Recipe", "Description",
-                    MealType.LUNCH, DietType.OMNIVORE, 500,
+                    MealType.LUNCH, List.of(DietType.OMNIVORE), 500,
                     List.of("200g Chicken Breast, grilled"),
                     "Preparation Guide", "Final Tips"
             );
@@ -160,8 +160,8 @@ class RecipePersistenceAdapterTest {
             verify(jpaRepository).save(any(RecipeEntity.class));
 
             assertThat(result)
-                    .extracting(Recipe::getId, Recipe::getMealType, Recipe::getDietType)
-                    .containsExactly(id, MealType.LUNCH, DietType.OMNIVORE);
+                    .extracting(Recipe::getId, Recipe::getMealType, Recipe::getDietTypes)
+                    .containsExactly(id, MealType.LUNCH, List.of(DietType.OMNIVORE));
         }
     }
 

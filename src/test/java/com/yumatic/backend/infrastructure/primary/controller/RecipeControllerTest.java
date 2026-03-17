@@ -47,7 +47,7 @@ class RecipeControllerTest {
             GenerateRecipeRequest request = new GenerateRecipeRequest(
                     List.of("Steak", "Rice"),
                     "LUNCH",
-                    "OMNIVORE",
+                    List.of("OMNIVORE"),
                     600
             );
 
@@ -55,7 +55,7 @@ class RecipeControllerTest {
                     "Grilled Steak & Rice",
                     "A healthy, high-protein meal.",
                     MealType.LUNCH,
-                    DietType.OMNIVORE,
+                    List.of(DietType.OMNIVORE),
                     600,
                     List.of("200g Steak, seasoned", "1 cup White Rice, cooked"),
                     "Step 1\nStep 2",
@@ -85,7 +85,7 @@ class RecipeControllerTest {
             GenerateRecipeRequest request = new GenerateRecipeRequest(
                     List.of("Steak", "Rice"),
                     invalidMealType,
-                    "OMNIVORE",
+                    List.of("OMNIVORE"),
                     600
             );
 
@@ -104,7 +104,7 @@ class RecipeControllerTest {
             GenerateRecipeRequest request = new GenerateRecipeRequest(
                     List.of("Steak", "Rice"),
                     "LUNCH",
-                    invalidDietType,
+                    List.of(invalidDietType),
                     600
             );
 
@@ -126,7 +126,7 @@ class RecipeControllerTest {
                     id,
                     new User(UUID.randomUUID(), "test@example.com", "Test User", "TestPassword123", (byte) 3, null, false, null),
                     "Recipe", "Description",
-                    MealType.LUNCH, DietType.OMNIVORE, 500,
+                    MealType.LUNCH, List.of(DietType.OMNIVORE), 500,
                     List.of("200g Chicken Breast, grilled"),
                     "Preparation Guide", "Final Tips"
             );
@@ -141,8 +141,8 @@ class RecipeControllerTest {
 
             assertThat(result)
                     .isInstanceOf(GetRecipeResponse.class)
-                    .extracting("id", "mealType", "dietType")
-                    .containsExactly(id, MealType.LUNCH, DietType.OMNIVORE);
+                    .extracting("id", "mealType", "dietTypes")
+                    .containsExactly(id, MealType.LUNCH, List.of(DietType.OMNIVORE));
         }
 
         @Test
@@ -154,7 +154,7 @@ class RecipeControllerTest {
                             UUID.randomUUID(),
                             new User(userId, "test@example.com", "Test User", "TestPassword123", (byte) 3, null, false, null),
                             "Recipe", "Description",
-                            MealType.LUNCH, DietType.OMNIVORE, 500,
+                            MealType.LUNCH, List.of(DietType.OMNIVORE), 500,
                             List.of("200g Chicken Breast, grilled"),
                             "Preparation Guide", "Final Tips"
                     )
@@ -184,7 +184,7 @@ class RecipeControllerTest {
         @DisplayName("Should save recipe")
         void shouldSaveRecipe() {
             SaveRecipeRequest request = new SaveRecipeRequest(
-                    "Recipe", "Description", "LUNCH", "OMNIVORE", 500,
+                    "Recipe", "Description", "LUNCH", List.of("OMNIVORE"), 500,
                     List.of("200g Ground Beef, browned"), "Preparation Guide", "Final Tips"
             );
 
@@ -192,7 +192,7 @@ class RecipeControllerTest {
                     UUID.randomUUID(),
                     new User(UUID.randomUUID(), "test@example.com", "Test User", "TestPassword123", (byte) 3, null, false, null),
                     "Recipe", "Description",
-                    MealType.LUNCH, DietType.OMNIVORE, 500,
+                    MealType.LUNCH, List.of(DietType.OMNIVORE), 500,
                     List.of("200g Ground Beef, browned"),
                     "Preparation Guide", "Final Tips"
             );

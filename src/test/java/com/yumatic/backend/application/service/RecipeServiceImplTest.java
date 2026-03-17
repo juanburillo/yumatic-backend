@@ -4,6 +4,7 @@ import com.yumatic.backend.domain.enums.DietType;
 import com.yumatic.backend.domain.enums.Language;
 import com.yumatic.backend.domain.enums.MealType;
 import com.yumatic.backend.domain.exception.NoGenerationTokensLeftException;
+import com.yumatic.backend.domain.exception.RecipeGenerationFailedException;
 import com.yumatic.backend.domain.exception.RecipeNotFoundException;
 import com.yumatic.backend.domain.exception.SavedRecipesLimitReachedException;
 import com.yumatic.backend.domain.model.Recipe;
@@ -56,14 +57,14 @@ public class RecipeServiceImplTest {
             // Arrange
             Recipe recipeRequest = new Recipe(
                     null, null, null, null,
-                    MealType.LUNCH, DietType.OMNIVORE, 500,
+                    MealType.LUNCH, List.of(DietType.OMNIVORE), 500,
                     List.of("Steak"),
                     null, null
             );
 
             Recipe recipeResponse = new Recipe(
                     null, null, "Steak", "Description",
-                    MealType.LUNCH, DietType.OMNIVORE, 500,
+                    MealType.LUNCH, List.of(DietType.OMNIVORE), 500,
                     List.of("200g Steak, seasoned"),
                     "Preparation", "Serve Hot"
             );
@@ -79,6 +80,22 @@ public class RecipeServiceImplTest {
             verify(generationClient).generateRecipe(recipeRequest, Language.ENGLISH);
 
             assertThat(result).isEqualTo(recipeResponse);
+        }
+
+        @Test
+        @DisplayName("Should throw RecipeGenerationFailedException when generation client returns null")
+        void shouldThrowRecipeGenerationFailedExceptionWhenGenerationClientReturnsNull() {
+            // Arrange
+            when(userService.hasGenerationTokens()).thenReturn(true);
+            when(generationClient.generateRecipe(any(Recipe.class), any(Language.class))).thenReturn(null);
+
+            // Act & Assert
+            assertThatThrownBy(() -> underTest.generate(new Recipe(), Language.ENGLISH))
+                    .isInstanceOf(RecipeGenerationFailedException.class)
+                    .hasMessage("Recipe generation failed. Please try again.");
+
+            verify(userService).hasGenerationTokens();
+            verify(generationClient).generateRecipe(any(Recipe.class), any(Language.class));
         }
 
         @Test
@@ -118,7 +135,7 @@ public class RecipeServiceImplTest {
                     id, user,
                     "Grilled Steak & Rice",
                     "A healthy, high-protein meal.",
-                    MealType.LUNCH, DietType.OMNIVORE, 500,
+                    MealType.LUNCH, List.of(DietType.OMNIVORE), 500,
                     ingredients,
                     "Step 1... Step 2...",
                     "Serve hot."
@@ -138,7 +155,7 @@ public class RecipeServiceImplTest {
                         assertThat(recipe.getId()).isEqualTo(id);
                         assertThat(recipe.getUser()).isEqualTo(user);
                         assertThat(recipe.getMealType()).isEqualTo(MealType.LUNCH);
-                        assertThat(recipe.getDietType()).isEqualTo(DietType.OMNIVORE);
+                        assertThat(recipe.getDietTypes()).isEqualTo(List.of(DietType.OMNIVORE));
                         assertThat(recipe.getIngredients()).isEqualTo(ingredients);
                     });
         }
@@ -174,14 +191,14 @@ public class RecipeServiceImplTest {
                     new Recipe(
                             UUID.randomUUID(), user,
                             "Recipe 1", "Description 1",
-                            MealType.LUNCH, DietType.OMNIVORE, 500,
+                            MealType.LUNCH, List.of(DietType.OMNIVORE), 500,
                             List.of("200g Chicken Breast, grilled"),
                             "Preparation Guide", "Final Tips"
                     ),
                     new Recipe(
                             UUID.randomUUID(), user,
                             "Recipe 2", "Description 2",
-                            MealType.DINNER, DietType.VEGAN, 500,
+                            MealType.DINNER, List.of(DietType.VEGAN), 500,
                             List.of("1 cup White Rice, cooked"),
                             "Preparation Guide", "Final Tips"
                     )
@@ -228,7 +245,7 @@ public class RecipeServiceImplTest {
                     new Recipe(
                         UUID.randomUUID(), authUser,
                         "Recipe 1", "Description 1",
-                        MealType.LUNCH, DietType.OMNIVORE, 500,
+                        MealType.LUNCH, List.of(DietType.OMNIVORE), 500,
                         List.of("200g Chicken Breast, grilled"),
                         "Preparation Guide", "Final Tips"
                     )
@@ -274,13 +291,13 @@ public class RecipeServiceImplTest {
 
             Recipe recipeToSave = new Recipe(
                     null, null, "Recipe", "Description",
-                    MealType.LUNCH, DietType.OMNIVORE, 500,
+                    MealType.LUNCH, List.of(DietType.OMNIVORE), 500,
                     ingredients, "Preparation Guide", "Final Tips"
             );
 
             Recipe expectedRecipe = new Recipe(
                     id, user, "Recipe", "Description",
-                    MealType.LUNCH, DietType.OMNIVORE, 500,
+                    MealType.LUNCH, List.of(DietType.OMNIVORE), 500,
                     ingredients, "Preparation Guide", "Final Tips"
             );
 
@@ -345,7 +362,7 @@ public class RecipeServiceImplTest {
                     id,
                     new User(UUID.randomUUID(), "test@example.com", "Test User", "TestPassword123", (byte) 3, null, false, null),
                     "Recipe", "Description",
-                    MealType.LUNCH, DietType.OMNIVORE, 500,
+                    MealType.LUNCH, List.of(DietType.OMNIVORE), 500,
                     List.of("200g Ground Beef, browned"),
                     "Preparation Guide", "Final Tips"
             );

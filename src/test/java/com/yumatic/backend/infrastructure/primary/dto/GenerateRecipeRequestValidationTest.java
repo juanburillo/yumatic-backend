@@ -32,7 +32,7 @@ class GenerateRecipeRequestValidationTest {
         return new GenerateRecipeRequest(
                 List.of("Steak", "Rice"),
                 String.valueOf(MealType.LUNCH),
-                String.valueOf(DietType.OMNIVORE),
+                List.of(String.valueOf(DietType.OMNIVORE)),
                 1000
         );
     }
@@ -185,16 +185,16 @@ class GenerateRecipeRequestValidationTest {
     }
 
     @Nested
-    @DisplayName("dietType")
+    @DisplayName("dietTypes")
     class DietTypeTests {
         @Test
-        @DisplayName("Null diet type should fail validation")
-        void nullDietTypeShouldFailValidation() {
+        @DisplayName("Null diet types should fail validation")
+        void nullDietTypesShouldFailValidation() {
             // Arrange
-            String validationMessage = "Diet type must be specified.";
+            String validationMessage = "Diet types must be specified.";
 
             GenerateRecipeRequest request = buildValidRequest();
-            request.setDietType(null);
+            request.setDietTypes(null);
 
             // Act
             Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
@@ -206,13 +206,13 @@ class GenerateRecipeRequestValidationTest {
         }
 
         @Test
-        @DisplayName("Blank diet type should fail validation")
-        void blankDietTypeShouldFailValidation() {
+        @DisplayName("Empty diet types should fail validation")
+        void emptyDietTypesShouldFailValidation() {
             // Arrange
-            String validationMessage = "Diet type must be specified.";
+            String validationMessage = "Diet types must be specified.";
 
             GenerateRecipeRequest request = buildValidRequest();
-            request.setDietType(" ");
+            request.setDietTypes(List.of());
 
             // Act
             Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
@@ -224,13 +224,31 @@ class GenerateRecipeRequestValidationTest {
         }
 
         @Test
-        @DisplayName("Long diet type should fail validation")
-        void longDietTypeShouldFailValidation() {
+        @DisplayName("Blank diet type item should fail validation")
+        void blankDietTypeItemShouldFailValidation() {
             // Arrange
-            String validationMessage = "Diet type must not exceed 32 characters.";
+            String validationMessage = "Every diet type must be specified.";
 
             GenerateRecipeRequest request = buildValidRequest();
-            request.setDietType("a".repeat(33));
+            request.setDietTypes(List.of(" "));
+
+            // Act
+            Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
+
+            // Assert
+            assertThat(violations)
+                    .isNotEmpty()
+                    .anyMatch(v -> v.getMessage().equals(validationMessage));
+        }
+
+        @Test
+        @DisplayName("Long diet type item should fail validation")
+        void longDietTypeItemShouldFailValidation() {
+            // Arrange
+            String validationMessage = "Diet types must not exceed 32 characters.";
+
+            GenerateRecipeRequest request = buildValidRequest();
+            request.setDietTypes(List.of("a".repeat(33)));
 
             // Act
             Set<ConstraintViolation<GenerateRecipeRequest>> violations = validator.validate(request, ValidationSequences.Complete.class);
