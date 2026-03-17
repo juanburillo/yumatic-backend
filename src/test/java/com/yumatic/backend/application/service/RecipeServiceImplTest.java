@@ -51,8 +51,44 @@ public class RecipeServiceImplTest {
     @Nested
     @DisplayName("generate()")
     class GenerateTests {
+
+        private final User freeUser = new User(UUID.randomUUID(), "free@example.com", "Free User", "Password123", (byte) 3, null, false, null);
+        private final User proUser = new User(UUID.randomUUID(), "pro@example.com", "Pro User", "Password123", (byte) 0, null, true, null);
+
         @Test
-        @DisplayName("Should return generated recipe if user has enough tokens")
+        @DisplayName("Should return generated recipe for pro user without checking tokens")
+        void shouldReturnGeneratedRecipeForProUserWithoutCheckingTokens() {
+            // Arrange
+            Recipe recipeRequest = new Recipe(
+                    null, null, null, null,
+                    MealType.LUNCH, List.of(DietType.OMNIVORE), 500,
+                    List.of("Steak"),
+                    null, null
+            );
+
+            Recipe recipeResponse = new Recipe(
+                    null, null, "Steak", "Description",
+                    MealType.LUNCH, List.of(DietType.OMNIVORE), 500,
+                    List.of("200g Steak, seasoned"),
+                    "Preparation", "Serve Hot"
+            );
+
+            when(userService.getAuthenticatedUser()).thenReturn(proUser);
+            when(generationClient.generateRecipe(recipeRequest, Language.ENGLISH)).thenReturn(recipeResponse);
+
+            // Act
+            Recipe result = underTest.generate(recipeRequest, Language.ENGLISH);
+
+            // Assert
+            verify(userService).getAuthenticatedUser();
+            verify(userService, never()).hasGenerationTokens();
+            verify(generationClient).generateRecipe(recipeRequest, Language.ENGLISH);
+
+            assertThat(result).isEqualTo(recipeResponse);
+        }
+
+        @Test
+        @DisplayName("Should return generated recipe if free user has enough tokens")
         void shouldReturnGeneratedRecipeIfUserHasEnoughTokens() {
             // Arrange
             Recipe recipeRequest = new Recipe(
@@ -69,6 +105,7 @@ public class RecipeServiceImplTest {
                     "Preparation", "Serve Hot"
             );
 
+            when(userService.getAuthenticatedUser()).thenReturn(freeUser);
             when(userService.hasGenerationTokens()).thenReturn(true);
             when(generationClient.generateRecipe(recipeRequest, Language.ENGLISH)).thenReturn(recipeResponse);
 
@@ -86,6 +123,7 @@ public class RecipeServiceImplTest {
         @DisplayName("Should throw RecipeGenerationFailedException when generation client returns null")
         void shouldThrowRecipeGenerationFailedExceptionWhenGenerationClientReturnsNull() {
             // Arrange
+            when(userService.getAuthenticatedUser()).thenReturn(freeUser);
             when(userService.hasGenerationTokens()).thenReturn(true);
             when(generationClient.generateRecipe(any(Recipe.class), any(Language.class))).thenReturn(null);
 
@@ -99,9 +137,10 @@ public class RecipeServiceImplTest {
         }
 
         @Test
-        @DisplayName("Should throw NoGenerationTokensLeftException when user has not enough tokens")
+        @DisplayName("Should throw NoGenerationTokensLeftException when free user has no tokens left")
         void shouldThrowNoGenerationTokensLeftExceptionWhenUserHasNotEnoughTokens() {
             // Arrange
+            when(userService.getAuthenticatedUser()).thenReturn(freeUser);
             when(userService.hasGenerationTokens()).thenReturn(false);
 
             // Act & Assert

@@ -32,6 +32,10 @@ public class RecipeServiceImpl implements RecipeService {
 
     @Override
     public Recipe generate(Recipe recipe, Language lang) {
+        if (userService.getAuthenticatedUser().isPro()) {
+            return generationClient.generateRecipe(recipe, lang);
+        }
+
         if (userService.hasGenerationTokens()) {
             Recipe generated = generationClient.generateRecipe(recipe, lang);
             if (generated == null) {
