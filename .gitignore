@@ -21,6 +21,7 @@ target/
 *.iml
 *.ipr
 CLAUDE.md
+.claude
 
 ### NetBeans ###
 /nbproject/private/
