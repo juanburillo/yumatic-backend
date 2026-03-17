@@ -2,6 +2,7 @@ package com.yumatic.backend.application.service;
 
 import com.yumatic.backend.domain.enums.Language;
 import com.yumatic.backend.domain.exception.NoGenerationTokensLeftException;
+import com.yumatic.backend.domain.exception.RecipeGenerationFailedException;
 import com.yumatic.backend.domain.exception.RecipeNotFoundException;
 import com.yumatic.backend.domain.exception.SavedRecipesLimitReachedException;
 import com.yumatic.backend.domain.model.Recipe;
@@ -32,7 +33,11 @@ public class RecipeServiceImpl implements RecipeService {
     @Override
     public Recipe generate(Recipe recipe, Language lang) {
         if (userService.hasGenerationTokens()) {
-            return generationClient.generateRecipe(recipe, lang);
+            Recipe generated = generationClient.generateRecipe(recipe, lang);
+            if (generated == null) {
+                throw new RecipeGenerationFailedException();
+            }
+            return generated;
         } else {
             throw new NoGenerationTokensLeftException();
         }

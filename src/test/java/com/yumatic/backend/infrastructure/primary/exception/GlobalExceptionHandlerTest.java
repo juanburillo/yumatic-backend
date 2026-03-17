@@ -1,9 +1,6 @@
 package com.yumatic.backend.infrastructure.primary.exception;
 
-import com.yumatic.backend.domain.exception.EmailAlreadyExistsException;
-import com.yumatic.backend.domain.exception.NoGenerationTokensLeftException;
-import com.yumatic.backend.domain.exception.RecipeNotFoundException;
-import com.yumatic.backend.domain.exception.SavedRecipesLimitReachedException;
+import com.yumatic.backend.domain.exception.*;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -79,6 +76,29 @@ class GlobalExceptionHandlerTest {
                 .containsEntry("status", 429)
                 .containsEntry("error", "Too Many Requests")
                 .containsEntry("message", "You used all your generation tokens for today. Try again tomorrow.");
+        assertThat(body.get("timestamp"))
+                .isNotNull()
+                .isInstanceOf(LocalDateTime.class);
+    }
+
+    @Test
+    @DisplayName("Should return correct response when handling RecipeGenerationFailedException")
+    void shouldReturnCorrectResponseWhenHandlingRecipeGenerationFailedException() {
+        // Arrange
+        RecipeGenerationFailedException exception = new RecipeGenerationFailedException();
+
+        // Act
+        ResponseEntity<Object> response = underTest.handleRecipeGenerationFailed(exception);
+
+        // Assert
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
+        assertThat(response.getBody()).isNotNull();
+
+        Map<String, Object> body = (Map<String, Object>) response.getBody();
+        assertThat(body)
+                .containsEntry("status", 500)
+                .containsEntry("error", "Internal Server Error")
+                .containsEntry("message", "Recipe generation failed. Please try again.");
         assertThat(body.get("timestamp"))
                 .isNotNull()
                 .isInstanceOf(LocalDateTime.class);
@@ -213,6 +233,11 @@ class GlobalExceptionHandlerTest {
                 new NoGenerationTokensLeftException()
         );
         validateResponseStructure(noGenerationTokensLeftResponse);
+
+        ResponseEntity<Object> recipeGenerationFailedResponse = underTest.handleRecipeGenerationFailed(
+                new RecipeGenerationFailedException()
+        );
+        validateResponseStructure(recipeGenerationFailedResponse);
 
         ResponseEntity<Object> recipeNotFoundResponse = underTest.handleRecipeNotFound(
                 new RecipeNotFoundException(UUID.randomUUID())
