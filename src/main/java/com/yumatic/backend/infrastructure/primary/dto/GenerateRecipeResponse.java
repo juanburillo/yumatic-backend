@@ -24,7 +24,7 @@ public class GenerateRecipeResponse {
     private MealType mealType;
 
     @JsonDeserialize(using = DietTypeDeserializer.class)
-    private DietType dietType;
+    private List<DietType> dietTypes;
 
     private Integer calories;
 

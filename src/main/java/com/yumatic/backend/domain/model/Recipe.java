@@ -24,7 +24,7 @@ public class Recipe {
 
     private MealType mealType; // Breakfast, Lunch, etc.
 
-    private DietType dietType; // Omnivore, Vegan, High-Protein, etc.
+    private List<DietType> dietTypes; // Omnivore, Vegan, High-Protein, etc.
 
     private Integer calories;
 

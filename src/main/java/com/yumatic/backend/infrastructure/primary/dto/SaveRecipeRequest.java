@@ -46,16 +46,21 @@ public class SaveRecipeRequest {
     )
     private String mealType;
 
-    @NotBlank(
-            message = "Diet type must be specified.",
+    @NotEmpty(
+            message = "Diet types must be specified",
             groups = ValidationSequences.BasicValidation.class
     )
-    @Size(
-            max = 32,
-            message = "Diet type must not exceed 32 characters.",
-            groups = ValidationSequences.SizeValidation.class
-    )
-    private String dietType;
+    private List<
+            @NotBlank(
+                    message = "Every diet type must be specified.",
+                    groups = ValidationSequences.BasicValidation.class
+            )
+            @Size(
+                    max = 32,
+                    message = "Diet types must not exceed 32 characters.",
+                    groups = ValidationSequences.SizeValidation.class
+            )
+            String> dietTypes;
 
     @NotNull(
             message = "Calories must be specified.",
