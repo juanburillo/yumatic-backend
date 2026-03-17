@@ -10,6 +10,6 @@ ai:
   api:
     model: gpt-4o-mini
 stripe:
-  success-url: https://yumatic.app/pricing?success=true
+  success-url: https://yumatic.app/generator?success=true
   cancel-url: https://yumatic.app/pricing
   portal-return-url: https://yumatic.app/account
