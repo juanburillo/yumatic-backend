@@ -16,12 +16,18 @@ CREATE TABLE recipes (
     title VARCHAR(255) NOT NULL,
     description VARCHAR(255) NOT NULL,
     meal_type VARCHAR(32) NOT NULL,
-    diet_type VARCHAR(32) NOT NULL,
     calories INTEGER NOT NULL,
     preparation_guide TEXT NOT NULL,
     final_tips VARCHAR(255) NOT NULL,
     PRIMARY KEY (id),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE recipe_diet_types (
+    recipe_id UUID NOT NULL,
+    diet_type VARCHAR(32) NOT NULL,
+    PRIMARY KEY (recipe_id, diet_type),
+    FOREIGN KEY (recipe_id) REFERENCES recipes(id) ON DELETE CASCADE
 );
 
 CREATE TABLE recipe_ingredients (

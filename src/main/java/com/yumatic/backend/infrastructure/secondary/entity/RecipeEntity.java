@@ -35,9 +35,11 @@ public class RecipeEntity {
     @Column(name = "meal_type", nullable = false, length = 32)
     private MealType mealType;
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "recipe_diet_types", joinColumns = @JoinColumn(name = "recipe_id"))
     @Enumerated(EnumType.STRING)
     @Column(name = "diet_type", nullable = false, length = 32)
-    private DietType dietType;
+    private List<DietType> dietTypes;
 
     @Column(nullable = false)
     private Integer calories;
