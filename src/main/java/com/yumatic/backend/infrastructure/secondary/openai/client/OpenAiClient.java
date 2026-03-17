@@ -97,7 +97,6 @@ public class OpenAiClient implements GenerationClient {
         chatRequest.setN(1);
         chatRequest.setTemperature(0.5);
         chatRequest.setResponseFormat(Map.of("type", "json_object"));
-        System.out.println("PROMPT: " + userPrompt);
         return chatRequest;
     }
 
