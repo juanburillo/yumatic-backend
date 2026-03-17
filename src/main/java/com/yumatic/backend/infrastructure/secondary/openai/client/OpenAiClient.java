@@ -70,7 +70,7 @@ public class OpenAiClient implements GenerationClient {
     private ChatRequest toChatRequest(GenerateRecipeRequest generateRecipeRequest, Language lang) {
         String systemPrompt = """
                 You are a recipe generator. Return ONLY valid JSON with this exact schema:
-                {"title":string,"description":string,"mealTypes":[string],"dietType":string,"calories":integer,"ingredients":[string],"preparationGuide":string,"finalTips":string}
+                {"title":string,"description":string,"mealType":string,"dietTypes":[string],"calories":integer,"ingredients":[string],"preparationGuide":string,"finalTips":string}
                 Rules:
                 - mealType and dietTypes must exactly match the requested values.
                 - Include proportions in each ingredient.
