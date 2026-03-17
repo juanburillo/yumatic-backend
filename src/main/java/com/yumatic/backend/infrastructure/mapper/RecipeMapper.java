@@ -14,14 +14,14 @@ public class RecipeMapper {
 
     public static Recipe toDomain(GenerateRecipeRequest dto) {
         validateMealType(dto.getMealType());
-        validateDietType(dto.getDietType());
+        dto.getDietTypes().forEach(RecipeMapper::validateDietType);
         return new Recipe(
                 null,
                 null,
                 null,
                 null,
                 MealType.valueOf(dto.getMealType()),
-                DietType.valueOf(dto.getDietType()),
+                dto.getDietTypes().stream().map(DietType::valueOf).toList(),
                 dto.getCalories(),
                 dto.getIngredients(),
                 null,
@@ -36,7 +36,7 @@ public class RecipeMapper {
                 dto.getTitle(),
                 dto.getDescription(),
                 dto.getMealType(),
-                dto.getDietType(),
+                dto.getDietTypes(),
                 dto.getCalories(),
                 dto.getIngredients(),
                 dto.getPreparationGuide(),
@@ -46,14 +46,14 @@ public class RecipeMapper {
 
     public static Recipe toDomain(SaveRecipeRequest dto) {
         validateMealType(dto.getMealType());
-        validateDietType(dto.getDietType());
+        dto.getDietTypes().forEach(RecipeMapper::validateDietType);
         return new Recipe(
                 null, // Will be set automatically when saved.
                 null, // Will be set in RecipeServiceImpl.
                 dto.getTitle(),
                 dto.getDescription(),
                 MealType.valueOf(dto.getMealType()), // Will be improved.
-                DietType.valueOf(dto.getDietType()), // Will be improved.
+                dto.getDietTypes().stream().map(DietType::valueOf).toList(), // Will be improved.
                 dto.getCalories(),
                 dto.getIngredients(),
                 dto.getPreparationGuide(),
@@ -68,7 +68,7 @@ public class RecipeMapper {
                 entity.getTitle(),
                 entity.getDescription(),
                 entity.getMealType(),
-                entity.getDietType(),
+                entity.getDietTypes(),
                 entity.getCalories(),
                 entity.getIngredients(),
                 entity.getPreparationGuide(),
@@ -80,7 +80,7 @@ public class RecipeMapper {
         return new GenerateRecipeRequest(
                 domain.getIngredients(),
                 String.valueOf(domain.getMealType()),
-                String.valueOf(domain.getDietType()),
+                domain.getDietTypes().stream().map(String::valueOf).toList(),
                 domain.getCalories()
         );
     }
@@ -90,7 +90,7 @@ public class RecipeMapper {
                 domain.getTitle(),
                 domain.getDescription(),
                 domain.getMealType(),
-                domain.getDietType(),
+                domain.getDietTypes(),
                 domain.getCalories(),
                 domain.getIngredients(),
                 domain.getPreparationGuide(),
@@ -105,7 +105,7 @@ public class RecipeMapper {
                 domain.getTitle(),
                 domain.getDescription(),
                 domain.getMealType(),
-                domain.getDietType(),
+                domain.getDietTypes(),
                 domain.getCalories(),
                 domain.getIngredients(),
                 domain.getPreparationGuide(),
@@ -120,7 +120,7 @@ public class RecipeMapper {
                 domain.getTitle(),
                 domain.getDescription(),
                 domain.getMealType(),
-                domain.getDietType(),
+                domain.getDietTypes(),
                 domain.getCalories(),
                 domain.getIngredients(),
                 domain.getPreparationGuide(),
@@ -135,7 +135,7 @@ public class RecipeMapper {
                 domain.getTitle(),
                 domain.getDescription(),
                 domain.getMealType(),
-                domain.getDietType(),
+                domain.getDietTypes(),
                 domain.getCalories(),
                 domain.getIngredients(),
                 domain.getPreparationGuide(),
