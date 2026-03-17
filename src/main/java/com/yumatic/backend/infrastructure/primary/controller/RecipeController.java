@@ -28,7 +28,7 @@ public class RecipeController {
     @PostMapping("/generate")
     public GenerateRecipeResponse generate(
             @Validated(ValidationSequences.Complete.class) @RequestBody GenerateRecipeRequest request,
-            @RequestParam(required = true) String lang
+            @RequestParam() String lang
     ) {
         validateLanguage(lang);
         return toGenerateResponseDto(recipeService.generate(toDomain(request), Language.valueOf(lang)));
