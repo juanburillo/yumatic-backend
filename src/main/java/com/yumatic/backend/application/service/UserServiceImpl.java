@@ -50,6 +50,11 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public boolean isUserPro() {
+        return authUserProvider.getAuthenticatedUser().isPro();
+    }
+
+    @Override
     public User updateProfile(String email, String name) {
         User user = authUserProvider.getAuthenticatedUser();
         String userEmail = user.getEmail();

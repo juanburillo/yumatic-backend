@@ -12,6 +12,8 @@ public interface UserService {
 
     User getAuthenticatedUser();
 
+    boolean isUserPro();
+
     User updateProfile(String email, String name);
 
     void updatePassword(String currentPassword, String newPassword);

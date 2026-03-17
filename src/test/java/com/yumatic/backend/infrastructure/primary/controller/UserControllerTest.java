@@ -156,6 +156,62 @@ class UserControllerTest {
     }
 
     @Nested
+    @DisplayName("isUserPro()")
+    class IsUserProTests {
+        @Test
+        @DisplayName("Should return true if user is Pro")
+        void shouldReturnTrueIfUserIsPro() {
+            // Arrange
+            User authUser = new User(
+                    UUID.randomUUID(),
+                    "user@example.com",
+                    "Test User",
+                    "TestPassword123",
+                    (byte) 3,
+                    null,
+                    true,
+                    null
+            );
+
+            when(userService.isUserPro()).thenReturn(true);
+
+            // Act
+            boolean result = underTest.isUserPro();
+
+            // Assert
+            verify(userService).isUserPro();
+
+            assertThat(result).isTrue();
+        }
+
+        @Test
+        @DisplayName("Should return false if user is not Pro")
+        void shouldReturnFalseIfUserIsNotPro() {
+            // Arrange
+            User authUser = new User(
+                    UUID.randomUUID(),
+                    "user@example.com",
+                    "Test User",
+                    "TestPassword123",
+                    (byte) 3,
+                    null,
+                    false,
+                    null
+            );
+
+            when(userService.isUserPro()).thenReturn(false);
+
+            // Act
+            boolean result = underTest.isUserPro();
+
+            // Assert
+            verify(userService).isUserPro();
+
+            assertThat(result).isFalse();
+        }
+    }
+
+    @Nested
     @DisplayName("updateProfile()")
     class UpdateProfileTests {
         @Test

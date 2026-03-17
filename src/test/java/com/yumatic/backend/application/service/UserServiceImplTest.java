@@ -234,6 +234,62 @@ class UserServiceImplTest {
     }
 
     @Nested
+    @DisplayName("isUserPro()")
+    class IsUserProTests {
+        @Test
+        @DisplayName("Should return true if user is Pro")
+        void shouldReturnTrueIfUserIsPro() {
+            // Arrange
+            User authUser = new User(
+                    UUID.randomUUID(),
+                    "user@example.com",
+                    "Test User",
+                    "TestPassword123",
+                    (byte) 3,
+                    null,
+                    true,
+                    null
+            );
+
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
+
+            // Act
+            boolean result = underTest.isUserPro();
+
+            // Assert
+            verify(authUserProvider).getAuthenticatedUser();
+
+            assertThat(result).isTrue();
+        }
+
+        @Test
+        @DisplayName("Should return true if user is not Pro")
+        void shouldReturnFalseIfUserIsNotPro() {
+            // Arrange
+            User authUser = new User(
+                    UUID.randomUUID(),
+                    "user@example.com",
+                    "Test User",
+                    "TestPassword123",
+                    (byte) 3,
+                    null,
+                    false,
+                    null
+            );
+
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
+
+            // Act
+            boolean result = underTest.isUserPro();
+
+            // Assert
+            verify(authUserProvider).getAuthenticatedUser();
+
+            assertThat(result).isFalse();
+        }
+    }
+
+    @Nested
     @DisplayName("updateProfile()")
     class UpdateProfileTests {
         @Test
@@ -643,7 +699,6 @@ class UserServiceImplTest {
     @Nested
     @DisplayName("upgradeToPro()")
     class UpgradeToProTests {
-
         @Test
         @DisplayName("Should upgrade user to pro and set customer ID")
         void shouldUpgradeUserToProAndSetCustomerId() {

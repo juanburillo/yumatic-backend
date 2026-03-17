@@ -36,6 +36,11 @@ public class UserController {
         return toGetDto(userService.getAuthenticatedUser());
     }
 
+    @GetMapping("/users/me/pro")
+    public boolean isUserPro() {
+        return userService.isUserPro();
+    }
+
     @PatchMapping("/users/me/profile")
     public UpdateUserProfileResponse updateProfile(
             @Validated(ValidationSequences.Complete.class) @RequestBody UpdateUserProfileRequest request
