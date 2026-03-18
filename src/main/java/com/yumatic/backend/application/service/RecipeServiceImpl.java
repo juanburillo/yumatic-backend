@@ -71,7 +71,7 @@ public class RecipeServiceImpl implements RecipeService {
     @Override
     public Recipe save(Recipe recipe) {
         User user = authUserProvider.getAuthenticatedUser();
-        if (!user.isPro() && recipeRepository.findByUserId(user.getId()).size() >= MAX_FREE_SAVED_RECIPES) {
+        if (!user.isPro() && recipeRepository.countByUserId(user.getId()) >= MAX_FREE_SAVED_RECIPES) {
             throw new SavedRecipesLimitReachedException();
         }
         recipe.setUser(user);

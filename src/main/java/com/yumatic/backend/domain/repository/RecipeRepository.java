@@ -18,4 +18,6 @@ public interface RecipeRepository {
 
     void deleteById(UUID id);
 
+    int countByUserId(UUID userId);
+
 }

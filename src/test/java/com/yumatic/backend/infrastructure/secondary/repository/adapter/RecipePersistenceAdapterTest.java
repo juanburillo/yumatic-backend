@@ -225,4 +225,42 @@ class RecipePersistenceAdapterTest {
         }
     }
 
+    @Nested
+    @DisplayName("countByUserId()")
+    class CountByUserIdTests {
+        @Test
+        @DisplayName("Should return the number of recipes for the given user ID")
+        void shouldReturnNumberOfRecipesForUserId() {
+            // Arrange
+            UUID userId = UUID.randomUUID();
+
+            when(jpaRepository.countByUserId(userId)).thenReturn(5);
+
+            // Act
+            int result = underTest.countByUserId(userId);
+
+            // Assert
+            verify(jpaRepository).countByUserId(userId);
+
+            assertThat(result).isEqualTo(5);
+        }
+
+        @Test
+        @DisplayName("Should return zero when user has no recipes")
+        void shouldReturnZeroWhenUserHasNoRecipes() {
+            // Arrange
+            UUID userId = UUID.randomUUID();
+
+            when(jpaRepository.countByUserId(userId)).thenReturn(0);
+
+            // Act
+            int result = underTest.countByUserId(userId);
+
+            // Assert
+            verify(jpaRepository).countByUserId(userId);
+
+            assertThat(result).isZero();
+        }
+    }
+
 }

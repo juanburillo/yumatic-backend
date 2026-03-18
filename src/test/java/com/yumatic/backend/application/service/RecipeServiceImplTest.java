@@ -390,11 +390,7 @@ public class RecipeServiceImplTest {
             );
 
             when(authUserProvider.getAuthenticatedUser()).thenReturn(user);
-            when(recipeRepository.findByUserId(user.getId())).thenReturn(List.of(
-                    new Recipe(), new Recipe(), new Recipe(), new Recipe(),
-                    new Recipe(), new Recipe(), new Recipe(), new Recipe(),
-                    new Recipe(), new Recipe()
-            ));
+            when(recipeRepository.countByUserId(user.getId())).thenReturn(10);
 
             // Act & Assert
             assertThatThrownBy(() -> underTest.save(new Recipe()))
@@ -402,7 +398,7 @@ public class RecipeServiceImplTest {
                     .hasMessage("You cannot save more recipes. The limit was reached.");
 
             verify(authUserProvider).getAuthenticatedUser();
-            verify(recipeRepository).findByUserId(user.getId());
+            verify(recipeRepository).countByUserId(user.getId());
             verify(recipeRepository, never()).save(any(Recipe.class));
         }
     }

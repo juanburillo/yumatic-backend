@@ -52,4 +52,9 @@ public class RecipePersistenceAdapter implements RecipeRepository {
         jpaRepository.deleteById(id);
     }
 
+    @Override
+    public int countByUserId(UUID userId) {
+        return jpaRepository.countByUserId(userId);
+    }
+
 }

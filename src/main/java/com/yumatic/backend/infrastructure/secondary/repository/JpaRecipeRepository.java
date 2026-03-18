@@ -13,4 +13,6 @@ public interface JpaRecipeRepository extends JpaRepository<RecipeEntity, UUID> {
 
     List<RecipeEntity> findByUserId(UUID userId, Pageable pageable);
 
+    int countByUserId(UUID userId);
+
 }
