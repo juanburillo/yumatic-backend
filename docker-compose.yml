@@ -19,24 +19,39 @@ services:
       - app-network
 
   app:
+    image: ghcr.io/${GITHUB_USERNAME}/yumatic-backend:latest
     build:
       context: .
       dockerfile: Dockerfile
     container_name: app
-    ports:
-      - "8080:8080"
     depends_on:
       database:
         condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: prod
-      PGHOST: ${PGHOST}
-      PGPORT: ${PGPORT}
+      PGHOST: database
+      PGPORT: 5432
       PGDATABASE: ${PGDATABASE}
       PGUSER: ${PGUSER}
       PGPASSWORD: ${PGPASSWORD}
       OPENAI_API_KEY: ${OPENAI_API_KEY}
       JWT_SECRET: ${JWT_SECRET}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
     restart: unless-stopped
     networks:
       - app-network
@@ -47,3 +62,5 @@ networks:
 
 volumes:
   db-data:
+  caddy-data:
+  caddy-config:
