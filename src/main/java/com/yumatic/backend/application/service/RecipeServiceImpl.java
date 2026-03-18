@@ -23,12 +23,12 @@ import java.util.UUID;
 public class RecipeServiceImpl implements RecipeService {
 
     private final RecipeRepository recipeRepository;
-
     private final GenerationClient generationClient;
-
     private final UserService userService;
-
     private final AuthenticatedUserProvider authUserProvider;
+
+    // Constants.
+    private static final int MAX_FREE_SAVED_RECIPES = 10;
 
     @Override
     public Recipe generate(Recipe recipe, Language lang) {
@@ -63,7 +63,7 @@ public class RecipeServiceImpl implements RecipeService {
     @Override
     public Recipe save(Recipe recipe) {
         User user = authUserProvider.getAuthenticatedUser();
-        if (!user.isPro() && recipeRepository.findByUserId(user.getId()).size() == 10) {
+        if (!user.isPro() && recipeRepository.findByUserId(user.getId()).size() >= MAX_FREE_SAVED_RECIPES) {
             throw new SavedRecipesLimitReachedException();
         }
         recipe.setUser(user);

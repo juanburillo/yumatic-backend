@@ -21,6 +21,9 @@ public class UserServiceImpl implements UserService {
     private final TokenGeneratorService tokenGenerator;
     private final AuthenticatedUserProvider authUserProvider;
 
+    // Constants.
+    private static final int FREE_DAILY_GENERATION_TOKENS = 3;
+
     @Override
     public User register(User user) {
         // Check if email is already registered.
@@ -111,7 +114,7 @@ public class UserServiceImpl implements UserService {
 
             // Check if generation token count should be restarted.
             if (!today.equals(lastGenerationDate)) {
-                user.setGenerationTokens((byte) 3);
+                user.setGenerationTokens((byte) FREE_DAILY_GENERATION_TOKENS);
             }
         }
 
