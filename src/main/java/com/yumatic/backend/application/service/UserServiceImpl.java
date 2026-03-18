@@ -1,6 +1,7 @@
 package com.yumatic.backend.application.service;
 
 import com.yumatic.backend.domain.exception.EmailAlreadyExistsException;
+import com.yumatic.backend.domain.exception.UserNotFoundException;
 import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.domain.repository.UserRepository;
 import com.yumatic.backend.domain.service.*;
@@ -45,6 +46,12 @@ public class UserServiceImpl implements UserService {
         User savedUser = userRepository.findByEmail(user.getEmail())
                 .orElseThrow(() -> new BadCredentialsException("Invalid credentials"));
         return tokenGenerator.generateToken(savedUser.getId().toString());
+    }
+
+    @Override
+    public User findById(UUID id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new UserNotFoundException(id));
     }
 
     @Override
@@ -132,7 +139,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public void upgradeToPro(UUID userId, String customerId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
+                .orElseThrow(() -> new UserNotFoundException(userId));
 
         user.setPro(true);
         user.setCustomerId(customerId);

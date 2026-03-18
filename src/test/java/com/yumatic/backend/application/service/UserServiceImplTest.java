@@ -1,6 +1,7 @@
 package com.yumatic.backend.application.service;
 
 import com.yumatic.backend.domain.exception.EmailAlreadyExistsException;
+import com.yumatic.backend.domain.exception.UserNotFoundException;
 import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.domain.repository.UserRepository;
 import com.yumatic.backend.domain.service.AuthenticatedUserProvider;
@@ -200,6 +201,57 @@ class UserServiceImplTest {
             verify(authenticationService).authenticate(email, password);
             verify(userRepository, never()).findByEmail(anyString());
             verify(tokenGenerator, never()).generateToken(anyString());
+        }
+    }
+
+    @Nested
+    @DisplayName("findById()")
+    class FindByIdTests {
+        @Test
+        @DisplayName("Should return user when user exists")
+        void shouldReturnUserWhenUserExists() {
+            // Arrange
+            UUID userId = UUID.randomUUID();
+            User user = new User(
+                    userId,
+                    "user@example.com",
+                    "Test User",
+                    "TestPassword123",
+                    (byte) 3,
+                    null,
+                    false,
+                    null
+            );
+
+            when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+            // Act
+            User result = underTest.findById(userId);
+
+            // Assert
+            verify(userRepository).findById(userId);
+
+            assertThat(result)
+                    .isNotNull()
+                    .satisfies(u -> {
+                        assertThat(u.getId()).isEqualTo(userId);
+                        assertThat(u.getEmail()).isEqualTo(user.getEmail());
+                        assertThat(u.getName()).isEqualTo(user.getName());
+                    });
+        }
+
+        @Test
+        @DisplayName("Should throw UserNotFoundException when user does not exist")
+        void shouldThrowUserNotFoundExceptionWhenUserDoesNotExist() {
+            // Arrange
+            UUID nonExistentId = UUID.randomUUID();
+
+            when(userRepository.findById(nonExistentId)).thenReturn(Optional.empty());
+
+            // Act & Assert
+            assertThatThrownBy(() -> underTest.findById(nonExistentId))
+                    .isInstanceOf(UserNotFoundException.class)
+                    .hasMessage("User not found: " + nonExistentId);
         }
     }
 

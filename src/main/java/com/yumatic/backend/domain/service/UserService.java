@@ -10,6 +10,8 @@ public interface UserService {
 
     String login(User user);
 
+    User findById(UUID id);
+
     User getAuthenticatedUser();
 
     boolean isUserPro();
