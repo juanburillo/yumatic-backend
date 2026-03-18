@@ -54,10 +54,18 @@ public class RecipeServiceImpl implements RecipeService {
 
     @Override
     public List<Recipe> findByUserId(UUID userId) {
+        User user;
         if (userId == null) {
-            userId = authUserProvider.getAuthenticatedUser().getId();
+            user = authUserProvider.getAuthenticatedUser();
+            userId = user.getId();
+        } else {
+            user = userService.findById(userId);
         }
-        return recipeRepository.findByUserId(userId);
+
+        if (user.isPro()) {
+            return recipeRepository.findByUserId(userId);
+        }
+        return recipeRepository.findByUserId(userId, MAX_FREE_SAVED_RECIPES);
     }
 
     @Override

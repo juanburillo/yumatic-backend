@@ -12,6 +12,8 @@ public interface RecipeRepository {
 
     List<Recipe> findByUserId(UUID userId);
 
+    List<Recipe> findByUserId(UUID userId, int size);
+
     Recipe save(Recipe recipe);
 
     void deleteById(UUID id);

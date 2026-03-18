@@ -219,90 +219,109 @@ public class RecipeServiceImplTest {
     @Nested
     @DisplayName("findByUserId()")
     class FindByUserIdTests {
-        @Test
-        @DisplayName("Should return list of recipes for given user ID")
-        void shouldReturnListOfRecipesForGivenUserId() {
-            // Arrange
-            UUID userId = UUID.randomUUID();
-            User user = new User(userId, "user@example.com", "Test User", "TestPassword123", (byte) 3, null, false, null);
 
+        private final User freeUser = new User(UUID.randomUUID(), "free@example.com", "Free User", "Password123", (byte) 3, null, false, null);
+        private final User proUser = new User(UUID.randomUUID(), "pro@example.com", "Pro User", "Password123", (byte) 0, null, true, null);
+
+        @Test
+        @DisplayName("Should return limited recipes for free user when user ID is provided")
+        void shouldReturnLimitedRecipesForFreeUserWhenUserIdIsProvided() {
+            // Arrange
             List<Recipe> recipes = List.of(
-                    new Recipe(
-                            UUID.randomUUID(), user,
-                            "Recipe 1", "Description 1",
-                            MealType.LUNCH, List.of(DietType.OMNIVORE), 500,
-                            List.of("200g Chicken Breast, grilled"),
-                            "Preparation Guide", "Final Tips"
-                    ),
-                    new Recipe(
-                            UUID.randomUUID(), user,
-                            "Recipe 2", "Description 2",
-                            MealType.DINNER, List.of(DietType.VEGAN), 500,
-                            List.of("1 cup White Rice, cooked"),
-                            "Preparation Guide", "Final Tips"
-                    )
+                    new Recipe(UUID.randomUUID(), freeUser, "Recipe 1", "Description 1", MealType.LUNCH, List.of(DietType.OMNIVORE), 500, List.of("200g Chicken Breast, grilled"), "Preparation Guide", "Final Tips"),
+                    new Recipe(UUID.randomUUID(), freeUser, "Recipe 2", "Description 2", MealType.DINNER, List.of(DietType.VEGAN), 500, List.of("1 cup White Rice, cooked"), "Preparation Guide", "Final Tips")
             );
 
-            when(recipeRepository.findByUserId(userId)).thenReturn(recipes);
+            when(userService.findById(freeUser.getId())).thenReturn(freeUser);
+            when(recipeRepository.findByUserId(freeUser.getId(), 10)).thenReturn(recipes);
 
             // Act
-            List<Recipe> result = underTest.findByUserId(userId);
+            List<Recipe> result = underTest.findByUserId(freeUser.getId());
 
             // Assert
-            verify(recipeRepository).findByUserId(userId);
+            verify(userService).findById(freeUser.getId());
+            verify(recipeRepository).findByUserId(freeUser.getId(), 10);
 
-            assertThat(result)
-                    .hasSize(2)
-                    .isEqualTo(recipes);
+            assertThat(result).hasSize(2).isEqualTo(recipes);
         }
 
         @Test
-        @DisplayName("Should return empty list when user does not have any recipes")
-        void shouldReturnEmptyListWhenUserDoesNotHaveAnyRecipes() {
+        @DisplayName("Should return all recipes for pro user when user ID is provided")
+        void shouldReturnAllRecipesForProUserWhenUserIdIsProvided() {
             // Arrange
-            UUID userId = UUID.randomUUID();
+            List<Recipe> recipes = List.of(
+                    new Recipe(UUID.randomUUID(), proUser, "Recipe 1", "Description 1", MealType.LUNCH, List.of(DietType.OMNIVORE), 500, List.of("200g Chicken Breast, grilled"), "Preparation Guide", "Final Tips")
+            );
 
-            when(recipeRepository.findByUserId(userId)).thenReturn(List.of());
+            when(userService.findById(proUser.getId())).thenReturn(proUser);
+            when(recipeRepository.findByUserId(proUser.getId())).thenReturn(recipes);
 
             // Act
-            List<Recipe> result = underTest.findByUserId(userId);
+            List<Recipe> result = underTest.findByUserId(proUser.getId());
 
             // Assert
-            verify(recipeRepository).findByUserId(userId);
+            verify(userService).findById(proUser.getId());
+            verify(recipeRepository).findByUserId(proUser.getId());
 
-            assertThat(result).isEmpty();
+            assertThat(result).hasSize(1).isEqualTo(recipes);
         }
 
         @Test
-        @DisplayName("Should return list of recipes from auth user if no user ID is provided")
-        void shouldReturnListOfRecipesFromAuthUserIfNoUserIdIsProvided() {
+        @DisplayName("Should return limited recipes for authenticated free user when no user ID is provided")
+        void shouldReturnLimitedRecipesForAuthenticatedFreeUserWhenNoUserIdIsProvided() {
             // Arrange
-            UUID authUserId = UUID.randomUUID();
-            User authUser = new User(authUserId, "user@example.com", "Test User", "TestPassword123", (byte) 3, null, false, null);
-
             List<Recipe> recipes = List.of(
-                    new Recipe(
-                        UUID.randomUUID(), authUser,
-                        "Recipe 1", "Description 1",
-                        MealType.LUNCH, List.of(DietType.OMNIVORE), 500,
-                        List.of("200g Chicken Breast, grilled"),
-                        "Preparation Guide", "Final Tips"
-                    )
+                    new Recipe(UUID.randomUUID(), freeUser, "Recipe 1", "Description 1", MealType.LUNCH, List.of(DietType.OMNIVORE), 500, List.of("200g Chicken Breast, grilled"), "Preparation Guide", "Final Tips")
             );
 
-            when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
-            when(recipeRepository.findByUserId(authUser.getId())).thenReturn(recipes);
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(freeUser);
+            when(recipeRepository.findByUserId(freeUser.getId(), 10)).thenReturn(recipes);
 
             // Act
             List<Recipe> result = underTest.findByUserId(null);
 
             // Assert
             verify(authUserProvider).getAuthenticatedUser();
-            verify(recipeRepository).findByUserId(authUserId);
+            verify(recipeRepository).findByUserId(freeUser.getId(), 10);
 
-            assertThat(result)
-                    .hasSize(1)
-                    .isEqualTo(recipes);
+            assertThat(result).hasSize(1).isEqualTo(recipes);
+        }
+
+        @Test
+        @DisplayName("Should return all recipes for authenticated pro user when no user ID is provided")
+        void shouldReturnAllRecipesForAuthenticatedProUserWhenNoUserIdIsProvided() {
+            // Arrange
+            List<Recipe> recipes = List.of(
+                    new Recipe(UUID.randomUUID(), proUser, "Recipe 1", "Description 1", MealType.LUNCH, List.of(DietType.OMNIVORE), 500, List.of("200g Chicken Breast, grilled"), "Preparation Guide", "Final Tips")
+            );
+
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(proUser);
+            when(recipeRepository.findByUserId(proUser.getId())).thenReturn(recipes);
+
+            // Act
+            List<Recipe> result = underTest.findByUserId(null);
+
+            // Assert
+            verify(authUserProvider).getAuthenticatedUser();
+            verify(recipeRepository).findByUserId(proUser.getId());
+
+            assertThat(result).hasSize(1).isEqualTo(recipes);
+        }
+
+        @Test
+        @DisplayName("Should return empty list when free user has no recipes")
+        void shouldReturnEmptyListWhenFreeUserHasNoRecipes() {
+            // Arrange
+            when(userService.findById(freeUser.getId())).thenReturn(freeUser);
+            when(recipeRepository.findByUserId(freeUser.getId(), 10)).thenReturn(List.of());
+
+            // Act
+            List<Recipe> result = underTest.findByUserId(freeUser.getId());
+
+            // Assert
+            verify(recipeRepository).findByUserId(freeUser.getId(), 10);
+
+            assertThat(result).isEmpty();
         }
     }
 

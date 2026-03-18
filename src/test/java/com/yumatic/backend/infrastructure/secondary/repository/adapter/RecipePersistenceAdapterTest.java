@@ -14,6 +14,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Optional;
@@ -127,6 +128,48 @@ class RecipePersistenceAdapterTest {
 
             // Assert
             verify(jpaRepository).findByUserId(userId);
+
+            assertThat(result).isEmpty();
+        }
+    }
+
+    @Nested
+    @DisplayName("findByUserId() with size")
+    class FindByUserIdWithSizeTests {
+        @Test
+        @DisplayName("Should return recipes limited by size")
+        void shouldReturnRecipesLimitedBySize() {
+            // Arrange
+            RecipeEntity entity = buildValidRecipeEntity();
+            UUID userId = entity.getUser().getId();
+            int size = 10;
+
+            when(jpaRepository.findByUserId(userId, Pageable.ofSize(size))).thenReturn(List.of(entity));
+
+            // Act
+            List<Recipe> result = underTest.findByUserId(userId, size);
+
+            // Assert
+            verify(jpaRepository).findByUserId(userId, Pageable.ofSize(size));
+
+            assertThat(result).hasSize(1);
+            assertThat(result.get(0).getUser().getId()).isEqualTo(userId);
+        }
+
+        @Test
+        @DisplayName("Should return empty list when user has no recipes")
+        void shouldReturnEmptyListWhenUserHasNoRecipes() {
+            // Arrange
+            UUID userId = UUID.randomUUID();
+            int size = 10;
+
+            when(jpaRepository.findByUserId(userId, Pageable.ofSize(size))).thenReturn(List.of());
+
+            // Act
+            List<Recipe> result = underTest.findByUserId(userId, size);
+
+            // Assert
+            verify(jpaRepository).findByUserId(userId, Pageable.ofSize(size));
 
             assertThat(result).isEmpty();
         }

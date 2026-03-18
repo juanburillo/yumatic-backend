@@ -779,14 +779,14 @@ class UserServiceImplTest {
         }
 
         @Test
-        @DisplayName("Should throw IllegalArgumentException when user is not found")
-        void shouldThrowIllegalArgumentExceptionWhenUserIsNotFound() {
+        @DisplayName("Should throw UserNotFoundException when user is not found")
+        void shouldThrowUserNotFoundExceptionWhenUserIsNotFound() {
             UUID userId = UUID.randomUUID();
 
             when(userRepository.findById(userId)).thenReturn(Optional.empty());
 
             assertThatThrownBy(() -> underTest.upgradeToPro(userId, "cus_test_123"))
-                    .isInstanceOf(IllegalArgumentException.class)
+                    .isInstanceOf(UserNotFoundException.class)
                     .hasMessage("User not found: " + userId);
 
             verify(userRepository, never()).save(any());
