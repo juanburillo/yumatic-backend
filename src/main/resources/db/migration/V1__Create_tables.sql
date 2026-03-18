@@ -7,6 +7,7 @@ CREATE TABLE users (
     last_generation_date DATE,
     is_pro BOOLEAN NOT NULL DEFAULT FALSE,
     customer_id VARCHAR(255) UNIQUE,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     PRIMARY KEY (id)
 );
 

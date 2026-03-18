@@ -14,7 +14,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 
 import java.util.List;
 import java.util.Optional;
@@ -46,7 +47,8 @@ class RecipePersistenceAdapterTest {
                 500,
                 List.of("200g Chicken Breast, grilled"),
                 "Preparation Guide",
-                "Final Tips"
+                "Final Tips",
+                null
         );
     }
 
@@ -103,13 +105,13 @@ class RecipePersistenceAdapterTest {
 
             List<RecipeEntity> entities = List.of(entity);
 
-            when(jpaRepository.findByUserId(userId)).thenReturn(entities);
+            when(jpaRepository.findByUserIdOrderByCreatedAtDesc(userId)).thenReturn(entities);
 
             // Act
             List<Recipe> result = underTest.findByUserId(userId);
 
             // Assert
-            verify(jpaRepository).findByUserId(userId);
+            verify(jpaRepository).findByUserIdOrderByCreatedAtDesc(userId);
 
             assertThat(result).hasSize(1);
             assertThat(result.get(0).getUser().getId()).isEqualTo(userId);
@@ -121,13 +123,13 @@ class RecipePersistenceAdapterTest {
             // Arrange
             UUID userId = UUID.randomUUID();
 
-            when(jpaRepository.findByUserId(userId)).thenReturn(List.of());
+            when(jpaRepository.findByUserIdOrderByCreatedAtDesc(userId)).thenReturn(List.of());
 
             // Act
             List<Recipe> result = underTest.findByUserId(userId);
 
             // Assert
-            verify(jpaRepository).findByUserId(userId);
+            verify(jpaRepository).findByUserIdOrderByCreatedAtDesc(userId);
 
             assertThat(result).isEmpty();
         }
@@ -144,13 +146,13 @@ class RecipePersistenceAdapterTest {
             UUID userId = entity.getUser().getId();
             int size = 10;
 
-            when(jpaRepository.findByUserId(userId, Pageable.ofSize(size))).thenReturn(List.of(entity));
+            when(jpaRepository.findByUserId(userId, PageRequest.of(0, size, Sort.by(Sort.Direction.DESC, "createdAt")))).thenReturn(List.of(entity));
 
             // Act
             List<Recipe> result = underTest.findByUserId(userId, size);
 
             // Assert
-            verify(jpaRepository).findByUserId(userId, Pageable.ofSize(size));
+            verify(jpaRepository).findByUserId(userId, PageRequest.of(0, size, Sort.by(Sort.Direction.DESC, "createdAt")));
 
             assertThat(result).hasSize(1);
             assertThat(result.get(0).getUser().getId()).isEqualTo(userId);
@@ -163,13 +165,13 @@ class RecipePersistenceAdapterTest {
             UUID userId = UUID.randomUUID();
             int size = 10;
 
-            when(jpaRepository.findByUserId(userId, Pageable.ofSize(size))).thenReturn(List.of());
+            when(jpaRepository.findByUserId(userId, PageRequest.of(0, size, Sort.by(Sort.Direction.DESC, "createdAt")))).thenReturn(List.of());
 
             // Act
             List<Recipe> result = underTest.findByUserId(userId, size);
 
             // Assert
-            verify(jpaRepository).findByUserId(userId, Pageable.ofSize(size));
+            verify(jpaRepository).findByUserId(userId, PageRequest.of(0, size, Sort.by(Sort.Direction.DESC, "createdAt")));
 
             assertThat(result).isEmpty();
         }

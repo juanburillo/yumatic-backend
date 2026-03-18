@@ -9,7 +9,7 @@ import java.util.UUID;
 
 public interface JpaRecipeRepository extends JpaRepository<RecipeEntity, UUID> {
 
-    List<RecipeEntity> findByUserId(UUID userId);
+    List<RecipeEntity> findByUserIdOrderByCreatedAtDesc(UUID userId);
 
     List<RecipeEntity> findByUserId(UUID userId, Pageable pageable);
 

@@ -139,7 +139,8 @@ public class RecipeMapper {
                 domain.getCalories(),
                 domain.getIngredients(),
                 domain.getPreparationGuide(),
-                domain.getFinalTips()
+                domain.getFinalTips(),
+                null // createdAt — set automatically by Hibernate on insert.
         );
     }
 

@@ -5,7 +5,8 @@ import com.yumatic.backend.domain.repository.RecipeRepository;
 import com.yumatic.backend.infrastructure.mapper.RecipeMapper;
 import com.yumatic.backend.infrastructure.secondary.repository.JpaRecipeRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -28,7 +29,7 @@ public class RecipePersistenceAdapter implements RecipeRepository {
 
     @Override
     public List<Recipe> findByUserId(UUID userId) {
-        return jpaRepository.findByUserId(userId)
+        return jpaRepository.findByUserIdOrderByCreatedAtDesc(userId)
                 .stream()
                 .map(RecipeMapper::toDomain)
                 .toList();
@@ -36,7 +37,7 @@ public class RecipePersistenceAdapter implements RecipeRepository {
 
     @Override
     public List<Recipe> findByUserId(UUID userId, int size) {
-        return jpaRepository.findByUserId(userId, Pageable.ofSize(size))
+        return jpaRepository.findByUserId(userId, PageRequest.of(0, size, Sort.by(Sort.Direction.DESC, "createdAt")))
                 .stream()
                 .map(RecipeMapper::toDomain)
                 .toList();
