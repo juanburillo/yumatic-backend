@@ -65,7 +65,9 @@ public class RecipeController {
     }
 
     @GetMapping("/count")
-    public int countByUserId(@RequestParam UUID userId) {
+    public int countByUserId(
+            @RequestParam(required = false) UUID userId
+    ) {
         return recipeService.countByUserId(userId);
     }
 

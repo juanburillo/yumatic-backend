@@ -439,6 +439,25 @@ public class RecipeServiceImplTest {
 
             assertThat(result).isZero();
         }
+
+        @Test
+        @DisplayName("Should return recipe count for authenticated user when no user ID is provided")
+        void shouldReturnRecipeCountForAuthenticatedUserWhenNoUserIdIsProvided() {
+            // Arrange
+            User user = new User(UUID.randomUUID(), "user@example.com", "Test User", "Password123", (byte) 3, null, false, null);
+
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(user);
+            when(recipeRepository.countByUserId(user.getId())).thenReturn(3);
+
+            // Act
+            int result = underTest.countByUserId(null);
+
+            // Assert
+            verify(authUserProvider).getAuthenticatedUser();
+            verify(recipeRepository).countByUserId(user.getId());
+
+            assertThat(result).isEqualTo(3);
+        }
     }
 
     @Nested

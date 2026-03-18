@@ -86,6 +86,9 @@ public class RecipeServiceImpl implements RecipeService {
 
     @Override
     public int countByUserId(UUID userId) {
+        if (userId == null) {
+            userId = authUserProvider.getAuthenticatedUser().getId();
+        }
         return recipeRepository.countByUserId(userId);
     }
 
