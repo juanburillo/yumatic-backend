@@ -1,9 +1,9 @@
 # Build stage.
-FROM maven:3.9.4-eclipse-temurin-17-alpine AS build
+FROM maven:3.9-eclipse-temurin-17 AS build
 
 # Create non-root user for build stage.
-RUN addgroup -g 1001 -S maven && \
-    adduser -S -D -H -u 1001 -s /sbin/nologin maven maven
+RUN groupadd -g 1001 maven && \
+    useradd -r -u 1001 -g maven -s /sbin/nologin maven
 
 WORKDIR /app
 
@@ -20,14 +20,16 @@ COPY --chown=maven:maven src ./src
 RUN mvn clean package -DskipTests -B
 
 # Final stage.
-FROM eclipse-temurin:17-jre-alpine AS runtime
+FROM eclipse-temurin:17-jre-jammy AS runtime
 
 # Install dumb-init for proper signal handling.
-RUN apk add --no-cache dumb-init
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends dumb-init && \
+    rm -rf /var/lib/apt/lists/*
 
 # Create non-root user.
-RUN addgroup -g 1001 -S spring && \
-    adduser -S -D -H -u 1001 -s /sbin/nologin spring spring
+RUN groupadd -g 1001 spring && \
+    useradd -r -u 1001 -g spring -s /sbin/nologin spring
 
 WORKDIR /app
 
@@ -46,4 +48,4 @@ ENTRYPOINT ["dumb-init", "java", \
 
 # Health check.
 HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 \
-    CMD wget --no-verbose --tries=1 --spider http://localhost:8080/actuator/health || exit 1
+    CMD curl -f http://localhost:8080/actuator/health || exit 1
