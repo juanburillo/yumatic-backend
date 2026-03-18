@@ -8,7 +8,7 @@ management:
         include: health
 ai:
   api:
-    model: gpt-4o-mini
+    model: gpt-3.5-turbo
 stripe:
   success-url: https://yumatic.app/generator?success=true
   cancel-url: https://yumatic.app/pricing
