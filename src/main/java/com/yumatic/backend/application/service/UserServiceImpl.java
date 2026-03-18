@@ -1,5 +1,6 @@
 package com.yumatic.backend.application.service;
 
+import com.yumatic.backend.domain.exception.ActiveSubscriptionException;
 import com.yumatic.backend.domain.exception.EmailAlreadyExistsException;
 import com.yumatic.backend.domain.exception.UserNotFoundException;
 import com.yumatic.backend.domain.model.User;
@@ -103,6 +104,10 @@ public class UserServiceImpl implements UserService {
     @Override
     public void deleteAccount(String password) {
         User user = authUserProvider.getAuthenticatedUser();
+
+        if (user.isPro()) {
+            throw new ActiveSubscriptionException();
+        }
 
         if (!passwordEncoder.matches(password, user.getPassword())) {
             throw new BadCredentialsException("Invalid credentials");

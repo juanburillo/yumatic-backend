@@ -1,5 +1,6 @@
 package com.yumatic.backend.application.service;
 
+import com.yumatic.backend.domain.exception.ActiveSubscriptionException;
 import com.yumatic.backend.domain.exception.EmailAlreadyExistsException;
 import com.yumatic.backend.domain.exception.UserNotFoundException;
 import com.yumatic.backend.domain.model.User;
@@ -635,6 +636,31 @@ class UserServiceImplTest {
             assertThatThrownBy(() -> underTest.deleteAccount(incorrectPassword))
                     .isInstanceOf(BadCredentialsException.class)
                     .hasMessage("Invalid credentials");
+        }
+
+        @Test
+        @DisplayName("Should throw ActiveSubscriptionException if Pro user tries to delete account")
+        void shouldThrowActiveSubscriptionExceptionIfProUserTriesToDeleteAccount() {
+            // Arrange
+            User authUser = new User(
+                    UUID.randomUUID(),
+                    "user@example.com",
+                    "Test User",
+                    "TestPassword123",
+                    (byte) 3,
+                    null,
+                    true,
+                    null
+            );
+
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(authUser);
+
+            // Act & Assert
+            assertThatThrownBy(() -> underTest.deleteAccount("anyPassword"))
+                    .isInstanceOf(ActiveSubscriptionException.class)
+                    .hasMessage("Account cannot be deleted since it has an active Pro subscription.");
+
+            verify(authUserProvider).getAuthenticatedUser();
         }
     }
 

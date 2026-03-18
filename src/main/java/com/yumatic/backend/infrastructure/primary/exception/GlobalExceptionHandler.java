@@ -14,6 +14,11 @@ import java.util.Map;
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(ActiveSubscriptionException.class)
+    public ResponseEntity<Object> handleActiveSubscription(ActiveSubscriptionException e) {
+        return buildResponse(HttpStatus.CONFLICT, e.getMessage());
+    }
+
     @ExceptionHandler(EmailAlreadyExistsException.class)
     public ResponseEntity<Object> handleEmailAlreadyExists(EmailAlreadyExistsException e) {
         return buildResponse(HttpStatus.BAD_REQUEST, e.getMessage());

@@ -35,6 +35,29 @@ class GlobalExceptionHandlerTest {
     private GlobalExceptionHandler underTest;
 
     @Test
+    @DisplayName("Should return correct response when handling ActiveSubscriptionException")
+    void shouldReturnCorrectResponseWhenHandlingActiveSubscriptionException() {
+        // Arrange
+        ActiveSubscriptionException exception = new ActiveSubscriptionException();
+
+        // Act
+        ResponseEntity<Object> response = underTest.handleActiveSubscription(exception);
+
+        // Assert
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(response.getBody()).isNotNull();
+
+        Map<String, Object> body = (Map<String, Object>) response.getBody();
+        assertThat(body)
+                .containsEntry("status", 409)
+                .containsEntry("error", "Conflict")
+                .containsEntry("message", "Account cannot be deleted since it has an active Pro subscription.");
+        assertThat(body.get("timestamp"))
+                .isNotNull()
+                .isInstanceOf(LocalDateTime.class);
+    }
+
+    @Test
     @DisplayName("Should return correct response when handling EmailAlreadyExistsException")
     void shouldReturnCorrectResponseWhenHandlingEmailAlreadyExistsException() {
         // Arrange
@@ -248,6 +271,11 @@ class GlobalExceptionHandlerTest {
         ));
 
         // Act & Assert
+        ResponseEntity<Object> activeSubscriptionResponse = underTest.handleActiveSubscription(
+                new ActiveSubscriptionException()
+        );
+        validateResponseStructure(activeSubscriptionResponse);
+
         ResponseEntity<Object> emailAlreadyExistsResponse = underTest.handleEmailAlreadyExists(
                 new EmailAlreadyExistsException("user@example.com")
         );
