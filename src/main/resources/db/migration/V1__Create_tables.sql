@@ -7,7 +7,6 @@ CREATE TABLE users (
     last_generation_date DATE,
     is_pro BOOLEAN NOT NULL DEFAULT FALSE,
     customer_id VARCHAR(255) UNIQUE,
-    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     PRIMARY KEY (id)
 );
 
@@ -20,6 +19,7 @@ CREATE TABLE recipes (
     calories INTEGER NOT NULL,
     preparation_guide TEXT NOT NULL,
     final_tips VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     PRIMARY KEY (id),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
