@@ -153,6 +153,30 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    @DisplayName("Should return correct response when handling UserNotFoundException")
+    void shouldReturnCorrectResponseWhenHandlingUserNotFoundException() {
+        // Arrange
+        UUID userId = UUID.randomUUID();
+        UserNotFoundException exception = new UserNotFoundException(userId);
+
+        // Act
+        ResponseEntity<Object> response = underTest.handleUserNotFound(exception);
+
+        // Assert
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getBody()).isNotNull();
+
+        Map<String, Object> body = (Map<String, Object>) response.getBody();
+        assertThat(body)
+                .containsEntry("status", 404)
+                .containsEntry("error", "Not Found")
+                .containsEntry("message", "User not found: " + userId);
+        assertThat(body.get("timestamp"))
+                .isNotNull()
+                .isInstanceOf(LocalDateTime.class);
+    }
+
+    @Test
     @DisplayName("Should return correct response when handling MethodArgumentNotValidException with single field error")
     void shouldReturnCorrectResponseWhenHandlingMethodArgumentNotValidExceptionWithSingleFieldError() {
         // Arrange
@@ -248,6 +272,11 @@ class GlobalExceptionHandlerTest {
                 new SavedRecipesLimitReachedException()
         );
         validateResponseStructure(savedRecipesLimitReachedResponse);
+
+        ResponseEntity<Object> userNotFoundResponse = underTest.handleUserNotFound(
+                new UserNotFoundException(UUID.randomUUID())
+        );
+        validateResponseStructure(userNotFoundResponse);
 
         ResponseEntity<Object> methodArgumentNotValidResponse = underTest.handleMethodArgumentNotValid(
                 methodArgumentNotValidException
