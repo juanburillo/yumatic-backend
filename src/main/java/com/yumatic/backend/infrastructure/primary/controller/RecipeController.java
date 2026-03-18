@@ -64,6 +64,11 @@ public class RecipeController {
         recipeService.deleteById(id);
     }
 
+    @GetMapping("/count")
+    public int countByUserId(@RequestParam UUID userId) {
+        return recipeService.countByUserId(userId);
+    }
+
     /**
      * Validates the provided {@code lang} string by checking if it matches any {@link Language} enum.
      */

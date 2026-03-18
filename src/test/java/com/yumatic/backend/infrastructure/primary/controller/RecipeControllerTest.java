@@ -213,6 +213,44 @@ class RecipeControllerTest {
     }
 
     @Nested
+    @DisplayName("countByUserId()")
+    class CountByUserIdTests {
+        @Test
+        @DisplayName("Should return recipe count for the given user ID")
+        void shouldReturnRecipeCountForUserId() {
+            // Arrange
+            UUID userId = UUID.randomUUID();
+
+            when(recipeService.countByUserId(userId)).thenReturn(5);
+
+            // Act
+            int result = underTest.countByUserId(userId);
+
+            // Assert
+            verify(recipeService).countByUserId(userId);
+
+            assertThat(result).isEqualTo(5);
+        }
+
+        @Test
+        @DisplayName("Should return zero when user has no recipes")
+        void shouldReturnZeroWhenUserHasNoRecipes() {
+            // Arrange
+            UUID userId = UUID.randomUUID();
+
+            when(recipeService.countByUserId(userId)).thenReturn(0);
+
+            // Act
+            int result = underTest.countByUserId(userId);
+
+            // Assert
+            verify(recipeService).countByUserId(userId);
+
+            assertThat(result).isZero();
+        }
+    }
+
+    @Nested
     @DisplayName("deleteById()")
     class DeleteByIdTests {
         @Test
