@@ -49,6 +49,8 @@ class UserPersistenceAdapterTest {
                     generationTokens,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -105,6 +107,8 @@ class UserPersistenceAdapterTest {
                     generationTokens,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -116,6 +120,8 @@ class UserPersistenceAdapterTest {
                     generationTokens,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -147,6 +153,106 @@ class UserPersistenceAdapterTest {
 
             // Arrange
             verify(jpaRepository).deleteById(id);
+        }
+    }
+
+    @Nested
+    @DisplayName("findByVerificationToken()")
+    class FindByVerificationTokenTests {
+        @Test
+        @DisplayName("Should return user with the given verification token")
+        void shouldReturnUserWithTheGivenVerificationToken() {
+            // Arrange
+            UUID id = UUID.randomUUID();
+            UUID token = UUID.randomUUID();
+            UserEntity entity = new UserEntity(
+                    id,
+                    "user@example.com",
+                    "Test User",
+                    "TestPassword123",
+                    (byte) 3,
+                    null,
+                    false,
+                    null,
+                    token,
+                    null
+            );
+
+            when(jpaRepository.findByVerificationToken(token)).thenReturn(Optional.of(entity));
+
+            // Act
+            Optional<User> result = underTest.findByVerificationToken(token);
+
+            // Assert
+            verify(jpaRepository).findByVerificationToken(token);
+            assertThat(result).isPresent();
+            assertThat(result.get().getVerificationToken()).isEqualTo(token);
+        }
+
+        @Test
+        @DisplayName("Should return empty optional when verification token is not found")
+        void shouldReturnEmptyOptionalWhenVerificationTokenIsNotFound() {
+            // Arrange
+            UUID token = UUID.randomUUID();
+
+            when(jpaRepository.findByVerificationToken(token)).thenReturn(Optional.empty());
+
+            // Act
+            Optional<User> result = underTest.findByVerificationToken(token);
+
+            // Assert
+            verify(jpaRepository).findByVerificationToken(token);
+            assertThat(result).isNotPresent();
+        }
+    }
+
+    @Nested
+    @DisplayName("findByPasswordResetToken()")
+    class FindByPasswordResetTokenTests {
+        @Test
+        @DisplayName("Should return user with the given password reset token")
+        void shouldReturnUserWithTheGivenPasswordResetToken() {
+            // Arrange
+            UUID id = UUID.randomUUID();
+            UUID token = UUID.randomUUID();
+            UserEntity entity = new UserEntity(
+                    id,
+                    "user@example.com",
+                    "Test User",
+                    "TestPassword123",
+                    (byte) 3,
+                    null,
+                    false,
+                    null,
+                    null,
+                    token
+            );
+
+            when(jpaRepository.findByPasswordResetToken(token)).thenReturn(Optional.of(entity));
+
+            // Act
+            Optional<User> result = underTest.findByPasswordResetToken(token);
+
+            // Assert
+            verify(jpaRepository).findByPasswordResetToken(token);
+            assertThat(result).isPresent();
+            assertThat(result.get().getPasswordResetToken()).isEqualTo(token);
+        }
+
+        @Test
+        @DisplayName("Should return empty optional when password reset token is not found")
+        void shouldReturnEmptyOptionalWhenPasswordResetTokenIsNotFound() {
+            // Arrange
+            UUID token = UUID.randomUUID();
+
+            when(jpaRepository.findByPasswordResetToken(token)).thenReturn(Optional.empty());
+
+            // Act
+            Optional<User> result = underTest.findByPasswordResetToken(token);
+
+            // Assert
+            verify(jpaRepository).findByPasswordResetToken(token);
+            assertThat(result).isNotPresent();
         }
     }
 

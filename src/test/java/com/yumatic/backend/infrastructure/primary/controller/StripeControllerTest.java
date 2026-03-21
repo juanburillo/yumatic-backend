@@ -56,7 +56,7 @@ class StripeControllerTest {
         @DisplayName("Should create session with monthly price ID when plan is monthly")
         void shouldCreateSessionWithMonthlyPriceIdWhenPlanIsMonthly() throws Exception {
             UUID userId = UUID.randomUUID();
-            User user = new User(userId, "user@example.com", "Test User", "password", (byte) 3, null, false, null);
+            User user = new User(userId, "user@example.com", "Test User", "password", (byte) 3, null, false, null, null, null);
             Session mockSession = mock(Session.class);
 
             when(userService.getAuthenticatedUser()).thenReturn(user);
@@ -81,7 +81,7 @@ class StripeControllerTest {
         @DisplayName("Should create session with yearly price ID when plan is yearly")
         void shouldCreateSessionWithYearlyPriceIdWhenPlanIsYearly() throws Exception {
             UUID userId = UUID.randomUUID();
-            User user = new User(userId, "user@example.com", "Test User", "password", (byte) 3, null, false, null);
+            User user = new User(userId, "user@example.com", "Test User", "password", (byte) 3, null, false, null, null, null);
             Session mockSession = mock(Session.class);
 
             when(userService.getAuthenticatedUser()).thenReturn(user);

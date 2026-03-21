@@ -124,7 +124,7 @@ class RecipeControllerTest {
             UUID id = UUID.randomUUID();
             Recipe recipe = new Recipe(
                     id,
-                    new User(UUID.randomUUID(), "test@example.com", "Test User", "TestPassword123", (byte) 3, null, false, null),
+                    new User(UUID.randomUUID(), "test@example.com", "Test User", "TestPassword123", (byte) 3, null, false, null, null, null),
                     "Recipe", "Description",
                     MealType.LUNCH, List.of(DietType.OMNIVORE), 500,
                     List.of("200g Chicken Breast, grilled"),
@@ -152,7 +152,7 @@ class RecipeControllerTest {
             List<Recipe> recipes = List.of(
                     new Recipe(
                             UUID.randomUUID(),
-                            new User(userId, "test@example.com", "Test User", "TestPassword123", (byte) 3, null, false, null),
+                            new User(userId, "test@example.com", "Test User", "TestPassword123", (byte) 3, null, false, null, null, null),
                             "Recipe", "Description",
                             MealType.LUNCH, List.of(DietType.OMNIVORE), 500,
                             List.of("200g Chicken Breast, grilled"),
@@ -190,7 +190,7 @@ class RecipeControllerTest {
 
             Recipe recipe = new Recipe(
                     UUID.randomUUID(),
-                    new User(UUID.randomUUID(), "test@example.com", "Test User", "TestPassword123", (byte) 3, null, false, null),
+                    new User(UUID.randomUUID(), "test@example.com", "Test User", "TestPassword123", (byte) 3, null, false, null, null, null),
                     "Recipe", "Description",
                     MealType.LUNCH, List.of(DietType.OMNIVORE), 500,
                     List.of("200g Ground Beef, browned"),

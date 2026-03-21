@@ -52,8 +52,8 @@ public class RecipeServiceImplTest {
     @DisplayName("generate()")
     class GenerateTests {
 
-        private final User freeUser = new User(UUID.randomUUID(), "free@example.com", "Free User", "Password123", (byte) 3, null, false, null);
-        private final User proUser = new User(UUID.randomUUID(), "pro@example.com", "Pro User", "Password123", (byte) 0, null, true, null);
+        private final User freeUser = new User(UUID.randomUUID(), "free@example.com", "Free User", "Password123", (byte) 3, null, false, null, null, null);
+        private final User proUser = new User(UUID.randomUUID(), "pro@example.com", "Pro User", "Password123", (byte) 0, null, true, null, null, null);
 
         @Test
         @DisplayName("Should return generated recipe for pro user without checking tokens")
@@ -166,6 +166,8 @@ public class RecipeServiceImplTest {
                     (byte) 3,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
             List<String> ingredients = List.of("200g Steak, grilled", "1 cup White Rice");
@@ -220,8 +222,8 @@ public class RecipeServiceImplTest {
     @DisplayName("findByUserId()")
     class FindByUserIdTests {
 
-        private final User freeUser = new User(UUID.randomUUID(), "free@example.com", "Free User", "Password123", (byte) 3, null, false, null);
-        private final User proUser = new User(UUID.randomUUID(), "pro@example.com", "Pro User", "Password123", (byte) 0, null, true, null);
+        private final User freeUser = new User(UUID.randomUUID(), "free@example.com", "Free User", "Password123", (byte) 3, null, false, null, null, null);
+        private final User proUser = new User(UUID.randomUUID(), "pro@example.com", "Pro User", "Password123", (byte) 0, null, true, null, null, null);
 
         @Test
         @DisplayName("Should return limited recipes for free user when user ID is provided")
@@ -342,6 +344,8 @@ public class RecipeServiceImplTest {
                     (byte) 3,
                     null,
                     true,
+                    null,
+                    null,
                     null
             );
 
@@ -386,6 +390,8 @@ public class RecipeServiceImplTest {
                     (byte) 3,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -444,7 +450,7 @@ public class RecipeServiceImplTest {
         @DisplayName("Should return recipe count for authenticated user when no user ID is provided")
         void shouldReturnRecipeCountForAuthenticatedUserWhenNoUserIdIsProvided() {
             // Arrange
-            User user = new User(UUID.randomUUID(), "user@example.com", "Test User", "Password123", (byte) 3, null, false, null);
+            User user = new User(UUID.randomUUID(), "user@example.com", "Test User", "Password123", (byte) 3, null, false, null, null, null);
 
             when(authUserProvider.getAuthenticatedUser()).thenReturn(user);
             when(recipeRepository.countByUserId(user.getId())).thenReturn(3);
@@ -471,7 +477,7 @@ public class RecipeServiceImplTest {
 
             Recipe recipe = new Recipe(
                     id,
-                    new User(UUID.randomUUID(), "test@example.com", "Test User", "TestPassword123", (byte) 3, null, false, null),
+                    new User(UUID.randomUUID(), "test@example.com", "Test User", "TestPassword123", (byte) 3, null, false, null, null, null),
                     "Recipe", "Description",
                     MealType.LUNCH, List.of(DietType.OMNIVORE), 500,
                     List.of("200g Ground Beef, browned"),

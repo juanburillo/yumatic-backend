@@ -56,6 +56,8 @@ class UserControllerTest {
                     (byte) 3,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -138,6 +140,8 @@ class UserControllerTest {
                     (byte) 3,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -150,7 +154,7 @@ class UserControllerTest {
             verify(userService).getAuthenticatedUser();
 
             assertThat(result)
-                    .extracting(GetUserResponse::getId, GetUserResponse::getEmail,  GetUserResponse::getName)
+                    .extracting(GetUserResponse::getId, GetUserResponse::getEmail, GetUserResponse::getName)
                     .containsExactly(authUser.getId(), authUser.getEmail(), authUser.getName());
         }
     }
@@ -161,52 +165,22 @@ class UserControllerTest {
         @Test
         @DisplayName("Should return true if user is Pro")
         void shouldReturnTrueIfUserIsPro() {
-            // Arrange
-            User authUser = new User(
-                    UUID.randomUUID(),
-                    "user@example.com",
-                    "Test User",
-                    "TestPassword123",
-                    (byte) 3,
-                    null,
-                    true,
-                    null
-            );
-
             when(userService.isUserPro()).thenReturn(true);
 
-            // Act
             boolean result = underTest.isUserPro();
 
-            // Assert
             verify(userService).isUserPro();
-
             assertThat(result).isTrue();
         }
 
         @Test
         @DisplayName("Should return false if user is not Pro")
         void shouldReturnFalseIfUserIsNotPro() {
-            // Arrange
-            User authUser = new User(
-                    UUID.randomUUID(),
-                    "user@example.com",
-                    "Test User",
-                    "TestPassword123",
-                    (byte) 3,
-                    null,
-                    false,
-                    null
-            );
-
             when(userService.isUserPro()).thenReturn(false);
 
-            // Act
             boolean result = underTest.isUserPro();
 
-            // Assert
             verify(userService).isUserPro();
-
             assertThat(result).isFalse();
         }
     }
@@ -230,6 +204,8 @@ class UserControllerTest {
                     (byte) 3,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -285,6 +261,65 @@ class UserControllerTest {
 
             // Assert
             verify(userService).deleteAccount(password);
+        }
+    }
+
+    @Nested
+    @DisplayName("verifyEmail()")
+    class VerifyEmailTests {
+        @Test
+        @DisplayName("Should verify email")
+        void shouldVerifyEmail() {
+            // Arrange
+            UUID token = UUID.randomUUID();
+
+            doNothing().when(userService).verifyEmail(token);
+
+            // Act
+            underTest.verifyEmail(token);
+
+            // Assert
+            verify(userService).verifyEmail(token);
+        }
+    }
+
+    @Nested
+    @DisplayName("requestPasswordReset()")
+    class RequestPasswordResetTests {
+        @Test
+        @DisplayName("Should request password reset")
+        void shouldRequestPasswordReset() {
+            // Arrange
+            String email = "user@example.com";
+
+            doNothing().when(userService).requestPasswordReset(email);
+
+            // Act
+            underTest.requestPasswordReset(email);
+
+            // Assert
+            verify(userService).requestPasswordReset(email);
+        }
+    }
+
+    @Nested
+    @DisplayName("resetPassword()")
+    class ResetPasswordTests {
+        @Test
+        @DisplayName("Should reset password")
+        void shouldResetPassword() {
+            // Arrange
+            UUID token = UUID.randomUUID();
+            String newPassword = "NewPassword123";
+            ResetPasswordRequest request = new ResetPasswordRequest(token, newPassword);
+
+            doNothing().when(userService).resetPassword(token, newPassword);
+
+            // Act
+            underTest.resetPassword(request);
+
+            // Assert
+            verify(userService).resetPassword(token, newPassword);
         }
     }
 

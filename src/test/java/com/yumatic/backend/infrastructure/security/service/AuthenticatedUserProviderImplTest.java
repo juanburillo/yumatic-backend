@@ -35,6 +35,8 @@ class AuthenticatedUserProviderImplTest {
                 (byte) 3,
                 null,
                 false,
+                null,
+                null,
                 null
         );
 

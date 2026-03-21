@@ -2,13 +2,11 @@ package com.yumatic.backend.application.service;
 
 import com.yumatic.backend.domain.exception.ActiveSubscriptionException;
 import com.yumatic.backend.domain.exception.EmailAlreadyExistsException;
+import com.yumatic.backend.domain.exception.InvalidTokenException;
 import com.yumatic.backend.domain.exception.UserNotFoundException;
 import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.domain.repository.UserRepository;
-import com.yumatic.backend.domain.service.AuthenticatedUserProvider;
-import com.yumatic.backend.domain.service.AuthenticationService;
-import com.yumatic.backend.domain.service.PasswordEncoderService;
-import com.yumatic.backend.domain.service.TokenGeneratorService;
+import com.yumatic.backend.domain.service.*;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -24,6 +22,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -44,6 +43,9 @@ class UserServiceImplTest {
 
     @Mock
     private AuthenticatedUserProvider authUserProvider;
+
+    @Mock
+    private EmailService emailService;
 
     @InjectMocks
     private UserServiceImpl underTest;
@@ -68,6 +70,8 @@ class UserServiceImplTest {
                     (byte) 3,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -86,6 +90,7 @@ class UserServiceImplTest {
             verify(userRepository).findByEmail(email);
             verify(passwordEncoder).encode(rawPassword);
             verify(userRepository).save(inputUser);
+            verify(emailService).sendVerificationEmail(eq(email), any(UUID.class));
 
             assertThat(result)
                     .isSameAs(inputUser)
@@ -94,6 +99,7 @@ class UserServiceImplTest {
                         assertThat(user.getEmail()).isEqualTo(email);
                         assertThat(user.getName()).isEqualTo(name);
                         assertThat(user.getPassword()).isEqualTo(encodedPassword);
+                        assertThat(user.getVerificationToken()).isNotNull();
                     });
         }
 
@@ -110,6 +116,8 @@ class UserServiceImplTest {
                     (byte) 3,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
             User existingUser = new User(
@@ -120,6 +128,8 @@ class UserServiceImplTest {
                     (byte) 3,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -133,6 +143,7 @@ class UserServiceImplTest {
             verify(userRepository).findByEmail(email);
             verify(passwordEncoder, never()).encode(anyString());
             verify(userRepository, never()).save(any(User.class));
+            verify(emailService, never()).sendVerificationEmail(anyString(), any(UUID.class));
         }
     }
 
@@ -155,6 +166,8 @@ class UserServiceImplTest {
                     (byte) 3,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -189,6 +202,8 @@ class UserServiceImplTest {
                     (byte) 3,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -221,6 +236,8 @@ class UserServiceImplTest {
                     (byte) 3,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -271,6 +288,8 @@ class UserServiceImplTest {
                     (byte) 3,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -301,6 +320,8 @@ class UserServiceImplTest {
                     (byte) 3,
                     null,
                     true,
+                    null,
+                    null,
                     null
             );
 
@@ -327,6 +348,8 @@ class UserServiceImplTest {
                     (byte) 3,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -360,6 +383,8 @@ class UserServiceImplTest {
                     (byte) 3,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -395,6 +420,8 @@ class UserServiceImplTest {
                     (byte) 3,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -429,6 +456,8 @@ class UserServiceImplTest {
                     (byte) 3,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -463,6 +492,8 @@ class UserServiceImplTest {
                     (byte) 3,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -492,6 +523,8 @@ class UserServiceImplTest {
                     (byte) 3,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
             User existingUser = new User(
@@ -502,6 +535,8 @@ class UserServiceImplTest {
                     (byte) 3,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -536,6 +571,8 @@ class UserServiceImplTest {
                     (byte) 3,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -567,6 +604,8 @@ class UserServiceImplTest {
                     (byte) 3,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -597,6 +636,8 @@ class UserServiceImplTest {
                     (byte) 3,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -626,6 +667,8 @@ class UserServiceImplTest {
                     (byte) 3,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -650,6 +693,8 @@ class UserServiceImplTest {
                     (byte) 3,
                     null,
                     true,
+                    null,
+                    null,
                     null
             );
 
@@ -679,6 +724,8 @@ class UserServiceImplTest {
                     (byte) 3,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -705,6 +752,8 @@ class UserServiceImplTest {
                     (byte) 0,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -731,6 +780,8 @@ class UserServiceImplTest {
                     (byte) 0,
                     LocalDate.of(2000, 1, 1),
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -759,6 +810,8 @@ class UserServiceImplTest {
                     (byte) 3,
                     lastGenerationDate,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -790,6 +843,8 @@ class UserServiceImplTest {
                     (byte) 3,
                     null,
                     false,
+                    null,
+                    null,
                     null
             );
 
@@ -815,6 +870,162 @@ class UserServiceImplTest {
                     .isInstanceOf(UserNotFoundException.class)
                     .hasMessage("User not found: " + userId);
 
+            verify(userRepository, never()).save(any());
+        }
+    }
+
+    @Nested
+    @DisplayName("verifyEmail()")
+    class VerifyEmailTests {
+        @Test
+        @DisplayName("Should clear verification token when token is valid")
+        void shouldClearVerificationTokenWhenTokenIsValid() {
+            // Arrange
+            UUID token = UUID.randomUUID();
+            User user = new User(
+                    UUID.randomUUID(),
+                    "user@example.com",
+                    "Test User",
+                    "TestPassword123",
+                    (byte) 3,
+                    null,
+                    false,
+                    null,
+                    token,
+                    null
+            );
+
+            when(userRepository.findByVerificationToken(token)).thenReturn(Optional.of(user));
+
+            // Act
+            underTest.verifyEmail(token);
+
+            // Assert
+            verify(userRepository).findByVerificationToken(token);
+            verify(userRepository).save(user);
+            assertThat(user.getVerificationToken()).isNull();
+        }
+
+        @Test
+        @DisplayName("Should throw InvalidTokenException when token is invalid")
+        void shouldThrowInvalidTokenExceptionWhenTokenIsInvalid() {
+            // Arrange
+            UUID token = UUID.randomUUID();
+
+            when(userRepository.findByVerificationToken(token)).thenReturn(Optional.empty());
+
+            // Act & Assert
+            assertThatThrownBy(() -> underTest.verifyEmail(token))
+                    .isInstanceOf(InvalidTokenException.class)
+                    .hasMessage("Invalid or expired token.");
+
+            verify(userRepository).findByVerificationToken(token);
+            verify(userRepository, never()).save(any());
+        }
+    }
+
+    @Nested
+    @DisplayName("requestPasswordReset()")
+    class RequestPasswordResetTests {
+        @Test
+        @DisplayName("Should set reset token and send email when email exists")
+        void shouldSetResetTokenAndSendEmailWhenEmailExists() {
+            // Arrange
+            String email = "user@example.com";
+            User user = new User(
+                    UUID.randomUUID(),
+                    email,
+                    "Test User",
+                    "TestPassword123",
+                    (byte) 3,
+                    null,
+                    false,
+                    null,
+                    null,
+                    null
+            );
+
+            when(userRepository.findByEmail(email)).thenReturn(Optional.of(user));
+
+            // Act
+            underTest.requestPasswordReset(email);
+
+            // Assert
+            verify(userRepository).findByEmail(email);
+            verify(userRepository).save(user);
+            verify(emailService).sendPasswordResetEmail(eq(email), any(UUID.class));
+            assertThat(user.getPasswordResetToken()).isNotNull();
+        }
+
+        @Test
+        @DisplayName("Should do nothing when email does not exist")
+        void shouldDoNothingWhenEmailDoesNotExist() {
+            // Arrange
+            String email = "nonexistent@example.com";
+
+            when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
+
+            // Act
+            underTest.requestPasswordReset(email);
+
+            // Assert
+            verify(userRepository).findByEmail(email);
+            verify(userRepository, never()).save(any());
+            verify(emailService, never()).sendPasswordResetEmail(anyString(), any(UUID.class));
+        }
+    }
+
+    @Nested
+    @DisplayName("resetPassword()")
+    class ResetPasswordTests {
+        @Test
+        @DisplayName("Should encode and set new password and clear token when token is valid")
+        void shouldEncodeAndSetNewPasswordAndClearTokenWhenTokenIsValid() {
+            // Arrange
+            UUID token = UUID.randomUUID();
+            String newPassword = "NewPassword123";
+            String encodedNewPassword = "EncodedNewPassword123";
+            User user = new User(
+                    UUID.randomUUID(),
+                    "user@example.com",
+                    "Test User",
+                    "OldPassword123",
+                    (byte) 3,
+                    null,
+                    false,
+                    null,
+                    null,
+                    token
+            );
+
+            when(userRepository.findByPasswordResetToken(token)).thenReturn(Optional.of(user));
+            when(passwordEncoder.encode(newPassword)).thenReturn(encodedNewPassword);
+
+            // Act
+            underTest.resetPassword(token, newPassword);
+
+            // Assert
+            verify(userRepository).findByPasswordResetToken(token);
+            verify(passwordEncoder).encode(newPassword);
+            verify(userRepository).save(user);
+            assertThat(user.getPassword()).isEqualTo(encodedNewPassword);
+            assertThat(user.getPasswordResetToken()).isNull();
+        }
+
+        @Test
+        @DisplayName("Should throw InvalidTokenException when token is invalid")
+        void shouldThrowInvalidTokenExceptionWhenTokenIsInvalid() {
+            // Arrange
+            UUID token = UUID.randomUUID();
+
+            when(userRepository.findByPasswordResetToken(token)).thenReturn(Optional.empty());
+
+            // Act & Assert
+            assertThatThrownBy(() -> underTest.resetPassword(token, "NewPassword123"))
+                    .isInstanceOf(InvalidTokenException.class)
+                    .hasMessage("Invalid or expired token.");
+
+            verify(userRepository).findByPasswordResetToken(token);
             verify(userRepository, never()).save(any());
         }
     }

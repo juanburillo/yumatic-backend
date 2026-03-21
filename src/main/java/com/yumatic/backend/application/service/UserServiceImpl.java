@@ -197,6 +197,7 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findByPasswordResetToken(token)
                 .orElseThrow(InvalidTokenException::new);
 
+        user.setPassword(passwordEncoder.encode(newPassword));
         user.setPasswordResetToken(null);
         userRepository.save(user);
     }

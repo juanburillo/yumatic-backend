@@ -44,6 +44,8 @@ class UserDetailsServiceImplTest {
                 (byte) 3,
                 null,
                 false,
+                null,
+                null,
                 null
         );
 

@@ -39,7 +39,7 @@ class RecipePersistenceAdapterTest {
     private RecipeEntity buildValidRecipeEntity() {
         return new RecipeEntity(
                 UUID.randomUUID(),
-                new UserEntity(UUID.randomUUID(), "test@example.com", "Test User", "TestPassword123", (byte) 3, null, false, null),
+                new UserEntity(UUID.randomUUID(), "test@example.com", "Test User", "TestPassword123", (byte) 3, null, false, null, null, null),
                 "Recipe",
                 "Description",
                 MealType.LUNCH,
@@ -187,7 +187,7 @@ class RecipePersistenceAdapterTest {
             RecipeEntity entity = buildValidRecipeEntity();
             UUID id = entity.getId();
 
-            User user = new User(UUID.randomUUID(), "test@example.com", "Test User", "TestPassword123", (byte) 3, null, false, null);
+            User user = new User(UUID.randomUUID(), "test@example.com", "Test User", "TestPassword123", (byte) 3, null, false, null, null, null);
             Recipe recipe = new Recipe(
                     id, user,
                     "Recipe", "Description",
