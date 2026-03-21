@@ -11,6 +11,14 @@ spring:
     open-in-view: false
   flyway:
     baseline-on-migrate: true
+  mail:
+    host: smtp-relay.brevo.com
+    port: 587
+    username: ${BREVO_SMTP_USERNAME}
+    password: ${BREVO_SMTP_PASSWORD}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
 ai:
   api:
     url: https://api.openai.com/v1/chat/completions
