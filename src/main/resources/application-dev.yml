@@ -5,6 +5,10 @@ spring:
     import: optional:file:.env.dev[.properties]
   flyway:
     validate-on-migrate: false
+  mail:
+    properties:
+      mail.smtp.auth: false
+      mail.smtp.starttls.enable: false
 server:
   error:
     include-message: always

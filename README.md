@@ -24,22 +24,18 @@ If you ever need to reset the database volume:
 docker rm -f postgres-dev && docker volume prune
 ```
 
+#### If you need a local SMTP server
+
+```bash
+docker run -d -p 1025:1025 -p 8025:8025 axllent/mailpit
+```
+
 ---
 
 ### 2. Create `.env.dev`
 
 Create the file at the root of the project using the `.env.template` file.
 It is ignored by Git, so each developer maintains their own local copy.
-
-```properties
-PGHOST=localhost
-PGPORT=5432
-PGDATABASE=YOUR_DATABASE
-PGUSER=YOUR_USER
-PGPASSWORD=YOUR_PASSWORD
-OPENAI_API_KEY=
-JWT_SECRET=
-```
 
 Generate a JWT secret with:
 
