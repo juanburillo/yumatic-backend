@@ -21,7 +21,7 @@ spring:
       mail.smtp.starttls.enable: true
 cors:
   allowed-origins:
-    - ${APP_FRONT_URL}
+    - ${FRONT_URL}
 ai:
   api:
     url: https://api.openai.com/v1/chat/completions
@@ -31,12 +31,12 @@ stripe:
   price-id-monthly: ${STRIPE_PRICE_ID_MONTHLY}
   price-id-yearly: ${STRIPE_PRICE_ID_YEARLY}
   webhook-secret: ${STRIPE_WEBHOOK_SECRET}
-  success-url: ${APP_FRONT_URL}/generator?success=true
-  cancel-url: ${APP_FRONT_URL}/pricing
-  portal-return-url: ${APP_FRONT_URL}/account
+  success-url: ${FRONT_URL}/generator?success=true
+  cancel-url: ${FRONT_URL}/pricing
+  portal-return-url: ${FRONT_URL}/account
 jwt:
   secret: ${JWT_SECRET}
 app:
-  front-url: ${APP_FRONT_URL}
+  front-url: ${FRONT_URL}
   mail:
-    from: ${APP_MAIL_FROM}
+    from: ${MAIL_FROM}
