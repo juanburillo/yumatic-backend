@@ -12,4 +12,8 @@ public interface JpaUserRepository extends JpaRepository<UserEntity, UUID> {
 
     Optional<UserEntity> findByCustomerId(String customerId);
 
+    Optional<UserEntity> findByVerificationToken(String token);
+
+    Optional<UserEntity> findByPasswordResetToken(String token);
+
 }

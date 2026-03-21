@@ -35,6 +35,16 @@ public class UserPersistenceAdapter implements UserRepository {
     }
 
     @Override
+    public Optional<User> findByVerificationToken(String token) {
+        return jpaRepository.findByVerificationToken(token).map(UserMapper::toDomain);
+    }
+
+    @Override
+    public Optional<User> findByPasswordResetToken(String token) {
+        return jpaRepository.findByPasswordResetToken(token).map(UserMapper::toDomain);
+    }
+
+    @Override
     public User save(User user) {
         return toDomain(jpaRepository.save(toEntity(user)));
     }

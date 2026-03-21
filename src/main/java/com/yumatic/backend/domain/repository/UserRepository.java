@@ -13,6 +13,10 @@ public interface UserRepository {
 
     Optional<User> findByCustomerId(String customerId);
 
+    Optional<User> findByVerificationToken(String token);
+
+    Optional<User> findByPasswordResetToken(String token);
+
     User save(User user);
 
     void deleteById(UUID id);
