@@ -21,4 +21,7 @@ public class GetUserResponse {
     @JsonProperty("isPro")
     private boolean isPro;
 
+    @JsonProperty("emailVerified")
+    private boolean emailVerified;
+
 }

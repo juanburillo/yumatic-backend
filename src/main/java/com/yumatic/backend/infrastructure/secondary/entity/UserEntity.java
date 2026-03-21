@@ -42,4 +42,7 @@ public class UserEntity {
     @Column(name = "customer_id")
     private String customerId;
 
+    @Column(name = "email_verified", nullable = false)
+    private boolean emailVerified;
+
 }
