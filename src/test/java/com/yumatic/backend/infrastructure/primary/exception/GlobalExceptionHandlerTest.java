@@ -82,6 +82,29 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    @DisplayName("Should return correct response when handling InvalidTokenException")
+    void shouldReturnCorrectResponseWhenHandlingInvalidTokenException() {
+        // Arrange
+        InvalidTokenException exception = new InvalidTokenException();
+
+        // Act
+        ResponseEntity<Object> response = underTest.handleInvalidToken(exception);
+
+        // Assert
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody()).isNotNull();
+
+        Map<String, Object> body = (Map<String, Object>) response.getBody();
+        assertThat(body)
+                .containsEntry("status", 400)
+                .containsEntry("error", "Bad Request")
+                .containsEntry("message", "Invalid or expired token.");
+        assertThat(body.get("timestamp"))
+                .isNotNull()
+                .isInstanceOf(LocalDateTime.class);
+    }
+
+    @Test
     @DisplayName("Should return correct response when handling NoGenerationTokensLeftException")
     void shouldReturnCorrectResponseWhenHandlingNoGenerationTokensLeftException() {
         // Arrange
@@ -280,6 +303,11 @@ class GlobalExceptionHandlerTest {
                 new EmailAlreadyExistsException("user@example.com")
         );
         validateResponseStructure(emailAlreadyExistsResponse);
+
+        ResponseEntity<Object> invalidTokenResponse = underTest.handleInvalidToken(
+                new InvalidTokenException()
+        );
+        validateResponseStructure(invalidTokenResponse);
 
         ResponseEntity<Object> noGenerationTokensLeftResponse = underTest.handleNoGenerationTokensLeft(
                 new NoGenerationTokensLeftException()

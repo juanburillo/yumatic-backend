@@ -8,6 +8,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
 import static com.yumatic.backend.infrastructure.mapper.UserMapper.*;
 
 @RestController
@@ -62,6 +64,26 @@ public class UserController {
             @Validated({ValidationSequences.Complete.class}) @RequestBody DeleteUserRequest request
     ) {
         userService.deleteAccount(request.getPassword());
+    }
+
+    @PostMapping("/auth/verify-email")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void verifyEmail(@RequestParam UUID token) {
+        userService.verifyEmail(token);
+    }
+
+    @PostMapping("/auth/forgot-password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void requestPasswordReset(@RequestParam String email) {
+        userService.requestPasswordReset(email);
+    }
+
+    @PostMapping("/auth/reset-password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void resetPassword(
+            @Validated({ValidationSequences.Complete.class}) @RequestBody ResetPasswordRequest request
+    ) {
+        userService.resetPassword(request.getToken(), request.getNewPassword());
     }
 
 }

@@ -21,4 +21,6 @@ public class GetUserResponse {
     @JsonProperty("isPro")
     private boolean isPro;
 
+    private UUID verificationToken;
+
 }

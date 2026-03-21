@@ -67,7 +67,8 @@ public class UserMapper {
                 domain.getId(),
                 domain.getEmail(),
                 domain.getName(),
-                domain.isPro()
+                domain.isPro(),
+                domain.getVerificationToken()
         );
     }
 

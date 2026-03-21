@@ -2,6 +2,7 @@ package com.yumatic.backend.application.service;
 
 import com.yumatic.backend.domain.exception.ActiveSubscriptionException;
 import com.yumatic.backend.domain.exception.EmailAlreadyExistsException;
+import com.yumatic.backend.domain.exception.InvalidTokenException;
 import com.yumatic.backend.domain.exception.UserNotFoundException;
 import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.domain.repository.UserRepository;
@@ -22,6 +23,7 @@ public class UserServiceImpl implements UserService {
     private final AuthenticationService authenticationService;
     private final TokenGeneratorService tokenGenerator;
     private final AuthenticatedUserProvider authUserProvider;
+    private final EmailService emailService;
 
     // Constants.
     private static final int FREE_DAILY_GENERATION_TOKENS = 3;
@@ -33,9 +35,16 @@ public class UserServiceImpl implements UserService {
             throw new EmailAlreadyExistsException(user.getEmail());
         }
 
-        // Encode the password and save it in the database.
+        // Encode the password.
         user.setPassword(passwordEncoder.encode(user.getPassword()));
-        return userRepository.save(user);
+
+        // Set the verification token, save the user and send an email.
+        UUID verificationToken = UUID.randomUUID();
+        user.setVerificationToken(verificationToken);
+        User registeredUser = userRepository.save(user);
+        emailService.sendVerificationEmail(registeredUser.getEmail(), verificationToken);
+
+        return registeredUser;
     }
 
     @Override
@@ -159,6 +168,36 @@ public class UserServiceImpl implements UserService {
 
         user.setPro(false);
 
+        userRepository.save(user);
+    }
+
+    @Override
+    public void verifyEmail(UUID token) {
+        User user = userRepository.findByVerificationToken(token)
+                .orElseThrow(InvalidTokenException::new);
+
+        // A null verification token means that the user is verified.
+        user.setVerificationToken(null);
+        userRepository.save(user);
+    }
+
+    @Override
+    public void requestPasswordReset(String email) {
+        // ifPresent intentionally avoids leaking whether an email exists.
+        userRepository.findByEmail(email).ifPresent(user -> {
+            UUID token = UUID.randomUUID();
+            user.setPasswordResetToken(token);
+            userRepository.save(user);
+            emailService.sendPasswordResetEmail(email, token);
+        });
+    }
+
+    @Override
+    public void resetPassword(UUID token, String newPassword) {
+        User user = userRepository.findByPasswordResetToken(token)
+                .orElseThrow(InvalidTokenException::new);
+
+        user.setPasswordResetToken(null);
         userRepository.save(user);
     }
 

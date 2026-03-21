@@ -24,6 +24,11 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
+    @ExceptionHandler(InvalidTokenException.class)
+    public ResponseEntity<Object> handleInvalidToken(InvalidTokenException e) {
+        return buildResponse(HttpStatus.BAD_REQUEST, e.getMessage());
+    }
+
     @ExceptionHandler(NoGenerationTokensLeftException.class)
     public ResponseEntity<Object> handleNoGenerationTokensLeft(NoGenerationTokensLeftException e) {
         return buildResponse(HttpStatus.TOO_MANY_REQUESTS, e.getMessage());
