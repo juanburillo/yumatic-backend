@@ -1,6 +1,3 @@
-cors:
-  allowed-origins:
-    - https://yumatic.app
 management:
   endpoints:
     web:
@@ -9,7 +6,3 @@ management:
 ai:
   api:
     model: gpt-3.5-turbo
-stripe:
-  success-url: https://yumatic.app/generator?success=true
-  cancel-url: https://yumatic.app/pricing
-  portal-return-url: https://yumatic.app/account

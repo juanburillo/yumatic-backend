@@ -5,17 +5,9 @@ spring:
     import: optional:file:.env.dev[.properties]
   flyway:
     validate-on-migrate: false
-cors:
-  allowed-origins:
-    - http://localhost:3000
-    - http://localhost:5173
 server:
   error:
     include-message: always
 ai:
   api:
     model: gpt-3.5-turbo
-stripe:
-  success-url: http://localhost:3000/generator?success=true
-  cancel-url: http://localhost:3000/pricing
-  portal-return-url: http://localhost:3000/account
