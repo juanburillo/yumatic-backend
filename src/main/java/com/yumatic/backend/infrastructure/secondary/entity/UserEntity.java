@@ -42,10 +42,10 @@ public class UserEntity {
     @Column(name = "customer_id")
     private String customerId;
 
-    @Column(name = "verification_token", length = 36)
-    private String verificationToken;
+    @Column(name = "verification_token")
+    private UUID verificationToken;
 
-    @Column(name = "password_reset_token",  length = 36)
-    private String passwordResetToken;
+    @Column(name = "password_reset_token")
+    private UUID passwordResetToken;
 
 }

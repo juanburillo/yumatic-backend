@@ -28,4 +28,10 @@ public interface UserService {
 
     void downgradeFromPro(String customerId);
 
+    void verifyEmail(String token);
+
+    void requestPasswordReset(String email);
+
+    void resetPassword(String token, String newPassword);
+
 }
