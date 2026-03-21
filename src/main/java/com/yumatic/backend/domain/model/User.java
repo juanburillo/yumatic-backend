@@ -28,6 +28,8 @@ public class User {
 
     private String customerId;
 
-    private boolean emailVerified;
+    private String verificationToken;
+
+    private String passwordResetToken;
 
 }

@@ -17,6 +17,8 @@ public class UserMapper {
                 (byte) 3,
                 null,
                 false,
+                null,
+                null,
                 null
         );
     }
@@ -30,6 +32,8 @@ public class UserMapper {
                 (byte) 3,
                 null,
                 false,
+                null,
+                null,
                 null
         );
     }
@@ -43,7 +47,9 @@ public class UserMapper {
                 entity.getGenerationTokens(),
                 entity.getLastGenerationDate(),
                 entity.isPro(),
-                entity.getCustomerId()
+                entity.getCustomerId(),
+                entity.getVerificationToken(),
+                entity.getPasswordResetToken()
         );
     }
 
@@ -82,7 +88,9 @@ public class UserMapper {
                 domain.getGenerationTokens(),
                 domain.getLastGenerationDate(),
                 domain.isPro(),
-                domain.getCustomerId()
+                domain.getCustomerId(),
+                domain.getVerificationToken(),
+                domain.getPasswordResetToken()
         );
     }
 
