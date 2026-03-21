@@ -21,14 +21,19 @@ public class BrevoEmailService implements EmailService {
     @Value("${app.mail.from}")
     private String fromEmail;
 
+    private final String doNotRespondMessage = "This is an auto-generated message. Please, do not respond to this email.";
+
     @Override
     public void sendVerificationEmail(String toEmail, UUID token) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(fromEmail);
         message.setTo(toEmail);
-        message.setSubject("Verify your Yumatic account");
-        message.setText("Click the following link to verify your email:\n\n"
-                + frontUrl + "/verify-email?token=" + token.toString());
+        message.setSubject("\uD83C\uDF5D Verify your Yumatic account");
+        message.setText("Welcome to Yumatic!\n\n" +
+                        "Click the following link to verify your email:\n\n" +
+                        frontUrl + "/verify-email?token=" + token.toString() + "\n\n" +
+                        "Happy cooking!\n\n" + doNotRespondMessage
+        );
         mailSender.send(message);
     }
 
@@ -38,8 +43,11 @@ public class BrevoEmailService implements EmailService {
         message.setFrom(fromEmail);
         message.setTo(toEmail);
         message.setSubject("Reset your Yumatic password");
-        message.setText("Click the following link to reset your password:\n\n"
-                + frontUrl + "/reset-password?token=" + token.toString());
+        message.setText("You forgot your password... Don't worry. It happens to the best of us.\n\n" +
+                        "Click the following link to reset your password:\n\n" +
+                        frontUrl + "/reset-password?token=" + token.toString() + "\n\n" +
+                        doNotRespondMessage
+        );
         mailSender.send(message);
     }
 
