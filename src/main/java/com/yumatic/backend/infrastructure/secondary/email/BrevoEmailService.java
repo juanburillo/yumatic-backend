@@ -1,11 +1,15 @@
 package com.yumatic.backend.infrastructure.secondary.email;
 
 import com.yumatic.backend.domain.service.EmailService;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
+import org.thymeleaf.TemplateEngine;
+import org.thymeleaf.context.Context;
 
 import java.util.UUID;
 
@@ -14,6 +18,7 @@ import java.util.UUID;
 public class BrevoEmailService implements EmailService {
 
     private final JavaMailSender mailSender;
+    private final TemplateEngine templateEngine;
 
     @Value("${app.front-url}")
     private String frontUrl;
@@ -21,34 +26,46 @@ public class BrevoEmailService implements EmailService {
     @Value("${app.mail.from}")
     private String fromEmail;
 
-    private final String doNotRespondMessage = "This is an auto-generated message. Please, do not respond to this email.";
-
     @Override
     public void sendVerificationEmail(String toEmail, UUID token) {
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(fromEmail);
-        message.setTo(toEmail);
-        message.setSubject("\uD83C\uDF5D Verify your Yumatic account");
-        message.setText("Welcome to Yumatic!\n\n" +
-                        "Click the following link to verify your email:\n\n" +
-                        frontUrl + "/verify-email?token=" + token.toString() + "\n\n" +
-                        "Happy cooking!\n\n" + doNotRespondMessage
-        );
-        mailSender.send(message);
+        try {
+            Context context = new Context();
+            context.setVariable("verificationUrl", frontUrl + "/verify-email?token=" + token);
+
+            String html = templateEngine.process("email/verification", context);
+
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+
+            helper.setFrom(fromEmail);
+            helper.setTo(toEmail);
+            helper.setSubject("\uD83C\uDF5D Verify your Yumatic account");
+            helper.setText(html, true);
+            mailSender.send(message);
+        } catch (MessagingException e) {
+            throw new RuntimeException("Failed to send verification email", e);
+        }
     }
 
     @Override
     public void sendPasswordResetEmail(String toEmail, UUID token) {
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(fromEmail);
-        message.setTo(toEmail);
-        message.setSubject("Reset your Yumatic password");
-        message.setText("You forgot your password... Don't worry. It happens to the best of us.\n\n" +
-                        "Click the following link to reset your password:\n\n" +
-                        frontUrl + "/reset-password?token=" + token.toString() + "\n\n" +
-                        doNotRespondMessage
-        );
-        mailSender.send(message);
+        try {
+            Context context = new Context();
+            context.setVariable("passwordResetUrl", frontUrl + "/reset-password?token=" + token);
+
+            String html = templateEngine.process("email/password-reset", context);
+
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+
+            helper.setFrom(fromEmail);
+            helper.setTo(toEmail);
+            helper.setSubject("\uD83D\uDD11 Reset your Yumatic password");
+            helper.setText(html, true);
+            mailSender.send(message);
+        } catch (MessagingException e) {
+            throw new RuntimeException("Failed to send password reset email", e);
+        }
     }
 
 }
