@@ -1,8 +1,8 @@
 package com.yumatic.backend.infrastructure.primary.dto;
 
 import com.yumatic.backend.infrastructure.primary.validation.ValidationSequences;
-import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -16,14 +16,9 @@ import java.util.UUID;
 @AllArgsConstructor
 public class ResetPasswordRequest {
 
-    @NotBlank(
-            message = "Token must be specified",
+    @NotNull(
+            message = "Token must be specified.",
             groups = ValidationSequences.BasicValidation.class
-    )
-    @Max(
-            value = 36,
-            message = "Token must not exceed 36 characters.",
-            groups = ValidationSequences.SizeValidation.class
     )
     private UUID token;
 
