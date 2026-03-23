@@ -14,7 +14,7 @@
 
 	<groupId>com.yumatic</groupId>
 	<artifactId>yumatic-backend</artifactId>
-	<version>1.1.1</version>
+	<version>1.1.2</version>
 	<name>yumatic-backend</name>
 	<description>Backend for Yumatic</description>
 
