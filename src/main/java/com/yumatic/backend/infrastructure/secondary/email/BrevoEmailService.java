@@ -2,6 +2,7 @@ package com.yumatic.backend.infrastructure.secondary.email;
 
 import com.yumatic.backend.domain.service.EmailService;
 import jakarta.mail.MessagingException;
+import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
+import java.io.UnsupportedEncodingException;
 import java.util.UUID;
 
 @Service
@@ -37,12 +39,12 @@ public class BrevoEmailService implements EmailService {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
-            helper.setFrom(fromEmail);
+            helper.setFrom(new InternetAddress(fromEmail, "Yumatic"));
             helper.setTo(toEmail);
             helper.setSubject("\uD83C\uDF5D Verify your email address");
             helper.setText(html, true);
             mailSender.send(message);
-        } catch (MessagingException e) {
+        } catch (MessagingException | UnsupportedEncodingException e) {
             throw new RuntimeException("Failed to send verification email", e);
         }
     }
@@ -58,12 +60,12 @@ public class BrevoEmailService implements EmailService {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
-            helper.setFrom(fromEmail);
+            helper.setFrom(new InternetAddress(fromEmail, "Yumatic"));
             helper.setTo(toEmail);
             helper.setSubject("\uD83D\uDD11 Reset your Yumatic password");
             helper.setText(html, true);
             mailSender.send(message);
-        } catch (MessagingException e) {
+        } catch (MessagingException | UnsupportedEncodingException e) {
             throw new RuntimeException("Failed to send password reset email", e);
         }
     }
