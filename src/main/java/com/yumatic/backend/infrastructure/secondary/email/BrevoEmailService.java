@@ -51,7 +51,7 @@ public class BrevoEmailService implements EmailService {
     public void sendPasswordResetEmail(String toEmail, UUID token) {
         try {
             Context context = new Context();
-            context.setVariable("passwordResetUrl", frontUrl + "/reset-password?token=" + token);
+            context.setVariable("passwordResetUrl", frontUrl + "/forgot-password/reset?token=" + token);
 
             String html = templateEngine.process("email/password-reset", context);
 
