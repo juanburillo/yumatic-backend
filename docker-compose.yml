@@ -31,8 +31,8 @@ services:
       SPRING_PROFILES_ACTIVE: prod
       FRONT_URL: ${FRONT_URL}
       MAIL_FROM: ${MAIL_FROM}
-      PGHOST: database
-      PGPORT: 5432
+      PGHOST: ${PGDATABASE}
+      PGPORT: ${PGPORT}
       PGDATABASE: ${PGDATABASE}
       PGUSER: ${PGUSER}
       PGPASSWORD: ${PGPASSWORD}
