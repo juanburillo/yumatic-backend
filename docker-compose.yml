@@ -31,7 +31,7 @@ services:
       SPRING_PROFILES_ACTIVE: prod
       FRONT_URL: ${FRONT_URL}
       MAIL_FROM: ${MAIL_FROM}
-      PGHOST: ${PGDATABASE}
+      PGHOST: ${PGHOST}
       PGPORT: ${PGPORT}
       PGDATABASE: ${PGDATABASE}
       PGUSER: ${PGUSER}
