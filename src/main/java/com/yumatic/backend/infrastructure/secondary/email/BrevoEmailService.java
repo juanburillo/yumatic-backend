@@ -39,7 +39,7 @@ public class BrevoEmailService implements EmailService {
 
             helper.setFrom(fromEmail);
             helper.setTo(toEmail);
-            helper.setSubject("\uD83C\uDF5D Verify your Yumatic account");
+            helper.setSubject("\uD83C\uDF5D Verify your email address");
             helper.setText(html, true);
             mailSender.send(message);
         } catch (MessagingException e) {

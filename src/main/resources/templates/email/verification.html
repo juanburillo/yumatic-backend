@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Verify your Yumatic account</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f4f0; font-family: 'Poppins', sans-serif;">
+
+<div style="padding: 48px 16px;">
+
+    <div style="max-width: 520px; margin: 0 auto; background-color: #fffffe; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 16px rgba(39,35,67,0.08);">
+
+        <!-- Header accent bar -->
+        <div style="height: 5px; background: linear-gradient(90deg, #ffb627 0%, #ff9505 100%);"></div>
+
+        <!-- Body -->
+        <div style="padding: 48px 40px 40px;">
+
+            <!-- Logo -->
+            <p style="margin: 0 0 36px; font-size: 20px; font-weight: 700; color: #272343; letter-spacing: -0.5px;">
+                Yumatic
+            </p>
+
+            <!-- Heading -->
+            <h1 style="margin: 0 0 12px; font-size: 24px; font-weight: 600; color: #272343; line-height: 1.3;">
+                🍝 Verify your email address
+            </h1>
+
+            <!-- Body text -->
+            <p style="margin: 0 0 32px; font-size: 15px; font-weight: 400; color: #272343; opacity: 0.7; line-height: 1.6;">
+                Welcome to Yumatic! Click the button below to confirm your email address and fully activate your
+                account.
+            </p>
+
+            <!-- CTA Button -->
+            <a th:href="${verificationUrl}"
+               style="display: inline-block; padding: 14px 32px; background-color: #ffb627; color: #272343; font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 600; text-decoration: none; border-radius: 8px; letter-spacing: 0.1px;">
+                Verify my email
+            </a>
+
+            <!-- Fallback link -->
+            <p style="margin: 28px 0 0; font-size: 13px; color: #272343; opacity: 0.5; line-height: 1.6;">
+                If the button doesn't work, copy and paste this link into your browser:<br/>
+                <a th:href="${verificationUrl}" style="color: #e2711d; word-break: break-all; text-decoration: none;"
+                   th:text="${verificationUrl}"></a>
+            </p>
+
+        </div>
+
+        <!-- Footer -->
+        <div style="padding: 20px 40px; border-top: 1px solid #f0ede8;">
+            <p style="margin: 0; font-size: 12px; color: #272343; opacity: 0.4; line-height: 1.6;">
+                This is an auto-generated message. Please, do not reply to this email.
+            </p>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
