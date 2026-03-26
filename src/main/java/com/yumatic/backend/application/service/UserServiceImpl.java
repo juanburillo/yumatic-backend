@@ -159,6 +159,7 @@ public class UserServiceImpl implements UserService {
         user.setCustomerId(customerId);
 
         userRepository.save(user);
+        emailService.sendWelcomeToProEmail(user.getEmail());
     }
 
     @Override

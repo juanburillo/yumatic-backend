@@ -70,4 +70,25 @@ public class BrevoEmailService implements EmailService {
         }
     }
 
+    @Override
+    public void sendWelcomeToProEmail(String toEmail) {
+        try {
+            Context context = new Context();
+            context.setVariable("welcomeToProUrl", frontUrl + "/generator?success=true");
+
+            String html = templateEngine.process("/email/welcome-to-pro", context);
+
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+
+            helper.setFrom(new InternetAddress(fromEmail, "Yumatic"));
+            helper.setTo(toEmail);
+            helper.setSubject("\uD83D\uDC8E Welcome to Yumatic Pro!");
+            helper.setText(html, true);
+            mailSender.send(message);
+        } catch (MessagingException | UnsupportedEncodingException e) {
+            throw new RuntimeException("Failed to send welcome to pro email", e);
+        }
+    }
+
 }
