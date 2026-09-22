@@ -10,7 +10,10 @@ import com.yumatic.backend.domain.service.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -27,8 +30,11 @@ public class UserServiceImpl implements UserService {
 
     // Constants.
     private static final int FREE_DAILY_GENERATION_TOKENS = 3;
+    private static final Duration VERIFICATION_TOKEN_TTL = Duration.ofHours(24);
+    private static final Duration PASSWORD_RESET_TOKEN_TTL = Duration.ofHours(1);
 
     @Override
+    @Transactional
     public User register(User user) {
         // Check if email is already registered.
         if (userRepository.findByEmail(user.getEmail()).isPresent()) {
@@ -41,6 +47,7 @@ public class UserServiceImpl implements UserService {
         // Set the verification token, save the user and send an email.
         UUID verificationToken = UUID.randomUUID();
         user.setVerificationToken(verificationToken);
+        user.setVerificationTokenExpiresAt(Instant.now().plus(VERIFICATION_TOKEN_TTL));
         User registeredUser = userRepository.save(user);
         emailService.sendVerificationEmail(registeredUser.getEmail(), verificationToken);
 
@@ -194,17 +201,38 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findByVerificationToken(token)
                 .orElseThrow(InvalidTokenException::new);
 
+        if (isExpired(user.getVerificationTokenExpiresAt())) {
+            throw new InvalidTokenException();
+        }
+
         // A null verification token means that the user is verified.
         user.setVerificationToken(null);
+        user.setVerificationTokenExpiresAt(null);
         userRepository.save(user);
     }
 
     @Override
+    @Transactional
+    public void resendVerification(String email) {
+        userRepository.findByEmail(email)
+                .filter(user -> user.getVerificationToken() != null)
+                .ifPresent(user -> {
+                    UUID token = UUID.randomUUID();
+                    user.setVerificationToken(token);
+                    user.setVerificationTokenExpiresAt(Instant.now().plus(VERIFICATION_TOKEN_TTL));
+                    userRepository.save(user);
+                    emailService.sendVerificationEmail(email, token);
+                });
+    }
+
+    @Override
+    @Transactional
     public void requestPasswordReset(String email) {
         // ifPresent intentionally avoids leaking whether an email exists.
         userRepository.findByEmail(email).ifPresent(user -> {
             UUID token = UUID.randomUUID();
             user.setPasswordResetToken(token);
+            user.setPasswordResetTokenExpiresAt(Instant.now().plus(PASSWORD_RESET_TOKEN_TTL));
             userRepository.save(user);
             emailService.sendPasswordResetEmail(email, token);
         });
@@ -215,9 +243,18 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findByPasswordResetToken(token)
                 .orElseThrow(InvalidTokenException::new);
 
+        if (isExpired(user.getPasswordResetTokenExpiresAt())) {
+            throw new InvalidTokenException();
+        }
+
         user.setPassword(passwordEncoder.encode(newPassword));
         user.setPasswordResetToken(null);
+        user.setPasswordResetTokenExpiresAt(null);
         userRepository.save(user);
+    }
+
+    private boolean isExpired(Instant expiresAt) {
+        return expiresAt == null || !expiresAt.isAfter(Instant.now());
     }
 
 }

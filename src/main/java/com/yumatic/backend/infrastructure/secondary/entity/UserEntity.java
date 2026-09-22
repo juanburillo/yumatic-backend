@@ -1,11 +1,11 @@
 package com.yumatic.backend.infrastructure.secondary.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.ColumnDefault;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -13,7 +13,6 @@ import java.util.UUID;
 @Table(name = "users")
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
 public class UserEntity {
 
     @Id
@@ -47,5 +46,36 @@ public class UserEntity {
 
     @Column(name = "password_reset_token")
     private UUID passwordResetToken;
+
+    @Column(name = "verification_token_expires_at")
+    private Instant verificationTokenExpiresAt;
+
+    @Column(name = "password_reset_token_expires_at")
+    private Instant passwordResetTokenExpiresAt;
+
+    public UserEntity(UUID id, String email, String name, String password, byte generationTokens,
+                      LocalDate lastGenerationDate, boolean isPro, String customerId,
+                      UUID verificationToken, UUID passwordResetToken) {
+        this(id, email, name, password, generationTokens, lastGenerationDate, isPro, customerId,
+                verificationToken, passwordResetToken, null, null);
+    }
+
+    public UserEntity(UUID id, String email, String name, String password, byte generationTokens,
+                      LocalDate lastGenerationDate, boolean isPro, String customerId,
+                      UUID verificationToken, UUID passwordResetToken,
+                      Instant verificationTokenExpiresAt, Instant passwordResetTokenExpiresAt) {
+        this.id = id;
+        this.email = email;
+        this.name = name;
+        this.password = password;
+        this.generationTokens = generationTokens;
+        this.lastGenerationDate = lastGenerationDate;
+        this.isPro = isPro;
+        this.customerId = customerId;
+        this.verificationToken = verificationToken;
+        this.passwordResetToken = passwordResetToken;
+        this.verificationTokenExpiresAt = verificationTokenExpiresAt;
+        this.passwordResetTokenExpiresAt = passwordResetTokenExpiresAt;
+    }
 
 }

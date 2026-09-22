@@ -32,6 +32,8 @@ public interface UserService {
 
     void verifyEmail(UUID token);
 
+    void resendVerification(String email);
+
     void requestPasswordReset(String email);
 
     void resetPassword(UUID token, String newPassword);
