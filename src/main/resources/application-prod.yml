@@ -8,6 +8,15 @@ management:
     web:
       exposure:
         include: health
+server:
+  error:
+    include-binding-errors: never
+    include-exception: false
+    include-message: never
+    include-stacktrace: never
+security:
+  http-basic:
+    enabled: false
 ai:
   api:
     model: gpt-3.5-turbo
