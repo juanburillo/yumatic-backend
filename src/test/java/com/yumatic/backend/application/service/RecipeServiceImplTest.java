@@ -134,6 +134,22 @@ public class RecipeServiceImplTest {
 
             verify(userService).hasGenerationTokens();
             verify(generationClient).generateRecipe(any(Recipe.class), any(Language.class));
+            verify(userService).restoreGenerationToken();
+        }
+
+        @Test
+        @DisplayName("Should restore the token when the generation client fails")
+        void shouldRestoreTokenWhenGenerationClientFails() {
+            when(userService.getAuthenticatedUser()).thenReturn(freeUser);
+            when(userService.hasGenerationTokens()).thenReturn(true);
+            when(generationClient.generateRecipe(any(Recipe.class), any(Language.class)))
+                    .thenThrow(new IllegalStateException("OpenAI unavailable"));
+
+            assertThatThrownBy(() -> underTest.generate(new Recipe(), Language.ENGLISH))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessage("OpenAI unavailable");
+
+            verify(userService).restoreGenerationToken();
         }
 
         @Test

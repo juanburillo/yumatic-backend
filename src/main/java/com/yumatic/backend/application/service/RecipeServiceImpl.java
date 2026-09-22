@@ -37,11 +37,16 @@ public class RecipeServiceImpl implements RecipeService {
         }
 
         if (userService.hasGenerationTokens()) {
-            Recipe generated = generationClient.generateRecipe(recipe, lang);
-            if (generated == null) {
-                throw new RecipeGenerationFailedException();
+            try {
+                Recipe generated = generationClient.generateRecipe(recipe, lang);
+                if (generated == null) {
+                    throw new RecipeGenerationFailedException();
+                }
+                return generated;
+            } catch (RuntimeException exception) {
+                userService.restoreGenerationToken();
+                throw exception;
             }
-            return generated;
         } else {
             throw new NoGenerationTokensLeftException();
         }

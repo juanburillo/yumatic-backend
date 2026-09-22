@@ -151,25 +151,42 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public void restoreGenerationToken() {
+        User user = authUserProvider.getAuthenticatedUser();
+        if (LocalDate.now().equals(user.getLastGenerationDate())
+                && user.getGenerationTokens() < FREE_DAILY_GENERATION_TOKENS) {
+            user.setGenerationTokens((byte) (user.getGenerationTokens() + 1));
+            userRepository.save(user);
+        }
+    }
+
+    @Override
     public void upgradeToPro(UUID userId, String customerId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException(userId));
 
+        if (user.isPro() && customerId.equals(user.getCustomerId())) {
+            return;
+        }
+
+        boolean newlyUpgraded = !user.isPro();
         user.setPro(true);
         user.setCustomerId(customerId);
 
         userRepository.save(user);
-        emailService.sendWelcomeToProEmail(user.getEmail());
+        if (newlyUpgraded) {
+            emailService.sendWelcomeToProEmail(user.getEmail());
+        }
     }
 
     @Override
-    public void downgradeFromPro(String customerId) {
-        User user = userRepository.findByCustomerId(customerId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found for customerId: " + customerId));
-
-        user.setPro(false);
-
-        userRepository.save(user);
+    public void updateSubscriptionStatus(String customerId, boolean isPro) {
+        userRepository.findByCustomerId(customerId).ifPresent(user -> {
+            if (user.isPro() != isPro) {
+                user.setPro(isPro);
+                userRepository.save(user);
+            }
+        });
     }
 
     @Override

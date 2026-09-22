@@ -24,9 +24,11 @@ public interface UserService {
 
     boolean hasGenerationTokens();
 
+    void restoreGenerationToken();
+
     void upgradeToPro(UUID userId, String customerId);
 
-    void downgradeFromPro(String customerId);
+    void updateSubscriptionStatus(String customerId, boolean isPro);
 
     void verifyEmail(UUID token);
 

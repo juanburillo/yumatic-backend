@@ -872,6 +872,86 @@ class UserServiceImplTest {
 
             verify(userRepository, never()).save(any());
         }
+
+        @Test
+        @DisplayName("Should not repeat side effects when the same checkout is processed twice")
+        void shouldNotRepeatSideEffectsForSameCheckout() {
+            UUID userId = UUID.randomUUID();
+            User user = new User(
+                    userId, "user@example.com", "Test User", "TestPassword123",
+                    (byte) 3, null, true, "cus_test_123", null, null
+            );
+            when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+            underTest.upgradeToPro(userId, "cus_test_123");
+
+            verify(userRepository, never()).save(any());
+            verify(emailService, never()).sendWelcomeToProEmail(any());
+        }
+    }
+
+    @Nested
+    @DisplayName("restoreGenerationToken()")
+    class RestoreGenerationTokenTests {
+
+        @Test
+        @DisplayName("Should restore a token reserved today")
+        void shouldRestoreTokenReservedToday() {
+            User user = new User(
+                    UUID.randomUUID(), "user@example.com", "Test User", "TestPassword123",
+                    (byte) 2, LocalDate.now(), false, null, null, null
+            );
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(user);
+
+            underTest.restoreGenerationToken();
+
+            assertThat(user.getGenerationTokens()).isEqualTo((byte) 3);
+            verify(userRepository).save(user);
+        }
+    }
+
+    @Nested
+    @DisplayName("updateSubscriptionStatus()")
+    class UpdateSubscriptionStatusTests {
+
+        @Test
+        @DisplayName("Should update Pro status when the subscription status changes")
+        void shouldUpdateProStatus() {
+            User user = new User(
+                    UUID.randomUUID(), "user@example.com", "Test User", "TestPassword123",
+                    (byte) 3, null, true, "cus_test_123", null, null
+            );
+            when(userRepository.findByCustomerId("cus_test_123")).thenReturn(Optional.of(user));
+
+            underTest.updateSubscriptionStatus("cus_test_123", false);
+
+            assertThat(user.isPro()).isFalse();
+            verify(userRepository).save(user);
+        }
+
+        @Test
+        @DisplayName("Should ignore an unknown Stripe customer")
+        void shouldIgnoreUnknownStripeCustomer() {
+            when(userRepository.findByCustomerId("cus_unknown")).thenReturn(Optional.empty());
+
+            underTest.updateSubscriptionStatus("cus_unknown", false);
+
+            verify(userRepository, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("Should not write when subscription state is already applied")
+        void shouldNotWriteWhenStateIsAlreadyApplied() {
+            User user = new User(
+                    UUID.randomUUID(), "user@example.com", "Test User", "TestPassword123",
+                    (byte) 3, null, false, "cus_test_123", null, null
+            );
+            when(userRepository.findByCustomerId("cus_test_123")).thenReturn(Optional.of(user));
+
+            underTest.updateSubscriptionStatus("cus_test_123", false);
+
+            verify(userRepository, never()).save(any());
+        }
     }
 
     @Nested
