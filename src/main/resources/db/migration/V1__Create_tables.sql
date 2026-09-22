@@ -7,8 +7,6 @@ CREATE TABLE users (
     last_generation_date DATE,
     is_pro BOOLEAN NOT NULL DEFAULT FALSE,
     customer_id VARCHAR(255) UNIQUE,
-    verification_token UUID,
-    password_reset_token UUID,
     PRIMARY KEY (id)
 );
 
