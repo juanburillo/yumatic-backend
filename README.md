@@ -141,12 +141,17 @@ SMTP_PORT=
 SMTP_USERNAME=
 SMTP_PASSWORD=
 OPENAI_API_KEY=
+OPENAI_MODEL=
 STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
 STRIPE_PRICE_ID_MONTHLY=
 STRIPE_PRICE_ID_YEARLY=
 JWT_SECRET=
 ```
+
+`OPENAI_MODEL` must be set to the model validated for production before deployment. The application container uses `Europe/Madrid` so the free daily generation allowance follows the Spanish civil day.
+
+Verification links expire after 24 hours and password-reset links after 1 hour. Clients can request another verification message with `POST /api/auth/resend-verification?email=...`; the response does not reveal whether the account exists. Login, registration, password recovery, verification resend, and recipe generation are rate-limited per client address.
 
 ### GitHub Actions secrets
 
