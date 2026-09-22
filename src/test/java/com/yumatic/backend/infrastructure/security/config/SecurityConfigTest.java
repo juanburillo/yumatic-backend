@@ -19,14 +19,16 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(controllers = RecipeController.class, properties = {
         "security.http-basic.enabled=false",
+        "cors.allowed-origins=https://frontend.example",
         "jwt.secret=bXktdmVyeS1zZWNyZXQtdGVzdC1rZXktZm9yLWp3dC10b2tlbnMtMjU2LWJpdHMtbG9uZw=="
 })
-@Import({SecurityConfig.class, JwtFilter.class, JwtService.class, WebConfig.class})
+@Import({SecurityConfig.class, CorsConfig.class, JwtFilter.class, JwtService.class, WebConfig.class})
 @DisplayName("SecurityConfig")
 class SecurityConfigTest {
 
@@ -63,5 +65,20 @@ class SecurityConfigTest {
                 .andExpect(header().doesNotExist("WWW-Authenticate"));
 
         verifyNoInteractions(userDetailsService);
+    }
+
+    @Test
+    @DisplayName("Should allow CORS only for the configured frontend origin")
+    void shouldApplyConfiguredCorsOrigin() throws Exception {
+        mockMvc.perform(options("/api/recipes")
+                        .header("Origin", "https://frontend.example")
+                        .header("Access-Control-Request-Method", "GET"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "https://frontend.example"));
+
+        mockMvc.perform(options("/api/recipes")
+                        .header("Origin", "https://attacker.example")
+                        .header("Access-Control-Request-Method", "GET"))
+                .andExpect(status().isForbidden());
     }
 }
