@@ -9,6 +9,7 @@ import com.stripe.net.Webhook;
 import com.stripe.param.checkout.SessionCreateParams;
 import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.domain.service.UserService;
+import com.yumatic.backend.infrastructure.secondary.repository.JpaStripeWebhookEventRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -37,6 +38,9 @@ class StripeControllerTest {
     @Mock
     private UserService userService;
 
+    @Mock
+    private JpaStripeWebhookEventRepository webhookEventRepository;
+
     @InjectMocks
     private StripeController underTest;
 
@@ -46,6 +50,7 @@ class StripeControllerTest {
         ReflectionTestUtils.setField(underTest, "monthlyPriceId", "price_monthly_test");
         ReflectionTestUtils.setField(underTest, "yearlyPriceId", "price_yearly_test");
         ReflectionTestUtils.setField(underTest, "webhookSecret", "whsec_fake");
+        lenient().when(webhookEventRepository.markProcessed(anyString())).thenReturn(1);
     }
 
     @Nested
@@ -74,6 +79,10 @@ class StripeControllerTest {
                 assertThat(result.getBody()).containsEntry("url", "https://checkout.stripe.com/session/monthly");
                 assertThat(captor.getValue().getLineItems().get(0).getPrice()).isEqualTo("price_monthly_test");
                 assertThat(captor.getValue().getClientReferenceId()).isEqualTo(userId.toString());
+                assertThat(captor.getValue().getCustomerEmail()).isEqualTo("user@example.com");
+                assertThat(captor.getValue().getMetadata()).containsEntry("user_id", userId.toString());
+                assertThat(captor.getValue().getSubscriptionData().getMetadata())
+                        .containsEntry("user_id", userId.toString());
             }
         }
 
@@ -132,6 +141,7 @@ class StripeControllerTest {
             Session mockSession = mock(Session.class);
 
             when(mockEvent.getType()).thenReturn("checkout.session.completed");
+            when(mockEvent.getId()).thenReturn("evt_checkout_123");
             when(mockEvent.getDataObjectDeserializer()).thenReturn(mockDeserializer);
             when(mockDeserializer.getObject()).thenReturn(Optional.of(mockSession));
             when(mockSession.getClientReferenceId()).thenReturn(userId.toString());
@@ -145,12 +155,13 @@ class StripeControllerTest {
                 assertThat(result.getStatusCode().value()).isEqualTo(200);
                 assertThat(result.getBody()).isEqualTo("OK");
                 verify(userService).upgradeToPro(userId, customerId);
+                verify(webhookEventRepository).markProcessed("evt_checkout_123");
             }
         }
 
         @Test
-        @DisplayName("Should call downgradeFromPro when customer.subscription.deleted event is received")
-        void shouldCallDowngradeFromProWhenSubscriptionDeletedEventIsReceived() {
+        @DisplayName("Should remove Pro access when customer.subscription.deleted event is received")
+        void shouldRemoveProAccessWhenSubscriptionDeletedEventIsReceived() {
             String customerId = "cus_test_123";
 
             Event mockEvent = mock(Event.class);
@@ -158,6 +169,7 @@ class StripeControllerTest {
             Subscription mockSubscription = mock(Subscription.class);
 
             when(mockEvent.getType()).thenReturn("customer.subscription.deleted");
+            when(mockEvent.getId()).thenReturn("evt_deleted_123");
             when(mockEvent.getDataObjectDeserializer()).thenReturn(mockDeserializer);
             when(mockDeserializer.getObject()).thenReturn(Optional.of(mockSubscription));
             when(mockSubscription.getCustomer()).thenReturn(customerId);
@@ -169,7 +181,106 @@ class StripeControllerTest {
 
                 assertThat(result.getStatusCode().value()).isEqualTo(200);
                 assertThat(result.getBody()).isEqualTo("OK");
-                verify(userService).downgradeFromPro(customerId);
+                verify(userService).updateSubscriptionStatus(customerId, false);
+            }
+        }
+
+        @Test
+        @DisplayName("Should derive Pro access from subscription updates")
+        void shouldDeriveProAccessFromSubscriptionUpdates() {
+            Event mockEvent = mock(Event.class);
+            EventDataObjectDeserializer mockDeserializer = mock(EventDataObjectDeserializer.class);
+            Subscription mockSubscription = mock(Subscription.class);
+
+            when(mockEvent.getId()).thenReturn("evt_updated_123");
+            when(mockEvent.getType()).thenReturn("customer.subscription.updated");
+            when(mockEvent.getDataObjectDeserializer()).thenReturn(mockDeserializer);
+            when(mockDeserializer.getObject()).thenReturn(Optional.of(mockSubscription));
+            when(mockSubscription.getCustomer()).thenReturn("cus_test_123");
+            when(mockSubscription.getStatus()).thenReturn("active");
+
+            try (MockedStatic<Webhook> webhookStatic = mockStatic(Webhook.class)) {
+                webhookStatic.when(() -> Webhook.constructEvent(any(), any(), any())).thenReturn(mockEvent);
+
+                ResponseEntity<String> result = underTest.handleWebhook("payload", "valid-sig");
+
+                assertThat(result.getStatusCode().value()).isEqualTo(200);
+                verify(userService).updateSubscriptionStatus("cus_test_123", true);
+            }
+        }
+
+        @Test
+        @DisplayName("Should remove Pro access for a non-entitled subscription status")
+        void shouldRemoveProAccessForNonEntitledSubscriptionStatus() {
+            Event mockEvent = mock(Event.class);
+            EventDataObjectDeserializer mockDeserializer = mock(EventDataObjectDeserializer.class);
+            Subscription mockSubscription = mock(Subscription.class);
+
+            when(mockEvent.getId()).thenReturn("evt_past_due_123");
+            when(mockEvent.getType()).thenReturn("customer.subscription.updated");
+            when(mockEvent.getDataObjectDeserializer()).thenReturn(mockDeserializer);
+            when(mockDeserializer.getObject()).thenReturn(Optional.of(mockSubscription));
+            when(mockSubscription.getCustomer()).thenReturn("cus_test_123");
+            when(mockSubscription.getStatus()).thenReturn("past_due");
+
+            try (MockedStatic<Webhook> webhookStatic = mockStatic(Webhook.class)) {
+                webhookStatic.when(() -> Webhook.constructEvent(any(), any(), any())).thenReturn(mockEvent);
+
+                ResponseEntity<String> result = underTest.handleWebhook("payload", "valid-sig");
+
+                assertThat(result.getStatusCode().value()).isEqualTo(200);
+                verify(userService).updateSubscriptionStatus("cus_test_123", false);
+            }
+        }
+
+        @Test
+        @DisplayName("Should ignore a repeated event after it has been processed")
+        void shouldIgnoreRepeatedEvent() {
+            Event mockEvent = mock(Event.class);
+            EventDataObjectDeserializer mockDeserializer = mock(EventDataObjectDeserializer.class);
+            Subscription mockSubscription = mock(Subscription.class);
+            when(mockEvent.getId()).thenReturn("evt_repeated_123");
+            when(mockEvent.getType()).thenReturn("customer.subscription.updated");
+            when(mockEvent.getDataObjectDeserializer()).thenReturn(mockDeserializer);
+            when(mockDeserializer.getObject()).thenReturn(Optional.of(mockSubscription));
+            when(mockSubscription.getCustomer()).thenReturn("cus_test_123");
+            when(mockSubscription.getStatus()).thenReturn("active");
+            when(webhookEventRepository.markProcessed("evt_repeated_123")).thenReturn(1, 0);
+
+            try (MockedStatic<Webhook> webhookStatic = mockStatic(Webhook.class)) {
+                webhookStatic.when(() -> Webhook.constructEvent(any(), any(), any())).thenReturn(mockEvent);
+
+                ResponseEntity<String> firstResult = underTest.handleWebhook("payload", "valid-sig");
+                ResponseEntity<String> repeatedResult = underTest.handleWebhook("payload", "valid-sig");
+
+                assertThat(firstResult.getStatusCode().value()).isEqualTo(200);
+                assertThat(repeatedResult.getStatusCode().value()).isEqualTo(200);
+                verify(userService, times(1)).updateSubscriptionStatus("cus_test_123", true);
+                verify(webhookEventRepository, times(2)).markProcessed("evt_repeated_123");
+            }
+        }
+
+        @Test
+        @DisplayName("Should accept an event for an unknown Stripe customer")
+        void shouldAcceptEventForUnknownCustomer() {
+            Event mockEvent = mock(Event.class);
+            EventDataObjectDeserializer mockDeserializer = mock(EventDataObjectDeserializer.class);
+            Subscription mockSubscription = mock(Subscription.class);
+
+            when(mockEvent.getId()).thenReturn("evt_unknown_customer");
+            when(mockEvent.getType()).thenReturn("customer.subscription.deleted");
+            when(mockEvent.getDataObjectDeserializer()).thenReturn(mockDeserializer);
+            when(mockDeserializer.getObject()).thenReturn(Optional.of(mockSubscription));
+            when(mockSubscription.getCustomer()).thenReturn("cus_unknown");
+
+            try (MockedStatic<Webhook> webhookStatic = mockStatic(Webhook.class)) {
+                webhookStatic.when(() -> Webhook.constructEvent(any(), any(), any())).thenReturn(mockEvent);
+
+                ResponseEntity<String> result = underTest.handleWebhook("payload", "valid-sig");
+
+                assertThat(result.getStatusCode().value()).isEqualTo(200);
+                verify(userService).updateSubscriptionStatus("cus_unknown", false);
+                verify(webhookEventRepository).markProcessed("evt_unknown_customer");
             }
         }
 
@@ -177,6 +288,7 @@ class StripeControllerTest {
         @DisplayName("Should not handle unrecognized event types")
         void shouldNotHandleUnrecognizedEventTypes() {
             Event mockEvent = mock(Event.class);
+            when(mockEvent.getId()).thenReturn("evt_ignored_123");
             when(mockEvent.getType()).thenReturn("payment_intent.succeeded");
 
             try (MockedStatic<Webhook> webhookStatic = mockStatic(Webhook.class)) {
@@ -187,7 +299,7 @@ class StripeControllerTest {
                 assertThat(result.getStatusCode().value()).isEqualTo(200);
                 assertThat(result.getBody()).isEqualTo("OK");
                 verify(userService, never()).upgradeToPro(any(), any());
-                verify(userService, never()).downgradeFromPro(any());
+                verify(userService, never()).updateSubscriptionStatus(any(), anyBoolean());
             }
         }
     }
