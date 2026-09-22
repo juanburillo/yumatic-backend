@@ -1,11 +1,19 @@
 services:
   database:
-    image: postgres:16-alpine
+    image: postgres:16.10-alpine
     container_name: database
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - max_connections=30
     environment:
       POSTGRES_DB: ${PGDATABASE}
       POSTGRES_USER: ${PGUSER}
       POSTGRES_PASSWORD: ${PGPASSWORD}
+    mem_limit: 1g
+    cpus: "0.75"
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
@@ -15,14 +23,16 @@ services:
       retries: 5
       start_period: 30s
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     networks:
       - app-network
 
   app:
-    image: ghcr.io/${GITHUB_USERNAME}/yumatic-backend:latest
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: ghcr.io/${GITHUB_USERNAME:?Set GITHUB_USERNAME}/yumatic-backend:${IMAGE_TAG:?Set IMAGE_TAG to a commit SHA}
     container_name: app
     depends_on:
       database:
@@ -31,8 +41,8 @@ services:
       SPRING_PROFILES_ACTIVE: prod
       FRONT_URL: ${FRONT_URL}
       MAIL_FROM: ${MAIL_FROM}
-      PGHOST: ${PGHOST}
-      PGPORT: ${PGPORT}
+      PGHOST: database
+      PGPORT: 5432
       PGDATABASE: ${PGDATABASE}
       PGUSER: ${PGUSER}
       PGPASSWORD: ${PGPASSWORD}
@@ -46,13 +56,29 @@ services:
       STRIPE_PRICE_ID_MONTHLY: ${STRIPE_PRICE_ID_MONTHLY}
       STRIPE_PRICE_ID_YEARLY: ${STRIPE_PRICE_ID_YEARLY}
       JWT_SECRET: ${JWT_SECRET}
+    mem_limit: 1600m
+    cpus: "1.00"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     networks:
       - app-network
 
   caddy:
-    image: caddy:2-alpine
+    image: caddy:2.10.2-alpine
     container_name: caddy
+    depends_on:
+      app:
+        condition: service_healthy
     ports:
       - "80:80"
       - "443:443"
@@ -60,7 +86,20 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
+    mem_limit: 128m
+    cpus: "0.25"
+    healthcheck:
+      test: ["CMD", "caddy", "validate", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     networks:
       - app-network
 

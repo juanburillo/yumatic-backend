@@ -22,9 +22,9 @@ RUN mvn clean package -DskipTests -B
 # Final stage.
 FROM eclipse-temurin:17-jre-jammy AS runtime
 
-# Install dumb-init for proper signal handling.
+# Install runtime utilities used by the entrypoint and health check.
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends dumb-init && \
+    apt-get install -y --no-install-recommends curl dumb-init && \
     rm -rf /var/lib/apt/lists/*
 
 # Create non-root user.
@@ -42,10 +42,12 @@ USER spring:spring
 # Use dumb-init and configure JVM for containers.
 ENTRYPOINT ["dumb-init", "java", \
     "-XX:+UseContainerSupport", \
-    "-XX:MaxRAMPercentage=75.0", \
+    "-Xms256m", \
+    "-Xmx1152m", \
+    "-XX:MaxMetaspaceSize=256m", \
     "-Djava.security.egd=file:/dev/./urandom", \
     "-jar", "/app/app.jar"]
 
 # Health check.
 HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 \
-    CMD curl -f http://localhost:8080/actuator/health || exit 1
+    CMD curl --fail --silent --show-error http://localhost:8080/actuator/health || exit 1
