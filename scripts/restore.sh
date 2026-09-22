@@ -70,7 +70,7 @@ if ! gzip -dc -- "${backup_file}" | docker compose --env-file "${ENV_FILE}" -f "
   fail "${EXIT_RESTORE}" 'Database restore failed; the application remains stopped'
 fi
 
-docker compose --env-file "${ENV_FILE}" -f "${COMPOSE_FILE}" up -d app >/dev/null || \
+docker compose --env-file "${ENV_FILE}" -f "${COMPOSE_FILE}" up -d --wait --wait-timeout 180 app >/dev/null || \
   fail "${EXIT_APPLICATION}" 'Database was restored, but the application did not start'
 
 printf 'Restore completed from: %s\n' "${backup_file}"
