@@ -35,16 +35,13 @@ public class RecipeController {
     }
 
     @GetMapping
-    public Object findRecipes(
-            @RequestParam(required = false) UUID id,
-            @RequestParam(required = false) UUID userId
-    ) {
+    public Object findRecipes(@RequestParam(required = false) UUID id) {
         // If id parameter is provided.
         if (id != null) {
             return toGetDto(recipeService.findById(id));
         }
 
-        return recipeService.findByUserId(userId)
+        return recipeService.findAll()
                 .stream()
                 .map(RecipeMapper::toGetDto)
                 .toList();
@@ -65,10 +62,8 @@ public class RecipeController {
     }
 
     @GetMapping("/count")
-    public int countByUserId(
-            @RequestParam(required = false) UUID userId
-    ) {
-        return recipeService.countByUserId(userId);
+    public int count() {
+        return recipeService.count();
     }
 
     /**

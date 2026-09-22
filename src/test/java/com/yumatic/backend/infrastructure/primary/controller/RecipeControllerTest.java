@@ -134,7 +134,7 @@ class RecipeControllerTest {
             when(recipeService.findById(id)).thenReturn(recipe);
 
             // Act
-            Object result = underTest.findRecipes(id, null);
+            Object result = underTest.findRecipes(id);
 
             // Assert
             verify(recipeService).findById(id);
@@ -146,8 +146,8 @@ class RecipeControllerTest {
         }
 
         @Test
-        @DisplayName("Should return recipes by user ID")
-        void shouldReturnRecipesByUserId() {
+        @DisplayName("Should return recipes for authenticated user")
+        void shouldReturnRecipesForAuthenticatedUser() {
             UUID userId = UUID.randomUUID();
             List<Recipe> recipes = List.of(
                     new Recipe(
@@ -160,13 +160,13 @@ class RecipeControllerTest {
                     )
             );
 
-            when(recipeService.findByUserId(userId)).thenReturn(recipes);
+            when(recipeService.findAll()).thenReturn(recipes);
 
             // Act
-            Object result = underTest.findRecipes(null, userId);
+            Object result = underTest.findRecipes(null);
 
             // Assert
-            verify(recipeService).findByUserId(userId);
+            verify(recipeService).findAll();
 
             assertThat(result)
                     .asInstanceOf(LIST)
@@ -213,7 +213,7 @@ class RecipeControllerTest {
     }
 
     @Nested
-    @DisplayName("countByUserId()")
+    @DisplayName("count()")
     class CountByUserIdTests {
         @Test
         @DisplayName("Should return recipe count for the given user ID")
@@ -221,13 +221,13 @@ class RecipeControllerTest {
             // Arrange
             UUID userId = UUID.randomUUID();
 
-            when(recipeService.countByUserId(userId)).thenReturn(5);
+            when(recipeService.count()).thenReturn(5);
 
             // Act
-            int result = underTest.countByUserId(userId);
+            int result = underTest.count();
 
             // Assert
-            verify(recipeService).countByUserId(userId);
+            verify(recipeService).count();
 
             assertThat(result).isEqualTo(5);
         }
@@ -238,13 +238,13 @@ class RecipeControllerTest {
             // Arrange
             UUID userId = UUID.randomUUID();
 
-            when(recipeService.countByUserId(userId)).thenReturn(0);
+            when(recipeService.count()).thenReturn(0);
 
             // Act
-            int result = underTest.countByUserId(userId);
+            int result = underTest.count();
 
             // Assert
-            verify(recipeService).countByUserId(userId);
+            verify(recipeService).count();
 
             assertThat(result).isZero();
         }

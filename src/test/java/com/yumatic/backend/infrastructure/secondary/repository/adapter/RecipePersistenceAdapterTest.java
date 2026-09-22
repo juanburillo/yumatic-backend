@@ -61,14 +61,15 @@ class RecipePersistenceAdapterTest {
             // Arrange
             RecipeEntity entity = buildValidRecipeEntity();
             UUID id = entity.getId();
+            UUID userId = entity.getUser().getId();
 
-            when(jpaRepository.findById(id)).thenReturn(Optional.of(entity));
+            when(jpaRepository.findByIdAndUserId(id, userId)).thenReturn(Optional.of(entity));
 
             // Act
-            Optional<Recipe> result = underTest.findById(id);
+            Optional<Recipe> result = underTest.findByIdAndUserId(id, userId);
 
             // Assert
-            verify(jpaRepository).findById(id);
+            verify(jpaRepository).findByIdAndUserId(id, userId);
 
             assertThat(result).isPresent();
             assertThat(result.get().getId()).isEqualTo(id);
@@ -80,14 +81,15 @@ class RecipePersistenceAdapterTest {
         void shouldReturnEmptyOptionalWhenRecipeIsNotFound() {
             // Arrange
             UUID nonExistentId = UUID.randomUUID();
+            UUID userId = UUID.randomUUID();
 
-            when(jpaRepository.findById(nonExistentId)).thenReturn(Optional.empty());
+            when(jpaRepository.findByIdAndUserId(nonExistentId, userId)).thenReturn(Optional.empty());
 
             // Act
-            Optional<Recipe> result = underTest.findById(nonExistentId);
+            Optional<Recipe> result = underTest.findByIdAndUserId(nonExistentId, userId);
 
             // Assert
-            verify(jpaRepository).findById(nonExistentId);
+            verify(jpaRepository).findByIdAndUserId(nonExistentId, userId);
 
             assertThat(result).isEmpty();
         }

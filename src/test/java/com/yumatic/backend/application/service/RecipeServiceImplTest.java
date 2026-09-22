@@ -182,13 +182,14 @@ public class RecipeServiceImplTest {
                     "Serve hot."
             );
 
-            when(recipeRepository.findById(id)).thenReturn(Optional.of(expectedRecipe));
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(user);
+            when(recipeRepository.findByIdAndUserId(id, user.getId())).thenReturn(Optional.of(expectedRecipe));
 
             // Act
             Recipe result = underTest.findById(id);
 
             // Assert
-            verify(recipeRepository).findById(id);
+            verify(recipeRepository).findByIdAndUserId(id, user.getId());
 
             assertThat(result)
                     .isNotNull()
@@ -202,24 +203,26 @@ public class RecipeServiceImplTest {
         }
 
         @Test
-        @DisplayName("Should throw RecipeNotFoundException when recipe does not exist")
-        void shouldThrowRecipeNotFoundExceptionWhenRecipeDoesNotExist() {
+        @DisplayName("Should hide a missing or foreign recipe")
+        void shouldHideMissingOrForeignRecipe() {
             // Arrange
             UUID nonExistentId = UUID.randomUUID();
+            User user = new User(UUID.randomUUID(), "user@example.com", "Test User", "TestPassword123", (byte) 3, null, false, null, null, null);
 
-            when(recipeRepository.findById(nonExistentId)).thenReturn(Optional.empty());
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(user);
+            when(recipeRepository.findByIdAndUserId(nonExistentId, user.getId())).thenReturn(Optional.empty());
 
             // Act & Assert
             assertThatThrownBy(() -> underTest.findById(nonExistentId))
                     .isInstanceOf(RecipeNotFoundException.class)
                     .hasMessage("Recipe not found: " + nonExistentId);
 
-            verify(recipeRepository).findById(nonExistentId);
+            verify(recipeRepository).findByIdAndUserId(nonExistentId, user.getId());
         }
     }
 
     @Nested
-    @DisplayName("findByUserId()")
+    @DisplayName("findAll()")
     class FindByUserIdTests {
 
         private final User freeUser = new User(UUID.randomUUID(), "free@example.com", "Free User", "Password123", (byte) 3, null, false, null, null, null);
@@ -234,14 +237,14 @@ public class RecipeServiceImplTest {
                     new Recipe(UUID.randomUUID(), freeUser, "Recipe 2", "Description 2", MealType.DINNER, List.of(DietType.VEGAN), 500, List.of("1 cup White Rice, cooked"), "Preparation Guide", "Final Tips")
             );
 
-            when(userService.findById(freeUser.getId())).thenReturn(freeUser);
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(freeUser);
             when(recipeRepository.findByUserId(freeUser.getId(), 10)).thenReturn(recipes);
 
             // Act
-            List<Recipe> result = underTest.findByUserId(freeUser.getId());
+            List<Recipe> result = underTest.findAll();
 
             // Assert
-            verify(userService).findById(freeUser.getId());
+            verify(authUserProvider).getAuthenticatedUser();
             verify(recipeRepository).findByUserId(freeUser.getId(), 10);
 
             assertThat(result).hasSize(2).isEqualTo(recipes);
@@ -255,14 +258,14 @@ public class RecipeServiceImplTest {
                     new Recipe(UUID.randomUUID(), proUser, "Recipe 1", "Description 1", MealType.LUNCH, List.of(DietType.OMNIVORE), 500, List.of("200g Chicken Breast, grilled"), "Preparation Guide", "Final Tips")
             );
 
-            when(userService.findById(proUser.getId())).thenReturn(proUser);
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(proUser);
             when(recipeRepository.findByUserId(proUser.getId())).thenReturn(recipes);
 
             // Act
-            List<Recipe> result = underTest.findByUserId(proUser.getId());
+            List<Recipe> result = underTest.findAll();
 
             // Assert
-            verify(userService).findById(proUser.getId());
+            verify(authUserProvider).getAuthenticatedUser();
             verify(recipeRepository).findByUserId(proUser.getId());
 
             assertThat(result).hasSize(1).isEqualTo(recipes);
@@ -280,7 +283,7 @@ public class RecipeServiceImplTest {
             when(recipeRepository.findByUserId(freeUser.getId(), 10)).thenReturn(recipes);
 
             // Act
-            List<Recipe> result = underTest.findByUserId(null);
+            List<Recipe> result = underTest.findAll();
 
             // Assert
             verify(authUserProvider).getAuthenticatedUser();
@@ -301,7 +304,7 @@ public class RecipeServiceImplTest {
             when(recipeRepository.findByUserId(proUser.getId())).thenReturn(recipes);
 
             // Act
-            List<Recipe> result = underTest.findByUserId(null);
+            List<Recipe> result = underTest.findAll();
 
             // Assert
             verify(authUserProvider).getAuthenticatedUser();
@@ -314,11 +317,11 @@ public class RecipeServiceImplTest {
         @DisplayName("Should return empty list when free user has no recipes")
         void shouldReturnEmptyListWhenFreeUserHasNoRecipes() {
             // Arrange
-            when(userService.findById(freeUser.getId())).thenReturn(freeUser);
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(freeUser);
             when(recipeRepository.findByUserId(freeUser.getId(), 10)).thenReturn(List.of());
 
             // Act
-            List<Recipe> result = underTest.findByUserId(freeUser.getId());
+            List<Recipe> result = underTest.findAll();
 
             // Assert
             verify(recipeRepository).findByUserId(freeUser.getId(), 10);
@@ -410,18 +413,20 @@ public class RecipeServiceImplTest {
     }
 
     @Nested
-    @DisplayName("countByUserId()")
+    @DisplayName("count()")
     class CountByUserIdTests {
         @Test
         @DisplayName("Should return recipe count for the given user ID")
         void shouldReturnRecipeCountForUserId() {
             // Arrange
             UUID userId = UUID.randomUUID();
+            User user = new User(userId, "user@example.com", "Test User", "Password123", (byte) 3, null, false, null, null, null);
 
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(user);
             when(recipeRepository.countByUserId(userId)).thenReturn(5);
 
             // Act
-            int result = underTest.countByUserId(userId);
+            int result = underTest.count();
 
             // Assert
             verify(recipeRepository).countByUserId(userId);
@@ -434,11 +439,13 @@ public class RecipeServiceImplTest {
         void shouldReturnZeroWhenUserHasNoRecipes() {
             // Arrange
             UUID userId = UUID.randomUUID();
+            User user = new User(userId, "user@example.com", "Test User", "Password123", (byte) 3, null, false, null, null, null);
 
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(user);
             when(recipeRepository.countByUserId(userId)).thenReturn(0);
 
             // Act
-            int result = underTest.countByUserId(userId);
+            int result = underTest.count();
 
             // Assert
             verify(recipeRepository).countByUserId(userId);
@@ -456,7 +463,7 @@ public class RecipeServiceImplTest {
             when(recipeRepository.countByUserId(user.getId())).thenReturn(3);
 
             // Act
-            int result = underTest.countByUserId(null);
+            int result = underTest.count();
 
             // Assert
             verify(authUserProvider).getAuthenticatedUser();
@@ -484,31 +491,34 @@ public class RecipeServiceImplTest {
                     "Preparation Guide", "Final Tips"
             );
 
-            when(recipeRepository.findById(id)).thenReturn(Optional.of(recipe));
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(recipe.getUser());
+            when(recipeRepository.findByIdAndUserId(id, recipe.getUser().getId())).thenReturn(Optional.of(recipe));
             doNothing().when(recipeRepository).deleteById(id);
 
             // Act
             underTest.deleteById(id);
 
             // Assert
-            verify(recipeRepository).findById(id);
+            verify(recipeRepository).findByIdAndUserId(id, recipe.getUser().getId());
             verify(recipeRepository).deleteById(id);
         }
 
         @Test
-        @DisplayName("Should throw RecipeNotFoundException when deleting non-existent recipe")
-        void shouldThrowRecipeNotFoundExceptionWhenDeletingNonExistentRecipe() {
+        @DisplayName("Should not delete a missing or foreign recipe")
+        void shouldNotDeleteMissingOrForeignRecipe() {
             // Arrange
             UUID id = UUID.randomUUID();
+            User user = new User(UUID.randomUUID(), "user@example.com", "Test User", "TestPassword123", (byte) 3, null, false, null, null, null);
 
-            when(recipeRepository.findById(id)).thenReturn(Optional.empty());
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(user);
+            when(recipeRepository.findByIdAndUserId(id, user.getId())).thenReturn(Optional.empty());
 
             // Act & Assert
             assertThatThrownBy(() -> underTest.deleteById(id))
                     .isInstanceOf(RecipeNotFoundException.class)
                     .hasMessage("Recipe not found: " + id);
 
-            verify(recipeRepository).findById(id);
+            verify(recipeRepository).findByIdAndUserId(id, user.getId());
         }
     }
 
