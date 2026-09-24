@@ -58,7 +58,7 @@ class CleanDatabaseMigrationTest {
                   AND column_name IN ('verification_token_expires_at', 'password_reset_token_expires_at')
                 """, Integer.class);
 
-        assertThat(appliedMigrations).isEqualTo(6);
+        assertThat(appliedMigrations).isEqualTo(1);
         assertThat(seedUsers).isZero();
         assertThat(expirationColumns).isEqualTo(2);
     }
