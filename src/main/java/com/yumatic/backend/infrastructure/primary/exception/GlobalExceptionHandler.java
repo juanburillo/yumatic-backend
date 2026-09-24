@@ -1,8 +1,10 @@
 package com.yumatic.backend.infrastructure.primary.exception;
 
 import com.yumatic.backend.domain.exception.*;
+import org.hibernate.exception.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -28,6 +30,15 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(EmailAlreadyExistsException.class)
     public ResponseEntity<Object> handleEmailAlreadyExists(EmailAlreadyExistsException e) {
         return buildResponse(HttpStatus.BAD_REQUEST, e.getMessage());
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Object> handleDataIntegrityViolation(DataIntegrityViolationException exception) {
+        if (hasConstraint(exception, "users_email_key")) {
+            return buildResponse(HttpStatus.BAD_REQUEST, "Email is already in use.");
+        }
+
+        return handleUnexpected(exception);
     }
 
     @ExceptionHandler(InvalidTokenException.class)
@@ -100,6 +111,16 @@ public class GlobalExceptionHandler {
         body.put("message", message);
 
         return new ResponseEntity<>(body, status);
+    }
+
+    private boolean hasConstraint(Throwable exception, String constraintName) {
+        for (Throwable cause = exception; cause != null; cause = cause.getCause()) {
+            if (cause instanceof ConstraintViolationException violation
+                    && constraintName.equals(violation.getConstraintName())) {
+                return true;
+            }
+        }
+        return false;
     }
 
 }
