@@ -4,6 +4,7 @@ import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.domain.repository.UserRepository;
 import com.yumatic.backend.infrastructure.security.model.UserPrincipal;
 import com.yumatic.backend.infrastructure.security.service.JwtService;
+import io.jsonwebtoken.MalformedJwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import org.junit.jupiter.api.AfterEach;
@@ -113,6 +114,21 @@ class JwtFilterTest {
         // Assert
         verify(filterChain).doFilter(request, response);
 
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+    }
+
+    @Test
+    @DisplayName("Should treat malformed token as unauthenticated")
+    void shouldTreatMalformedTokenAsUnauthenticated() throws ServletException, IOException {
+        String malformedToken = "not-a-jwt";
+        request.addHeader("Authorization", "Bearer " + malformedToken);
+
+        when(jwtService.extractSubject(malformedToken)).thenThrow(new MalformedJwtException("Malformed token"));
+
+        underTest.doFilterInternal(request, response, filterChain);
+
+        verify(filterChain).doFilter(request, response);
+        verifyNoInteractions(userRepository);
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
     }
 

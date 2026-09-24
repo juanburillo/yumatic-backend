@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
@@ -35,6 +36,9 @@ public class OpenAiClient implements GenerationClient {
     @Value("${ai.api.model}")
     private String model;
 
+    @Value("${ai.api.request-timeout}")
+    private Duration requestTimeout;
+
     private static final Logger log = LoggerFactory.getLogger(OpenAiClient.class);
 
     public Recipe generateRecipe(Recipe recipe, Language lang) {
@@ -47,7 +51,7 @@ public class OpenAiClient implements GenerationClient {
                 .bodyValue(chatRequest)
                 .retrieve()
                 .bodyToMono(ChatResponse.class)
-                .block();
+                .block(requestTimeout);
 
         // Check if response is valid.
         if (chatResponse == null || chatResponse.getChoices() == null || chatResponse.getChoices().isEmpty()) {

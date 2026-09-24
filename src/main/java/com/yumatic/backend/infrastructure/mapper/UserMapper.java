@@ -49,7 +49,9 @@ public class UserMapper {
                 entity.isPro(),
                 entity.getCustomerId(),
                 entity.getVerificationToken(),
-                entity.getPasswordResetToken()
+                entity.getPasswordResetToken(),
+                entity.getVerificationTokenExpiresAt(),
+                entity.getPasswordResetTokenExpiresAt()
         );
     }
 
@@ -91,7 +93,9 @@ public class UserMapper {
                 domain.isPro(),
                 domain.getCustomerId(),
                 domain.getVerificationToken(),
-                domain.getPasswordResetToken()
+                domain.getPasswordResetToken(),
+                domain.getVerificationTokenExpiresAt(),
+                domain.getPasswordResetTokenExpiresAt()
         );
     }
 

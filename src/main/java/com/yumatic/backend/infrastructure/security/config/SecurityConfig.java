@@ -2,8 +2,10 @@ package com.yumatic.backend.infrastructure.security.config;
 
 import com.yumatic.backend.infrastructure.security.filter.JwtFilter;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -27,12 +29,17 @@ public class SecurityConfig {
     private final UserDetailsService userDetailsService;
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        return http
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            @Value("${security.http-basic.enabled:false}") boolean httpBasicEnabled
+    ) throws Exception {
+        http
                 .csrf(AbstractHttpConfigurer::disable) // Safe to disable CSRF: this is a stateless REST API using JWT auth.
                 .cors(Customizer.withDefaults())
-                .httpBasic(Customizer.withDefaults()) // For Postman testing.
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .exceptionHandling(exception -> exception.authenticationEntryPoint(
+                        (request, response, authenticationException) -> response.sendError(HttpStatus.UNAUTHORIZED.value())
+                ))
                 .authorizeHttpRequests(request -> request
                         .requestMatchers(
                                 "/api/auth/**",
@@ -41,8 +48,15 @@ public class SecurityConfig {
                         ).permitAll()
                         .anyRequest().authenticated()
                 )
-                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
-                .build();
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+
+        if (httpBasicEnabled) {
+            http.httpBasic(Customizer.withDefaults()); // For Postman testing.
+        } else {
+            http.httpBasic(AbstractHttpConfigurer::disable);
+        }
+
+        return http.build();
     }
 
     @Bean

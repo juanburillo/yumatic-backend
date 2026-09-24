@@ -3,6 +3,11 @@ name: Build and Deploy
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: production-ovh
+  cancel-in-progress: false
 
 env:
   REGISTRY: ghcr.io
@@ -44,8 +49,8 @@ jobs:
         with:
           context: .
           push: true
-          platforms: linux/arm64
-          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+          platforms: linux/amd64
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -55,7 +60,7 @@ jobs:
           host: ${{ secrets.SERVER_HOST }}
           username: deploy
           key: ${{ secrets.SERVER_SSH_KEY }}
-          source: "docker-compose.yml,Caddyfile"
+          source: "docker-compose.yml,Caddyfile,.env.template,scripts/*"
           target: /opt/yumatic
 
       - name: Deploy to server
@@ -65,7 +70,4 @@ jobs:
           username: deploy
           key: ${{ secrets.SERVER_SSH_KEY }}
           script: |
-            cd /opt/yumatic
-            docker compose pull
-            docker compose up -d
-            docker image prune -f
+            bash /opt/yumatic/scripts/deploy.sh '${{ github.sha }}'

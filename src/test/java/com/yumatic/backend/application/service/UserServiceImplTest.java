@@ -16,6 +16,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.BadCredentialsException;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
@@ -872,6 +873,86 @@ class UserServiceImplTest {
 
             verify(userRepository, never()).save(any());
         }
+
+        @Test
+        @DisplayName("Should not repeat side effects when the same checkout is processed twice")
+        void shouldNotRepeatSideEffectsForSameCheckout() {
+            UUID userId = UUID.randomUUID();
+            User user = new User(
+                    userId, "user@example.com", "Test User", "TestPassword123",
+                    (byte) 3, null, true, "cus_test_123", null, null
+            );
+            when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+            underTest.upgradeToPro(userId, "cus_test_123");
+
+            verify(userRepository, never()).save(any());
+            verify(emailService, never()).sendWelcomeToProEmail(any());
+        }
+    }
+
+    @Nested
+    @DisplayName("restoreGenerationToken()")
+    class RestoreGenerationTokenTests {
+
+        @Test
+        @DisplayName("Should restore a token reserved today")
+        void shouldRestoreTokenReservedToday() {
+            User user = new User(
+                    UUID.randomUUID(), "user@example.com", "Test User", "TestPassword123",
+                    (byte) 2, LocalDate.now(), false, null, null, null
+            );
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(user);
+
+            underTest.restoreGenerationToken();
+
+            assertThat(user.getGenerationTokens()).isEqualTo((byte) 3);
+            verify(userRepository).save(user);
+        }
+    }
+
+    @Nested
+    @DisplayName("updateSubscriptionStatus()")
+    class UpdateSubscriptionStatusTests {
+
+        @Test
+        @DisplayName("Should update Pro status when the subscription status changes")
+        void shouldUpdateProStatus() {
+            User user = new User(
+                    UUID.randomUUID(), "user@example.com", "Test User", "TestPassword123",
+                    (byte) 3, null, true, "cus_test_123", null, null
+            );
+            when(userRepository.findByCustomerId("cus_test_123")).thenReturn(Optional.of(user));
+
+            underTest.updateSubscriptionStatus("cus_test_123", false);
+
+            assertThat(user.isPro()).isFalse();
+            verify(userRepository).save(user);
+        }
+
+        @Test
+        @DisplayName("Should ignore an unknown Stripe customer")
+        void shouldIgnoreUnknownStripeCustomer() {
+            when(userRepository.findByCustomerId("cus_unknown")).thenReturn(Optional.empty());
+
+            underTest.updateSubscriptionStatus("cus_unknown", false);
+
+            verify(userRepository, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("Should not write when subscription state is already applied")
+        void shouldNotWriteWhenStateIsAlreadyApplied() {
+            User user = new User(
+                    UUID.randomUUID(), "user@example.com", "Test User", "TestPassword123",
+                    (byte) 3, null, false, "cus_test_123", null, null
+            );
+            when(userRepository.findByCustomerId("cus_test_123")).thenReturn(Optional.of(user));
+
+            underTest.updateSubscriptionStatus("cus_test_123", false);
+
+            verify(userRepository, never()).save(any());
+        }
     }
 
     @Nested
@@ -894,6 +975,7 @@ class UserServiceImplTest {
                     token,
                     null
             );
+            user.setVerificationTokenExpiresAt(Instant.now().plusSeconds(60));
 
             when(userRepository.findByVerificationToken(token)).thenReturn(Optional.of(user));
 
@@ -904,6 +986,7 @@ class UserServiceImplTest {
             verify(userRepository).findByVerificationToken(token);
             verify(userRepository).save(user);
             assertThat(user.getVerificationToken()).isNull();
+            assertThat(user.getVerificationTokenExpiresAt()).isNull();
         }
 
         @Test
@@ -921,6 +1004,46 @@ class UserServiceImplTest {
 
             verify(userRepository).findByVerificationToken(token);
             verify(userRepository, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("Should reject an expired verification token")
+        void shouldRejectExpiredVerificationToken() {
+            UUID token = UUID.randomUUID();
+            User user = new User(
+                    UUID.randomUUID(), "user@example.com", "Test User", "TestPassword123",
+                    (byte) 3, null, false, null, token, null
+            );
+            user.setVerificationTokenExpiresAt(Instant.now().minusSeconds(1));
+            when(userRepository.findByVerificationToken(token)).thenReturn(Optional.of(user));
+
+            assertThatThrownBy(() -> underTest.verifyEmail(token))
+                    .isInstanceOf(InvalidTokenException.class);
+
+            verify(userRepository, never()).save(any());
+        }
+    }
+
+    @Nested
+    @DisplayName("resendVerification()")
+    class ResendVerificationTests {
+        @Test
+        @DisplayName("Should rotate token and send a new verification email")
+        void shouldRotateTokenAndSendVerificationEmail() {
+            String email = "user@example.com";
+            UUID previousToken = UUID.randomUUID();
+            User user = new User(
+                    UUID.randomUUID(), email, "Test User", "TestPassword123",
+                    (byte) 3, null, false, null, previousToken, null
+            );
+            when(userRepository.findByEmail(email)).thenReturn(Optional.of(user));
+
+            underTest.resendVerification(email);
+
+            assertThat(user.getVerificationToken()).isNotEqualTo(previousToken);
+            assertThat(user.getVerificationTokenExpiresAt()).isAfter(Instant.now());
+            verify(userRepository).save(user);
+            verify(emailService).sendVerificationEmail(email, user.getVerificationToken());
         }
     }
 
@@ -955,6 +1078,7 @@ class UserServiceImplTest {
             verify(userRepository).save(user);
             verify(emailService).sendPasswordResetEmail(eq(email), any(UUID.class));
             assertThat(user.getPasswordResetToken()).isNotNull();
+            assertThat(user.getPasswordResetTokenExpiresAt()).isAfter(Instant.now());
         }
 
         @Test
@@ -997,6 +1121,7 @@ class UserServiceImplTest {
                     null,
                     token
             );
+            user.setPasswordResetTokenExpiresAt(Instant.now().plusSeconds(60));
 
             when(userRepository.findByPasswordResetToken(token)).thenReturn(Optional.of(user));
             when(passwordEncoder.encode(newPassword)).thenReturn(encodedNewPassword);
@@ -1010,6 +1135,7 @@ class UserServiceImplTest {
             verify(userRepository).save(user);
             assertThat(user.getPassword()).isEqualTo(encodedNewPassword);
             assertThat(user.getPasswordResetToken()).isNull();
+            assertThat(user.getPasswordResetTokenExpiresAt()).isNull();
         }
 
         @Test
@@ -1026,6 +1152,24 @@ class UserServiceImplTest {
                     .hasMessage("Invalid or expired token.");
 
             verify(userRepository).findByPasswordResetToken(token);
+            verify(userRepository, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("Should reject an expired password reset token")
+        void shouldRejectExpiredPasswordResetToken() {
+            UUID token = UUID.randomUUID();
+            User user = new User(
+                    UUID.randomUUID(), "user@example.com", "Test User", "OldPassword123",
+                    (byte) 3, null, false, null, null, token
+            );
+            user.setPasswordResetTokenExpiresAt(Instant.now().minusSeconds(1));
+            when(userRepository.findByPasswordResetToken(token)).thenReturn(Optional.of(user));
+
+            assertThatThrownBy(() -> underTest.resetPassword(token, "NewPassword123"))
+                    .isInstanceOf(InvalidTokenException.class);
+
+            verify(passwordEncoder, never()).encode(anyString());
             verify(userRepository, never()).save(any());
         }
     }

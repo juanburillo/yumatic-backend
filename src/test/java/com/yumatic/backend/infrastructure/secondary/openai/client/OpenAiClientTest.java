@@ -17,6 +17,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
+import java.time.Duration;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -52,6 +53,7 @@ class OpenAiClientTest {
     void setUp() {
         ReflectionTestUtils.setField(underTest, "model", "gpt-4o-mini");
         ReflectionTestUtils.setField(underTest, "apiUrl", "http://fake-api-url.com");
+        ReflectionTestUtils.setField(underTest, "requestTimeout", Duration.ofSeconds(35));
 
         when(openAiWebClient.post()).thenReturn(requestBodyUriSpec);
         when(requestBodyUriSpec.uri(anyString())).thenReturn(requestBodySpec);

@@ -1,4 +1,11 @@
 spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
   mail:
     properties:
       mail.smtp.auth: true
@@ -8,6 +15,15 @@ management:
     web:
       exposure:
         include: health
+server:
+  error:
+    include-binding-errors: never
+    include-exception: false
+    include-message: never
+    include-stacktrace: never
+security:
+  http-basic:
+    enabled: false
 ai:
   api:
-    model: gpt-3.5-turbo
+    model: ${OPENAI_MODEL}

@@ -72,6 +72,12 @@ public class UserController {
         userService.verifyEmail(token);
     }
 
+    @PostMapping("/auth/resend-verification")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void resendVerification(@RequestParam String email) {
+        userService.resendVerification(email);
+    }
+
     @PostMapping("/auth/forgot-password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void requestPasswordReset(@RequestParam String email) {

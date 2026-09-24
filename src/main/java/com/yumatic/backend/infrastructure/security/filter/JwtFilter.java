@@ -4,6 +4,7 @@ import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.domain.repository.UserRepository;
 import com.yumatic.backend.infrastructure.security.model.UserPrincipal;
 import com.yumatic.backend.infrastructure.security.service.JwtService;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -34,7 +35,11 @@ public class JwtFilter extends OncePerRequestFilter {
         String token = extractTokenFromRequest(request);
 
         if (token != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            authenticateUser(token, request);
+            try {
+                authenticateUser(token, request);
+            } catch (JwtException | IllegalArgumentException ignored) {
+                SecurityContextHolder.clearContext();
+            }
         }
 
         filterChain.doFilter(request, response);

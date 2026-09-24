@@ -8,7 +8,7 @@ import java.util.UUID;
 
 public interface RecipeRepository {
 
-    Optional<Recipe> findById(UUID id);
+    Optional<Recipe> findByIdAndUserId(UUID id, UUID userId);
 
     List<Recipe> findByUserId(UUID userId);
 

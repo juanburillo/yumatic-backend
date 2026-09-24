@@ -12,12 +12,12 @@ public interface RecipeService {
 
     Recipe findById(UUID id);
 
-    List<Recipe> findByUserId(UUID userId);
+    List<Recipe> findAll();
 
     Recipe save(Recipe recipe);
 
     void deleteById(UUID id);
 
-    int countByUserId(UUID userId);
+    int count();
 
 }

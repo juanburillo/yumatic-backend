@@ -23,8 +23,8 @@ public class RecipePersistenceAdapter implements RecipeRepository {
     private final JpaRecipeRepository jpaRepository;
 
     @Override
-    public Optional<Recipe> findById(UUID id) {
-        return jpaRepository.findById(id).map(RecipeMapper::toDomain);
+    public Optional<Recipe> findByIdAndUserId(UUID id, UUID userId) {
+        return jpaRepository.findByIdAndUserId(id, userId).map(RecipeMapper::toDomain);
     }
 
     @Override

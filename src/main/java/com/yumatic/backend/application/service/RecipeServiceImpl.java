@@ -37,11 +37,16 @@ public class RecipeServiceImpl implements RecipeService {
         }
 
         if (userService.hasGenerationTokens()) {
-            Recipe generated = generationClient.generateRecipe(recipe, lang);
-            if (generated == null) {
-                throw new RecipeGenerationFailedException();
+            try {
+                Recipe generated = generationClient.generateRecipe(recipe, lang);
+                if (generated == null) {
+                    throw new RecipeGenerationFailedException();
+                }
+                return generated;
+            } catch (RuntimeException exception) {
+                userService.restoreGenerationToken();
+                throw exception;
             }
-            return generated;
         } else {
             throw new NoGenerationTokensLeftException();
         }
@@ -49,18 +54,15 @@ public class RecipeServiceImpl implements RecipeService {
 
     @Override
     public Recipe findById(UUID id) {
-        return recipeRepository.findById(id).orElseThrow(() -> new RecipeNotFoundException(id));
+        UUID userId = authUserProvider.getAuthenticatedUser().getId();
+        return recipeRepository.findByIdAndUserId(id, userId)
+                .orElseThrow(() -> new RecipeNotFoundException(id));
     }
 
     @Override
-    public List<Recipe> findByUserId(UUID userId) {
-        User user;
-        if (userId == null) {
-            user = authUserProvider.getAuthenticatedUser();
-            userId = user.getId();
-        } else {
-            user = userService.findById(userId);
-        }
+    public List<Recipe> findAll() {
+        User user = authUserProvider.getAuthenticatedUser();
+        UUID userId = user.getId();
 
         if (user.isPro()) {
             return recipeRepository.findByUserId(userId);
@@ -71,7 +73,7 @@ public class RecipeServiceImpl implements RecipeService {
     @Override
     public Recipe save(Recipe recipe) {
         User user = authUserProvider.getAuthenticatedUser();
-        if (!user.isPro() && countByUserId(user.getId()) >= MAX_FREE_SAVED_RECIPES) {
+        if (!user.isPro() && recipeRepository.countByUserId(user.getId()) >= MAX_FREE_SAVED_RECIPES) {
             throw new SavedRecipesLimitReachedException();
         }
         recipe.setUser(user);
@@ -80,16 +82,15 @@ public class RecipeServiceImpl implements RecipeService {
 
     @Override
     public void deleteById(UUID id) {
-        recipeRepository.findById(id).orElseThrow(() -> new RecipeNotFoundException(id));
+        UUID userId = authUserProvider.getAuthenticatedUser().getId();
+        recipeRepository.findByIdAndUserId(id, userId)
+                .orElseThrow(() -> new RecipeNotFoundException(id));
         recipeRepository.deleteById(id);
     }
 
     @Override
-    public int countByUserId(UUID userId) {
-        if (userId == null) {
-            userId = authUserProvider.getAuthenticatedUser().getId();
-        }
-        return recipeRepository.countByUserId(userId);
+    public int count() {
+        return recipeRepository.countByUserId(authUserProvider.getAuthenticatedUser().getId());
     }
 
 }

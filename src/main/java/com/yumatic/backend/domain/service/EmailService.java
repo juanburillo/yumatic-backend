@@ -6,5 +6,6 @@ public interface EmailService {
 
     void sendVerificationEmail(String toEmail, UUID token);
     void sendPasswordResetEmail(String toEmail, UUID token);
+    void sendWelcomeToProEmail(String toEmail);
 
 }
