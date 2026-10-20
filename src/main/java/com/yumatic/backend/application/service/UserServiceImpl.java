@@ -8,6 +8,7 @@ import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.domain.repository.UserRepository;
 import com.yumatic.backend.domain.service.*;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,6 +18,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
@@ -182,7 +184,12 @@ public class UserServiceImpl implements UserService {
 
         userRepository.save(user);
         if (newlyUpgraded) {
-            emailService.sendWelcomeToProEmail(user.getEmail());
+            // The user has already paid: a failed welcome email must not roll back the upgrade.
+            try {
+                emailService.sendWelcomeToProEmail(user.getEmail());
+            } catch (RuntimeException e) {
+                log.error("Failed to send welcome to Pro email to user {}", userId, e);
+            }
         }
     }
 

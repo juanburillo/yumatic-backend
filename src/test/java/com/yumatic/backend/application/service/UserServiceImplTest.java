@@ -21,8 +21,7 @@ import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
@@ -888,6 +887,24 @@ class UserServiceImplTest {
 
             verify(userRepository, never()).save(any());
             verify(emailService, never()).sendWelcomeToProEmail(any());
+        }
+
+        @Test
+        @DisplayName("Should keep the upgrade when the welcome email fails")
+        void shouldKeepUpgradeWhenWelcomeEmailFails() {
+            UUID userId = UUID.randomUUID();
+            User user = new User(
+                    userId, "user@example.com", "Test User", "TestPassword123",
+                    (byte) 3, null, false, null, null, null
+            );
+            when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+            doThrow(new RuntimeException("SMTP down")).when(emailService).sendWelcomeToProEmail("user@example.com");
+
+            assertThatCode(() -> underTest.upgradeToPro(userId, "cus_test_123")).doesNotThrowAnyException();
+
+            assertThat(user.isPro()).isTrue();
+            assertThat(user.getCustomerId()).isEqualTo("cus_test_123");
+            verify(userRepository).save(user);
         }
     }
 

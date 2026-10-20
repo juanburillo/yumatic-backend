@@ -76,7 +76,7 @@ public class BrevoEmailService implements EmailService {
             Context context = new Context();
             context.setVariable("welcomeToProUrl", frontUrl + "/generator?success=true");
 
-            String html = templateEngine.process("/email/welcome-to-pro", context);
+            String html = templateEngine.process("email/welcome-to-pro", context);
 
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
