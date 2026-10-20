@@ -1,5 +1,6 @@
 package com.yumatic.backend.infrastructure.primary.controller;
 
+import com.stripe.exception.EventDataObjectDeserializationException;
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.model.Event;
 import com.stripe.model.EventDataObjectDeserializer;
@@ -28,6 +29,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -144,6 +146,7 @@ class StripeControllerTest {
             when(mockEvent.getId()).thenReturn("evt_checkout_123");
             when(mockEvent.getDataObjectDeserializer()).thenReturn(mockDeserializer);
             when(mockDeserializer.getObject()).thenReturn(Optional.of(mockSession));
+            when(mockSession.getPaymentStatus()).thenReturn("paid");
             when(mockSession.getClientReferenceId()).thenReturn(userId.toString());
             when(mockSession.getCustomer()).thenReturn(customerId);
 
@@ -156,6 +159,104 @@ class StripeControllerTest {
                 assertThat(result.getBody()).isEqualTo("OK");
                 verify(userService).upgradeToPro(userId, customerId);
                 verify(webhookEventRepository).markProcessed("evt_checkout_123");
+            }
+        }
+
+        @Test
+        @DisplayName("Should not upgrade when checkout completes with an unpaid delayed payment")
+        void shouldNotUpgradeWhenCheckoutCompletesUnpaid() {
+            Event mockEvent = mock(Event.class);
+            EventDataObjectDeserializer mockDeserializer = mock(EventDataObjectDeserializer.class);
+            Session mockSession = mock(Session.class);
+
+            when(mockEvent.getType()).thenReturn("checkout.session.completed");
+            when(mockEvent.getId()).thenReturn("evt_checkout_unpaid");
+            when(mockEvent.getDataObjectDeserializer()).thenReturn(mockDeserializer);
+            when(mockDeserializer.getObject()).thenReturn(Optional.of(mockSession));
+            when(mockSession.getPaymentStatus()).thenReturn("unpaid");
+
+            try (MockedStatic<Webhook> webhookStatic = mockStatic(Webhook.class)) {
+                webhookStatic.when(() -> Webhook.constructEvent(any(), any(), any())).thenReturn(mockEvent);
+
+                ResponseEntity<String> result = underTest.handleWebhook("payload", "valid-sig");
+
+                assertThat(result.getStatusCode().value()).isEqualTo(200);
+                verify(userService, never()).upgradeToPro(any(), any());
+            }
+        }
+
+        @Test
+        @DisplayName("Should upgrade when a delayed checkout payment succeeds")
+        void shouldUpgradeWhenAsyncPaymentSucceeds() {
+            UUID userId = UUID.randomUUID();
+            Event mockEvent = mock(Event.class);
+            EventDataObjectDeserializer mockDeserializer = mock(EventDataObjectDeserializer.class);
+            Session mockSession = mock(Session.class);
+
+            when(mockEvent.getType()).thenReturn("checkout.session.async_payment_succeeded");
+            when(mockEvent.getId()).thenReturn("evt_async_paid");
+            when(mockEvent.getDataObjectDeserializer()).thenReturn(mockDeserializer);
+            when(mockDeserializer.getObject()).thenReturn(Optional.of(mockSession));
+            when(mockSession.getPaymentStatus()).thenReturn("paid");
+            when(mockSession.getClientReferenceId()).thenReturn(userId.toString());
+            when(mockSession.getCustomer()).thenReturn("cus_async_123");
+
+            try (MockedStatic<Webhook> webhookStatic = mockStatic(Webhook.class)) {
+                webhookStatic.when(() -> Webhook.constructEvent(any(), any(), any())).thenReturn(mockEvent);
+
+                ResponseEntity<String> result = underTest.handleWebhook("payload", "valid-sig");
+
+                assertThat(result.getStatusCode().value()).isEqualTo(200);
+                verify(userService).upgradeToPro(userId, "cus_async_123");
+            }
+        }
+
+        @Test
+        @DisplayName("Should fall back to unsafe deserialization on an API version mismatch")
+        void shouldFallBackToUnsafeDeserializationOnApiVersionMismatch() throws Exception {
+            UUID userId = UUID.randomUUID();
+            Event mockEvent = mock(Event.class);
+            EventDataObjectDeserializer mockDeserializer = mock(EventDataObjectDeserializer.class);
+            Session mockSession = mock(Session.class);
+
+            when(mockEvent.getType()).thenReturn("checkout.session.completed");
+            when(mockEvent.getId()).thenReturn("evt_version_mismatch");
+            when(mockEvent.getDataObjectDeserializer()).thenReturn(mockDeserializer);
+            when(mockDeserializer.getObject()).thenReturn(Optional.empty());
+            when(mockDeserializer.deserializeUnsafe()).thenReturn(mockSession);
+            when(mockSession.getPaymentStatus()).thenReturn("paid");
+            when(mockSession.getClientReferenceId()).thenReturn(userId.toString());
+            when(mockSession.getCustomer()).thenReturn("cus_mismatch_123");
+
+            try (MockedStatic<Webhook> webhookStatic = mockStatic(Webhook.class)) {
+                webhookStatic.when(() -> Webhook.constructEvent(any(), any(), any())).thenReturn(mockEvent);
+
+                ResponseEntity<String> result = underTest.handleWebhook("payload", "valid-sig");
+
+                assertThat(result.getStatusCode().value()).isEqualTo(200);
+                verify(userService).upgradeToPro(userId, "cus_mismatch_123");
+            }
+        }
+
+        @Test
+        @DisplayName("Should fail so Stripe retries when the event cannot be deserialized")
+        void shouldFailWhenEventCannotBeDeserialized() throws Exception {
+            Event mockEvent = mock(Event.class);
+            EventDataObjectDeserializer mockDeserializer = mock(EventDataObjectDeserializer.class);
+
+            when(mockEvent.getType()).thenReturn("checkout.session.completed");
+            when(mockEvent.getId()).thenReturn("evt_undeserializable");
+            when(mockEvent.getDataObjectDeserializer()).thenReturn(mockDeserializer);
+            when(mockDeserializer.getObject()).thenReturn(Optional.empty());
+            when(mockDeserializer.deserializeUnsafe())
+                    .thenThrow(new EventDataObjectDeserializationException("bad json", "{}"));
+
+            try (MockedStatic<Webhook> webhookStatic = mockStatic(Webhook.class)) {
+                webhookStatic.when(() -> Webhook.constructEvent(any(), any(), any())).thenReturn(mockEvent);
+
+                assertThatThrownBy(() -> underTest.handleWebhook("payload", "valid-sig"))
+                        .isInstanceOf(IllegalStateException.class);
+                verify(userService, never()).upgradeToPro(any(), any());
             }
         }
 
