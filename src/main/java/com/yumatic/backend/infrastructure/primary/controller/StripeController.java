@@ -1,9 +1,12 @@
 package com.yumatic.backend.infrastructure.primary.controller;
 
 import com.stripe.Stripe;
+import com.stripe.exception.EventDataObjectDeserializationException;
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.exception.StripeException;
 import com.stripe.model.Event;
+import com.stripe.model.EventDataObjectDeserializer;
+import com.stripe.model.StripeObject;
 import com.stripe.model.Subscription;
 import com.stripe.model.checkout.Session;
 import com.stripe.net.Webhook;
@@ -141,6 +144,7 @@ public class StripeController {
 
         switch (event.getType()) {
             case "checkout.session.completed": // User subscribed correctly.
+            case "checkout.session.async_payment_succeeded": // Delayed payment method settled.
                 handleCheckoutCompleted(event);
                 break;
             case "customer.subscription.updated":
@@ -155,9 +159,15 @@ public class StripeController {
     }
 
     private void handleCheckoutCompleted(Event event) {
-        Optional<?> dataObject = event.getDataObjectDeserializer().getObject();
+        Optional<StripeObject> dataObject = deserialize(event);
         if (dataObject.isEmpty() || !(dataObject.get() instanceof Session session)) {
             log.warn("Ignoring Stripe event {} without a checkout session", event.getId());
+            return;
+        }
+
+        // Delayed payment methods complete the session as "unpaid"; access is granted on async_payment_succeeded.
+        if (!isPaidCheckout(session.getPaymentStatus())) {
+            log.info("Waiting for payment of Stripe checkout event {} (status: {})", event.getId(), session.getPaymentStatus());
             return;
         }
 
@@ -175,7 +185,7 @@ public class StripeController {
     }
 
     private void handleSubscriptionStatus(Event event, boolean deleted) {
-        Optional<?> dataObject = event.getDataObjectDeserializer().getObject();
+        Optional<StripeObject> dataObject = deserialize(event);
         if (dataObject.isEmpty() || !(dataObject.get() instanceof Subscription subscription)) {
             log.warn("Ignoring Stripe event {} without a subscription", event.getId());
             return;
@@ -192,6 +202,31 @@ public class StripeController {
 
     private boolean isEntitledStatus(String status) {
         return "active".equals(status) || "trialing".equals(status);
+    }
+
+    private boolean isPaidCheckout(String paymentStatus) {
+        return "paid".equals(paymentStatus) || "no_payment_required".equals(paymentStatus);
+    }
+
+    /**
+     * getObject() is empty when the event's API version differs from the SDK's pinned version.
+     * Fall back to deserializeUnsafe() so a version mismatch doesn't silently drop paid upgrades.
+     * If that also fails, throw so the transaction rolls back and Stripe retries the event.
+     */
+    private Optional<StripeObject> deserialize(Event event) {
+        EventDataObjectDeserializer deserializer = event.getDataObjectDeserializer();
+        Optional<StripeObject> dataObject = deserializer.getObject();
+        if (dataObject.isPresent()) {
+            return dataObject;
+        }
+
+        log.warn("Stripe event {} has API version {}, which differs from the SDK's {}; deserializing unsafely",
+                event.getId(), event.getApiVersion(), Stripe.API_VERSION);
+        try {
+            return Optional.ofNullable(deserializer.deserializeUnsafe());
+        } catch (EventDataObjectDeserializationException e) {
+            throw new IllegalStateException("Could not deserialize Stripe event " + event.getId(), e);
+        }
     }
 
 }
