@@ -3,6 +3,7 @@ package com.yumatic.backend.infrastructure.primary.controller;
 import com.yumatic.backend.domain.enums.DietType;
 import com.yumatic.backend.domain.enums.Language;
 import com.yumatic.backend.domain.enums.MealType;
+import com.yumatic.backend.domain.model.GeneratedRecipe;
 import com.yumatic.backend.domain.model.Recipe;
 import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.domain.service.RecipeService;
@@ -24,6 +25,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.InstanceOfAssertFactories.LIST;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -62,7 +65,8 @@ class RecipeControllerTest {
                     "Serve hot."
             );
 
-            when(recipeService.generate(toDomain(request), Language.ENGLISH)).thenReturn(toDomain(response));
+            when(recipeService.generate(toDomain(request), Language.ENGLISH))
+                    .thenReturn(new GeneratedRecipe(toDomain(response), "signature"));
 
             // Act
             GenerateRecipeResponse result = underTest.generate(request, String.valueOf(Language.ENGLISH));
@@ -72,8 +76,9 @@ class RecipeControllerTest {
 
             assertThat(result)
                     .isNotNull()
-                    .extracting(GenerateRecipeResponse::getTitle, GenerateRecipeResponse::getCalories)
-                    .containsExactly("Grilled Steak & Rice", 600);
+                    .extracting(GenerateRecipeResponse::getTitle, GenerateRecipeResponse::getCalories,
+                            GenerateRecipeResponse::getSignature)
+                    .containsExactly("Grilled Steak & Rice", 600, "signature");
         }
 
         @Test
@@ -197,18 +202,68 @@ class RecipeControllerTest {
                     "Preparation Guide", "Final Tips"
             );
 
-            when(recipeService.save(any())).thenReturn(recipe);
+            when(recipeService.save(any(), any())).thenReturn(recipe);
 
             // Act
             SaveRecipeResponse result = underTest.save(request);
 
             // Assert
-            verify(recipeService).save(any());
+            verify(recipeService).save(any(), any());
 
             assertThat(result)
                     .isNotNull()
                     .extracting(SaveRecipeResponse::getTitle, SaveRecipeResponse::getCalories)
                     .containsExactly("Recipe", 500);
+        }
+
+        @Test
+        @DisplayName("Should pass the generation signature and language to the service")
+        void shouldPassSignatureAndLanguage() {
+            SaveRecipeRequest request = new SaveRecipeRequest(
+                    "Recipe", "Description", "LUNCH", List.of("OMNIVORE"), 500,
+                    List.of("200g Ground Beef, browned"), "Preparation Guide", "Final Tips",
+                    2, 10, 20, Language.SPANISH, "signature"
+            );
+            Recipe saved = toDomain(request);
+            saved.setUser(new User(UUID.randomUUID(), "test@example.com", "Test User", "TestPassword123", (byte) 3, null, false, null, null, null));
+
+            when(recipeService.save(any(), eq("signature"))).thenReturn(saved);
+
+            // Act
+            underTest.save(request);
+
+            // Assert
+            verify(recipeService).save(
+                    argThat(recipe -> recipe.getLanguage() == Language.SPANISH
+                            && recipe.getServings() == 2 && recipe.getCookMinutes() == 20),
+                    eq("signature"));
+        }
+    }
+
+    @Nested
+    @DisplayName("share() / unshare()")
+    class ShareTests {
+        @Test
+        @DisplayName("Should return the share id")
+        void shouldReturnShareId() {
+            UUID id = UUID.randomUUID();
+            Recipe recipe = new Recipe();
+            recipe.setShareId("abc123def4");
+            when(recipeService.share(id)).thenReturn(recipe);
+
+            ShareRecipeResponse result = underTest.share(id);
+
+            assertThat(result.getShareId()).isEqualTo("abc123def4");
+        }
+
+        @Test
+        @DisplayName("Should unshare the recipe")
+        void shouldUnshareRecipe() {
+            UUID id = UUID.randomUUID();
+
+            underTest.unshare(id);
+
+            verify(recipeService).unshare(id);
         }
     }
 

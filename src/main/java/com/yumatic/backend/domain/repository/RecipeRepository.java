@@ -20,4 +20,10 @@ public interface RecipeRepository {
 
     int countByUserId(UUID userId);
 
+    Optional<Recipe> findByShareId(String shareId);
+
+    boolean existsByShareId(String shareId);
+
+    List<Recipe> findIndexable();
+
 }
