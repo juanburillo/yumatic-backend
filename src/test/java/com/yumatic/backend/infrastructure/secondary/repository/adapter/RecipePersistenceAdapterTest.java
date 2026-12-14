@@ -1,6 +1,8 @@
 package com.yumatic.backend.infrastructure.secondary.repository.adapter;
 
 import com.yumatic.backend.domain.enums.DietType;
+import com.yumatic.backend.domain.enums.IndexStatus;
+import com.yumatic.backend.domain.enums.Language;
 import com.yumatic.backend.domain.enums.MealType;
 import com.yumatic.backend.domain.model.Recipe;
 import com.yumatic.backend.domain.model.User;
@@ -17,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -267,4 +270,70 @@ class RecipePersistenceAdapterTest {
         }
     }
 
+    @Nested
+    @DisplayName("sharing")
+    class SharingTests {
+        @Test
+        @DisplayName("Should map sharing fields when finding by share id")
+        void shouldMapSharingFieldsWhenFindingByShareId() {
+            // Arrange
+            RecipeEntity entity = buildValidRecipeEntity();
+            entity.setLanguage(Language.SPANISH);
+            entity.setServings(2);
+            entity.setVerified(true);
+            entity.setShareId("abc123def4");
+            entity.setSharedAt(Instant.parse("2026-10-01T10:00:00Z"));
+            entity.setIndexStatus(IndexStatus.PENDING);
+            when(jpaRepository.findByShareId("abc123def4")).thenReturn(Optional.of(entity));
+
+            // Act
+            Optional<Recipe> result = underTest.findByShareId("abc123def4");
+
+            // Assert
+            assertThat(result).get()
+                    .extracting(Recipe::getShareId, Recipe::getLanguage, Recipe::getServings, Recipe::isVerified,
+                            Recipe::getIndexStatus)
+                    .containsExactly("abc123def4", Language.SPANISH, 2, true, IndexStatus.PENDING);
+        }
+
+        @Test
+        @DisplayName("Should keep sharing fields when saving")
+        void shouldKeepSharingFieldsWhenSaving() {
+            // Arrange
+            Recipe recipe = new Recipe(
+                    UUID.randomUUID(),
+                    new User(UUID.randomUUID(), "test@example.com", "Test User", "TestPassword123", (byte) 3, null, false, null, null, null),
+                    "Recipe", "Description", MealType.LUNCH, List.of(DietType.OMNIVORE), 500,
+                    List.of("200g Chicken Breast, grilled"), "Preparation Guide", "Final Tips"
+            );
+            recipe.setVerified(true);
+            recipe.setShareId("abc123def4");
+            recipe.setIndexStatus(IndexStatus.APPROVED);
+            when(jpaRepository.save(any(RecipeEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+            // Act
+            Recipe result = underTest.save(recipe);
+
+            // Assert
+            assertThat(result)
+                    .extracting(Recipe::getShareId, Recipe::isVerified, Recipe::getIndexStatus)
+                    .containsExactly("abc123def4", true, IndexStatus.APPROVED);
+        }
+
+        @Test
+        @DisplayName("Should list approved shared recipes")
+        void shouldListApprovedSharedRecipes() {
+            // Arrange
+            RecipeEntity entity = buildValidRecipeEntity();
+            entity.setShareId("abc123def4");
+            entity.setIndexStatus(IndexStatus.APPROVED);
+            when(jpaRepository.findByIndexStatusAndShareIdIsNotNullOrderByIndexReviewedAtDesc(IndexStatus.APPROVED))
+                    .thenReturn(List.of(entity));
+
+            // Act & Assert
+            assertThat(underTest.findIndexable()).singleElement()
+                    .extracting(Recipe::getShareId)
+                    .isEqualTo("abc123def4");
+        }
+    }
 }

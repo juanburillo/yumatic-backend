@@ -40,6 +40,8 @@ stripe:
   portal-return-url: ${FRONT_URL}/account
 jwt:
   secret: ${JWT_SECRET}
+recipe:
+  signing-secret: ${RECIPE_SIGNING_SECRET}
 app:
   front-url: ${FRONT_URL}
   mail:

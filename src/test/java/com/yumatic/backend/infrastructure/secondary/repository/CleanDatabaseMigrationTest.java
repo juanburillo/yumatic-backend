@@ -28,6 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
         "stripe.portal-return-url=http://localhost:3000/account",
         "app.front-url=http://localhost:3000",
         "app.mail.from=test@example.com",
+        "recipe.signing-secret=test-recipe-signing-secret-at-least-32-chars",
         "jwt.secret=bXktdmVyeS1zZWNyZXQtdGVzdC1rZXktZm9yLWp3dC10b2tlbnMtMjU2LWJpdHMtbG9uZw=="
 })
 @Testcontainers(disabledWithoutDocker = true)
@@ -58,7 +59,15 @@ class CleanDatabaseMigrationTest {
                   AND column_name IN ('verification_token_expires_at', 'password_reset_token_expires_at')
                 """, Integer.class);
 
-        assertThat(appliedMigrations).isEqualTo(1);
+        Integer sharingColumns = jdbcTemplate.queryForObject("""
+                SELECT COUNT(*) FROM information_schema.columns
+                WHERE table_name = 'recipes'
+                  AND column_name IN ('language', 'servings', 'prep_minutes', 'cook_minutes', 'verified',
+                                      'share_id', 'shared_at', 'index_status', 'index_reviewed_at')
+                """, Integer.class);
+
+        assertThat(appliedMigrations).isEqualTo(2);
+        assertThat(sharingColumns).isEqualTo(9);
         assertThat(seedUsers).isZero();
         assertThat(expirationColumns).isEqualTo(2);
     }

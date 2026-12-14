@@ -61,6 +61,11 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
+    @ExceptionHandler(RecipeNotShareableException.class)
+    public ResponseEntity<Object> handleRecipeNotShareable(RecipeNotShareableException e) {
+        return buildResponse(HttpStatus.CONFLICT, e.getMessage());
+    }
+
     @ExceptionHandler(SavedRecipesLimitReachedException.class)
     public ResponseEntity<Object> handleSavedRecipesLimitReached(SavedRecipesLimitReachedException e) {
         return buildResponse(HttpStatus.TOO_MANY_REQUESTS, e.getMessage());

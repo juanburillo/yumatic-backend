@@ -2,6 +2,7 @@ package com.yumatic.backend.infrastructure.primary.dto;
 
 import com.yumatic.backend.infrastructure.primary.validation.ValidationSequences;
 import jakarta.validation.constraints.*;
+import com.yumatic.backend.domain.enums.Language;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -107,4 +108,54 @@ public class SaveRecipeRequest {
     )
     private String finalTips;
 
+    @Min(
+            value = 1,
+            message = "Servings must be at least 1.",
+            groups = ValidationSequences.SizeValidation.class
+    )
+    @Max(
+            value = 50,
+            message = "Servings must be at most 50.",
+            groups = ValidationSequences.SizeValidation.class
+    )
+    private Integer servings;
+
+    @Min(
+            value = 0,
+            message = "Preparation time must not be negative.",
+            groups = ValidationSequences.SizeValidation.class
+    )
+    @Max(
+            value = 1440,
+            message = "Preparation time must be at most 1440 minutes.",
+            groups = ValidationSequences.SizeValidation.class
+    )
+    private Integer prepMinutes;
+
+    @Min(
+            value = 0,
+            message = "Cooking time must not be negative.",
+            groups = ValidationSequences.SizeValidation.class
+    )
+    @Max(
+            value = 1440,
+            message = "Cooking time must be at most 1440 minutes.",
+            groups = ValidationSequences.SizeValidation.class
+    )
+    private Integer cookMinutes;
+
+    private Language language;
+
+    @Size(
+            max = 128,
+            message = "Signature must not exceed 128 characters.",
+            groups = ValidationSequences.SizeValidation.class
+    )
+    private String signature; // From the generate response; proves the content was not altered.
+
+    public SaveRecipeRequest(String title, String description, String mealType, List<String> dietTypes,
+                             Integer calories, List<String> ingredients, String preparationGuide, String finalTips) {
+        this(title, description, mealType, dietTypes, calories, ingredients, preparationGuide, finalTips,
+                null, null, null, null, null);
+    }
 }

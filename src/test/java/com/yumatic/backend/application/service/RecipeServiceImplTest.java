@@ -1,17 +1,21 @@
 package com.yumatic.backend.application.service;
 
 import com.yumatic.backend.domain.enums.DietType;
+import com.yumatic.backend.domain.enums.IndexStatus;
 import com.yumatic.backend.domain.enums.Language;
 import com.yumatic.backend.domain.enums.MealType;
 import com.yumatic.backend.domain.exception.NoGenerationTokensLeftException;
 import com.yumatic.backend.domain.exception.RecipeGenerationFailedException;
 import com.yumatic.backend.domain.exception.RecipeNotFoundException;
+import com.yumatic.backend.domain.exception.RecipeNotShareableException;
 import com.yumatic.backend.domain.exception.SavedRecipesLimitReachedException;
+import com.yumatic.backend.domain.model.GeneratedRecipe;
 import com.yumatic.backend.domain.model.Recipe;
 import com.yumatic.backend.domain.model.User;
 import com.yumatic.backend.domain.repository.RecipeRepository;
 import com.yumatic.backend.domain.service.AuthenticatedUserProvider;
 import com.yumatic.backend.domain.service.GenerationClient;
+import com.yumatic.backend.domain.service.RecipeSigner;
 import com.yumatic.backend.domain.service.UserService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -45,6 +49,9 @@ public class RecipeServiceImplTest {
     @Mock
     private AuthenticatedUserProvider authUserProvider;
 
+    @Mock
+    private RecipeSigner recipeSigner;
+
     @InjectMocks
     private RecipeServiceImpl underTest;
 
@@ -75,16 +82,19 @@ public class RecipeServiceImplTest {
 
             when(userService.getAuthenticatedUser()).thenReturn(proUser);
             when(generationClient.generateRecipe(recipeRequest, Language.ENGLISH)).thenReturn(recipeResponse);
+            when(recipeSigner.sign(recipeResponse, proUser.getId())).thenReturn("signature");
 
             // Act
-            Recipe result = underTest.generate(recipeRequest, Language.ENGLISH);
+            GeneratedRecipe result = underTest.generate(recipeRequest, Language.ENGLISH);
 
             // Assert
             verify(userService).getAuthenticatedUser();
             verify(userService, never()).hasGenerationTokens();
             verify(generationClient).generateRecipe(recipeRequest, Language.ENGLISH);
 
-            assertThat(result).isEqualTo(recipeResponse);
+            assertThat(result.recipe()).isEqualTo(recipeResponse);
+            assertThat(result.recipe().getLanguage()).isEqualTo(Language.ENGLISH);
+            assertThat(result.signature()).isEqualTo("signature");
         }
 
         @Test
@@ -108,15 +118,17 @@ public class RecipeServiceImplTest {
             when(userService.getAuthenticatedUser()).thenReturn(freeUser);
             when(userService.hasGenerationTokens()).thenReturn(true);
             when(generationClient.generateRecipe(recipeRequest, Language.ENGLISH)).thenReturn(recipeResponse);
+            when(recipeSigner.sign(recipeResponse, freeUser.getId())).thenReturn("signature");
 
             // Act
-            Recipe result = underTest.generate(recipeRequest, Language.ENGLISH);
+            GeneratedRecipe result = underTest.generate(recipeRequest, Language.ENGLISH);
 
             // Assert
             verify(userService).hasGenerationTokens();
             verify(generationClient).generateRecipe(recipeRequest, Language.ENGLISH);
 
-            assertThat(result).isEqualTo(recipeResponse);
+            assertThat(result.recipe()).isEqualTo(recipeResponse);
+            assertThat(result.signature()).isEqualTo("signature");
         }
 
         @Test
@@ -383,14 +395,16 @@ public class RecipeServiceImplTest {
             );
 
             when(authUserProvider.getAuthenticatedUser()).thenReturn(user);
+            when(recipeSigner.verify(recipeToSave, user.getId(), "signature")).thenReturn(true);
             when(recipeRepository.save(recipeToSave)).thenReturn(expectedRecipe);
 
             // Act
-            Recipe result = underTest.save(recipeToSave);
+            Recipe result = underTest.save(recipeToSave, "signature");
 
             // Assert
             verify(authUserProvider).getAuthenticatedUser();
             verify(recipeRepository).save(recipeToSave);
+            assertThat(recipeToSave.isVerified()).isTrue();
 
             assertThat(result)
                     .extracting(Recipe::getId, Recipe::getUser, Recipe::getIngredients)
@@ -418,13 +432,179 @@ public class RecipeServiceImplTest {
             when(recipeRepository.countByUserId(user.getId())).thenReturn(10);
 
             // Act & Assert
-            assertThatThrownBy(() -> underTest.save(new Recipe()))
+            assertThatThrownBy(() -> underTest.save(new Recipe(), null))
                     .isInstanceOf(SavedRecipesLimitReachedException.class)
                     .hasMessage("You cannot save more recipes. The limit was reached.");
 
             verify(authUserProvider).getAuthenticatedUser();
             verify(recipeRepository).countByUserId(user.getId());
             verify(recipeRepository, never()).save(any(Recipe.class));
+        }
+
+        @Test
+        @DisplayName("Should save an altered or unsigned recipe as unverified")
+        void shouldSaveAlteredRecipeAsUnverified() {
+            // Arrange
+            User user = new User(UUID.randomUUID(), "test@example.com", "Test User", "TestPassword123", (byte) 3, null, true, null, null, null);
+            Recipe recipeToSave = new Recipe(
+                    null, null, "Recipe", "Description",
+                    MealType.LUNCH, List.of(DietType.OMNIVORE), 500,
+                    List.of("200g Ground Beef, browned"), "Preparation Guide", "Final Tips"
+            );
+
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(user);
+            when(recipeSigner.verify(recipeToSave, user.getId(), "forged")).thenReturn(false);
+            when(recipeRepository.save(recipeToSave)).thenReturn(recipeToSave);
+
+            // Act
+            underTest.save(recipeToSave, "forged");
+
+            // Assert
+            assertThat(recipeToSave.isVerified()).isFalse();
+        }
+    }
+
+    @Nested
+    @DisplayName("share()")
+    class ShareTests {
+
+        private final User user = new User(UUID.randomUUID(), "user@example.com", "Test User", "Password123", (byte) 3, null, false, null, null, null);
+
+        private Recipe ownedRecipe(boolean verified, Language language) {
+            Recipe recipe = new Recipe(
+                    UUID.randomUUID(), user, "Recipe", "Description",
+                    MealType.LUNCH, List.of(DietType.OMNIVORE), 500,
+                    List.of("200g Ground Beef, browned"), "Preparation Guide", "Final Tips"
+            );
+            recipe.setVerified(verified);
+            recipe.setLanguage(language);
+            return recipe;
+        }
+
+        @Test
+        @DisplayName("Should give a verified recipe a share id and queue it for review")
+        void shouldShareVerifiedRecipe() {
+            // Arrange
+            Recipe recipe = ownedRecipe(true, Language.SPANISH);
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(user);
+            when(recipeRepository.findByIdAndUserId(recipe.getId(), user.getId())).thenReturn(Optional.of(recipe));
+            when(recipeRepository.existsByShareId(anyString())).thenReturn(false);
+            when(recipeRepository.save(recipe)).thenReturn(recipe);
+
+            // Act
+            Recipe result = underTest.share(recipe.getId());
+
+            // Assert
+            assertThat(result.getShareId()).matches("[a-z0-9]{10}");
+            assertThat(result.getSharedAt()).isNotNull();
+            assertThat(result.getIndexStatus()).isEqualTo(IndexStatus.PENDING);
+        }
+
+        @Test
+        @DisplayName("Should keep the existing share id when sharing again")
+        void shouldKeepExistingShareId() {
+            // Arrange
+            Recipe recipe = ownedRecipe(true, Language.ENGLISH);
+            recipe.setShareId("abc123def4");
+            recipe.setIndexStatus(IndexStatus.APPROVED);
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(user);
+            when(recipeRepository.findByIdAndUserId(recipe.getId(), user.getId())).thenReturn(Optional.of(recipe));
+
+            // Act
+            Recipe result = underTest.share(recipe.getId());
+
+            // Assert
+            assertThat(result.getShareId()).isEqualTo("abc123def4");
+            assertThat(result.getIndexStatus()).isEqualTo(IndexStatus.APPROVED);
+            verify(recipeRepository, never()).save(any(Recipe.class));
+        }
+
+        @Test
+        @DisplayName("Should refuse to share an unverified recipe")
+        void shouldRefuseUnverifiedRecipe() {
+            // Arrange
+            Recipe recipe = ownedRecipe(false, Language.ENGLISH);
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(user);
+            when(recipeRepository.findByIdAndUserId(recipe.getId(), user.getId())).thenReturn(Optional.of(recipe));
+
+            // Act & Assert
+            assertThatThrownBy(() -> underTest.share(recipe.getId()))
+                    .isInstanceOf(RecipeNotShareableException.class);
+            verify(recipeRepository, never()).save(any(Recipe.class));
+        }
+
+        @Test
+        @DisplayName("Should refuse to share a recipe without a language")
+        void shouldRefuseRecipeWithoutLanguage() {
+            // Arrange
+            Recipe recipe = ownedRecipe(true, null);
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(user);
+            when(recipeRepository.findByIdAndUserId(recipe.getId(), user.getId())).thenReturn(Optional.of(recipe));
+
+            // Act & Assert
+            assertThatThrownBy(() -> underTest.share(recipe.getId()))
+                    .isInstanceOf(RecipeNotShareableException.class);
+        }
+
+        @Test
+        @DisplayName("Should not share someone else's recipe")
+        void shouldNotShareForeignRecipe() {
+            // Arrange
+            UUID id = UUID.randomUUID();
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(user);
+            when(recipeRepository.findByIdAndUserId(id, user.getId())).thenReturn(Optional.empty());
+
+            // Act & Assert
+            assertThatThrownBy(() -> underTest.share(id)).isInstanceOf(RecipeNotFoundException.class);
+        }
+
+        @Test
+        @DisplayName("Should clear the share id and review state when unsharing")
+        void shouldUnshareRecipe() {
+            // Arrange
+            Recipe recipe = ownedRecipe(true, Language.ENGLISH);
+            recipe.setShareId("abc123def4");
+            recipe.setIndexStatus(IndexStatus.APPROVED);
+            when(authUserProvider.getAuthenticatedUser()).thenReturn(user);
+            when(recipeRepository.findByIdAndUserId(recipe.getId(), user.getId())).thenReturn(Optional.of(recipe));
+
+            // Act
+            underTest.unshare(recipe.getId());
+
+            // Assert
+            verify(recipeRepository).save(recipe);
+            assertThat(recipe.getShareId()).isNull();
+            assertThat(recipe.getSharedAt()).isNull();
+            assertThat(recipe.getIndexStatus()).isEqualTo(IndexStatus.NONE);
+        }
+    }
+
+    @Nested
+    @DisplayName("findShared()")
+    class FindSharedTests {
+
+        @Test
+        @DisplayName("Should return the shared recipe")
+        void shouldReturnSharedRecipe() {
+            // Arrange
+            Recipe recipe = new Recipe();
+            recipe.setShareId("abc123def4");
+            when(recipeRepository.findByShareId("abc123def4")).thenReturn(Optional.of(recipe));
+
+            // Act & Assert
+            assertThat(underTest.findShared("abc123def4")).isSameAs(recipe);
+        }
+
+        @Test
+        @DisplayName("Should throw RecipeNotFoundException for an unknown share id")
+        void shouldThrowForUnknownShareId() {
+            // Arrange
+            when(recipeRepository.findByShareId("missing")).thenReturn(Optional.empty());
+
+            // Act & Assert
+            assertThatThrownBy(() -> underTest.findShared("missing"))
+                    .isInstanceOf(RecipeNotFoundException.class)
+                    .hasMessage("Recipe not found: missing");
         }
     }
 

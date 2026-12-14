@@ -11,4 +11,8 @@ public class RecipeNotFoundException extends RuntimeException {
         super("Recipe not found: " + id.toString());
     }
 
+    public RecipeNotFoundException(String shareId) {
+        super("Recipe not found: " + shareId);
+    }
+
 }

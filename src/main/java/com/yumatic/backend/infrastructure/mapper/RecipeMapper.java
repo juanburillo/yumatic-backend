@@ -1,7 +1,9 @@
 package com.yumatic.backend.infrastructure.mapper;
 
 import com.yumatic.backend.domain.enums.DietType;
+import com.yumatic.backend.domain.enums.IndexStatus;
 import com.yumatic.backend.domain.enums.MealType;
+import com.yumatic.backend.domain.model.GeneratedRecipe;
 import com.yumatic.backend.domain.model.Recipe;
 import com.yumatic.backend.infrastructure.primary.dto.*;
 import com.yumatic.backend.infrastructure.secondary.entity.RecipeEntity;
@@ -30,7 +32,7 @@ public class RecipeMapper {
     }
 
     public static Recipe toDomain(GenerateRecipeResponse dto) {
-        return new Recipe(
+        Recipe recipe = new Recipe(
                 null,
                 null,
                 dto.getTitle(),
@@ -42,12 +44,16 @@ public class RecipeMapper {
                 dto.getPreparationGuide(),
                 dto.getFinalTips()
         );
+        recipe.setServings(dto.getServings());
+        recipe.setPrepMinutes(dto.getPrepMinutes());
+        recipe.setCookMinutes(dto.getCookMinutes());
+        return recipe;
     }
 
     public static Recipe toDomain(SaveRecipeRequest dto) {
         validateMealType(dto.getMealType());
         dto.getDietTypes().forEach(RecipeMapper::validateDietType);
-        return new Recipe(
+        Recipe recipe = new Recipe(
                 null, // Will be set automatically when saved.
                 null, // Will be set in RecipeServiceImpl.
                 dto.getTitle(),
@@ -59,6 +65,11 @@ public class RecipeMapper {
                 dto.getPreparationGuide(),
                 dto.getFinalTips()
         );
+        recipe.setServings(dto.getServings());
+        recipe.setPrepMinutes(dto.getPrepMinutes());
+        recipe.setCookMinutes(dto.getCookMinutes());
+        recipe.setLanguage(dto.getLanguage()); // Only trusted once the signature is verified.
+        return recipe;
     }
 
     public static Recipe toDomain(RecipeEntity entity) {
@@ -72,7 +83,16 @@ public class RecipeMapper {
                 entity.getCalories(),
                 entity.getIngredients(),
                 entity.getPreparationGuide(),
-                entity.getFinalTips()
+                entity.getFinalTips(),
+                entity.getServings(),
+                entity.getPrepMinutes(),
+                entity.getCookMinutes(),
+                entity.getLanguage(),
+                entity.isVerified(),
+                entity.getShareId(),
+                entity.getSharedAt(),
+                entity.getIndexStatus(),
+                entity.getIndexReviewedAt()
         );
     }
 
@@ -85,7 +105,8 @@ public class RecipeMapper {
         );
     }
 
-    public static GenerateRecipeResponse toGenerateResponseDto(Recipe domain) {
+    public static GenerateRecipeResponse toGenerateResponseDto(GeneratedRecipe generated) {
+        Recipe domain = generated.recipe();
         return new GenerateRecipeResponse(
                 domain.getTitle(),
                 domain.getDescription(),
@@ -94,7 +115,12 @@ public class RecipeMapper {
                 domain.getCalories(),
                 domain.getIngredients(),
                 domain.getPreparationGuide(),
-                domain.getFinalTips()
+                domain.getFinalTips(),
+                domain.getServings(),
+                domain.getPrepMinutes(),
+                domain.getCookMinutes(),
+                domain.getLanguage(),
+                generated.signature()
         );
     }
 
@@ -109,7 +135,14 @@ public class RecipeMapper {
                 domain.getCalories(),
                 domain.getIngredients(),
                 domain.getPreparationGuide(),
-                domain.getFinalTips()
+                domain.getFinalTips(),
+                domain.getServings(),
+                domain.getPrepMinutes(),
+                domain.getCookMinutes(),
+                domain.getLanguage(),
+                domain.getShareId(),
+                domain.isShareable(),
+                domain.getIndexStatus()
         );
     }
 
@@ -124,7 +157,14 @@ public class RecipeMapper {
                 domain.getCalories(),
                 domain.getIngredients(),
                 domain.getPreparationGuide(),
-                domain.getFinalTips()
+                domain.getFinalTips(),
+                domain.getServings(),
+                domain.getPrepMinutes(),
+                domain.getCookMinutes(),
+                domain.getLanguage(),
+                domain.getShareId(),
+                domain.isShareable(),
+                domain.getIndexStatus()
         );
     }
 
@@ -140,7 +180,45 @@ public class RecipeMapper {
                 domain.getIngredients(),
                 domain.getPreparationGuide(),
                 domain.getFinalTips(),
-                null // createdAt — set automatically by Hibernate on insert.
+                null, // createdAt — set automatically by Hibernate on insert.
+                domain.getLanguage(),
+                domain.getServings(),
+                domain.getPrepMinutes(),
+                domain.getCookMinutes(),
+                domain.isVerified(),
+                domain.getShareId(),
+                domain.getSharedAt(),
+                domain.getIndexStatus(),
+                domain.getIndexReviewedAt()
+        );
+    }
+
+    public static PublicRecipeResponse toPublicDto(Recipe domain) {
+        return new PublicRecipeResponse(
+                domain.getShareId(),
+                domain.getTitle(),
+                domain.getDescription(),
+                domain.getMealType(),
+                domain.getDietTypes(),
+                domain.getCalories(),
+                domain.getIngredients(),
+                domain.getPreparationGuide(),
+                domain.getFinalTips(),
+                domain.getServings(),
+                domain.getPrepMinutes(),
+                domain.getCookMinutes(),
+                domain.getLanguage(),
+                domain.getIndexStatus() == IndexStatus.APPROVED,
+                domain.getSharedAt()
+        );
+    }
+
+    public static IndexedRecipeResponse toIndexedDto(Recipe domain) {
+        return new IndexedRecipeResponse(
+                domain.getShareId(),
+                domain.getTitle(),
+                domain.getLanguage(),
+                domain.getIndexReviewedAt()
         );
     }
 

@@ -1,5 +1,6 @@
 package com.yumatic.backend.infrastructure.secondary.repository.adapter;
 
+import com.yumatic.backend.domain.enums.IndexStatus;
 import com.yumatic.backend.domain.model.Recipe;
 import com.yumatic.backend.domain.repository.RecipeRepository;
 import com.yumatic.backend.infrastructure.mapper.RecipeMapper;
@@ -56,6 +57,24 @@ public class RecipePersistenceAdapter implements RecipeRepository {
     @Override
     public int countByUserId(UUID userId) {
         return jpaRepository.countByUserId(userId);
+    }
+
+    @Override
+    public Optional<Recipe> findByShareId(String shareId) {
+        return jpaRepository.findByShareId(shareId).map(RecipeMapper::toDomain);
+    }
+
+    @Override
+    public boolean existsByShareId(String shareId) {
+        return jpaRepository.existsByShareId(shareId);
+    }
+
+    @Override
+    public List<Recipe> findIndexable() {
+        return jpaRepository.findByIndexStatusAndShareIdIsNotNullOrderByIndexReviewedAtDesc(IndexStatus.APPROVED)
+                .stream()
+                .map(RecipeMapper::toDomain)
+                .toList();
     }
 
 }

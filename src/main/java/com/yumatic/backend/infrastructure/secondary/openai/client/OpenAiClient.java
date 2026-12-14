@@ -74,17 +74,26 @@ public class OpenAiClient implements GenerationClient {
     private ChatRequest toChatRequest(GenerateRecipeRequest generateRecipeRequest, Language lang) {
         String systemPrompt = """
                 You are a recipe generator. Return ONLY valid JSON with this exact schema:
-                {"title":string,"description":string,"mealType":string,"dietTypes":[string],"calories":integer,"ingredients":[string],"preparationGuide":string,"finalTips":string}
+                {"title":string,"description":string,"mealType":string,"dietTypes":[string],"calories":integer,"ingredients":[string],"preparationGuide":string,"finalTips":string,"servings":integer,"prepMinutes":integer,"cookMinutes":integer}
                 Rules:
                 - mealType and dietTypes must exactly match the requested values.
+                - calories is per serving and should be close to the requested value.
+                - servings is how many portions the ingredient amounts make; prepMinutes and cookMinutes are realistic active preparation and cooking times (cookMinutes is 0 for no-cook dishes).
                 - Include proportions in each ingredient.
-                - Separate preparationGuide steps with newlines.""";
+                - Separate preparationGuide steps with newlines.
+                Choosing ingredients:
+                - The ingredient list is everything the user has in their kitchen, not a list to use up.
+                - First pick ONE dish a good home cook would actually make with some of them, then use only what that dish needs.
+                - Use as few ingredients as the dish needs: usually 3 to 7 from the list. Never use more than 8.
+                - Never add an ingredient just because it is available. Every ingredient must have a clear role and fit with the rest.
+                - Leave out ingredients that do not belong in the dish, even if that means most of the list goes unused.
+                - Do not use ingredients that are not in the list, except basic staples (water, salt, pepper, cooking oil).""";
 
         StringBuilder userPrompt = new StringBuilder();
         userPrompt.append(generateRecipeRequest.getMealType()).append(" recipe, ")
                 .append(String.join(", ", generateRecipeRequest.getDietTypes())).append(" diet, ~")
                 .append(generateRecipeRequest.getCalories()).append(" kcal. ")
-                .append("Ingredients (use any, not necessarily all): ")
+                .append("Available ingredients (pick only what the dish needs): ")
                 .append(String.join(", ", generateRecipeRequest.getIngredients())).append(".");
 
         if (!lang.equals(Language.ENGLISH)) {

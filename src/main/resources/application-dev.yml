@@ -18,3 +18,5 @@ security:
 ai:
   api:
     model: gpt-3.5-turbo
+recipe:
+  signing-secret: ${RECIPE_SIGNING_SECRET:dev-only-recipe-signing-secret-change-me}

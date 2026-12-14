@@ -5,6 +5,8 @@ import com.yumatic.backend.domain.enums.DietType;
 import com.yumatic.backend.domain.enums.MealType;
 import com.yumatic.backend.infrastructure.primary.deserializer.DietTypeDeserializer;
 import com.yumatic.backend.infrastructure.primary.deserializer.MealTypeDeserializer;
+import com.yumatic.backend.domain.enums.Language;
+import com.yumatic.backend.domain.enums.IndexStatus;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -38,5 +40,19 @@ public class SaveRecipeResponse {
     private String preparationGuide;
 
     private String finalTips;
+
+    private Integer servings;
+
+    private Integer prepMinutes;
+
+    private Integer cookMinutes;
+
+    private Language language;
+
+    private String shareId; // Null when not shared.
+
+    private boolean shareable;
+
+    private IndexStatus indexStatus;
 
 }
